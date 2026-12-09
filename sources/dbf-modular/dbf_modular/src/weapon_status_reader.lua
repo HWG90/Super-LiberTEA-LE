@@ -22,15 +22,15 @@ function M.new(backend,Memory,Layout,ammo_types)
         assert(r.u(rec,8)==id,'entity identity');return rec,owner+Layout.records+index*24
     end
     local function config(kind,m,id,rec,owner)
-        local spec=kind=='loyalist_charge' and {0xf145a0,20,0xd8,0x50,0x90} or Layout.static[kind]
+        local spec=Layout.static[kind]
         local i=r.map(m+(spec[4] or 0x68),id,65536)
         if i then
             assert(i<4096,'override index')
             if kind=='magazine' then
                 -- Live-verified native getter uses the entity-keyed override first,
                 -- then falls back to the resource definition. Never infer capacity.
-                assert(r.read(base+0x4fbadb,8)==string.char(69,139,75,104,65,139,91,112),'magazine override map binding')
-                assert(r.read(base+0x4fbb42,14)==string.char(72,141,4,128,72,193,224,5,73,3,131,160,0,0),'magazine override data binding')
+                assert(r.read(base+0x520d1b,8)==string.char(69,139,75,104,65,139,91,112),'magazine override map binding')
+                assert(r.read(base+0x520d82,14)==string.char(72,141,4,128,72,193,224,5,73,3,131,160,0,0),'magazine override data binding')
             end
             return r.read(r.p(m+(spec[5] or 0xa8))+i*spec[3],spec[3])
         end
@@ -70,7 +70,7 @@ function M.new(backend,Memory,Layout,ammo_types)
         local pe=r.u(dos,0x3c);assert(pe<0x100000,'PE offset')
         local header=r.read(base+pe,0x80)
         assert(header:sub(1,4)=='PE\0\0','PE signature')
-        assert(Layout.stamps[r.u(header,8)]==r.u(header,0x50),'unsupported game build')
+        -- No build stamp: the signatures are the proof for this image.
         for _,s in ipairs(Layout.signatures) do
             local bytes=s[2]:gsub('..',function(h) return string.char(tonumber(h,16)) end)
             assert(r.read(base+s[1],#bytes)==bytes,'layout signature mismatch')
@@ -94,8 +94,9 @@ function M.new(backend,Memory,Layout,ammo_types)
         local inv=global('inventory');local ii=component(inv,0x28,0x40,aid,avatar)
         if not ii then return nil,'no inventory' end
         assert(ii<r.u(r.read(inv+0x14,4),0),'inventory index')
-        local inventory=r.read(r.p(inv+0x50)+ii*48,48);local slot=r.u(inventory,28)
-        local offset=({[1]=0,[2]=4,[3]=8,[4]=16,[5]=16,[6]=12})[slot]
+        local row=Layout.inventory_row
+        local inventory=r.read(r.p(inv+0x50)+ii*row,row);local slot=r.u(inventory,Layout.inventory_slot)
+        local offset=Layout.inventory_slots[slot]
         local wid=offset and r.u(inventory,offset);local inventory_weapon=wid
         local lowered=false;local mounted=false
         local sm=global('selector');local si=r.map(sm+0x30,aid,1048576)
@@ -116,8 +117,8 @@ function M.new(backend,Memory,Layout,ammo_types)
         local main_rec,main_wid,main_address=rec,wid,record_address
         local control_address,active_mode
         local control_ok,address,mode=pcall(function()
-            assert(r.read(base+0x761eaa,7)==string.char(76,139,21,239,255,87,2),'weapon control getter binding')
-            local control_manager=r.p(base+0x2ce1ea0)
+            assert(r.read(base+0x79b4fa,7)==string.char(76,139,21,63,156,114,2),'weapon control getter binding')
+            local control_manager=r.p(base+Layout.weapon_control)
             local control_index=component(control_manager,0x30,0x48,wid,rec)
             if not control_index then return nil end
             local count=r.u(r.read(control_manager+0x20,4),0)
@@ -127,7 +128,7 @@ function M.new(backend,Memory,Layout,ammo_types)
         end)
         if control_ok then control_address,active_mode=address,mode end
         if active_mode==8 then
-            local auxiliary=r.p(base+0x2ce1bf8)
+            local auxiliary=r.p(base+Layout.auxiliary)
             local index=r.map(auxiliary+0x278,wid,4096)
             if not index or index>=4096 or not si then return nil,'alternate ammunition unavailable' end
             local state=r.read(r.p(auxiliary+0x2a0)+index*128,128)
@@ -140,7 +141,7 @@ function M.new(backend,Memory,Layout,ammo_types)
             if not attached then return nil,'alternate weapon attachment mismatch' end
             local ammo_rec,ammo_address=entity(owner,ammo_id)
             if not ammo_rec then return nil,'alternate weapon missing' end
-            local owner_manager=r.p(base+0x2ce18e0)
+            local owner_manager=r.p(base+Layout.owner_manager)
             local oi=component(owner_manager,0x18,0x30,ammo_id,ammo_rec)
             if not oi or r.u(r.read(r.p(owner_manager+0x38)+oi*4,4),0)~=aid then return nil,'alternate weapon owner mismatch' end
             wid,rec,record_address=ammo_id,ammo_rec,ammo_address
@@ -159,7 +160,7 @@ function M.new(backend,Memory,Layout,ammo_types)
         result.changeable={}
         local options_ok,options=pcall(function()
             local settings
-            for _,offset in ipairs({0x2ce1ea0,0x2ce1670}) do
+            for _,offset in ipairs(Layout.options) do
                 local manager=r.p(base+offset)
                 local index=component(manager,0x30,0x48,main_wid,main_rec)
                 if index then settings=r.read(r.p(manager+0x58)+index*0x3f0,0x3f0);break end
@@ -180,8 +181,8 @@ function M.new(backend,Memory,Layout,ammo_types)
         do
             -- Optional mode metadata must not suppress otherwise valid ammunition.
             local ok,mode,fire_mode,safety_mode=pcall(function()
-                assert(r.read(base+0x761eaa,7)==string.char(76,139,21,239,255,87,2),'ammo control getter binding')
-                local manager=r.p(base+0x2ce1ea0)
+                assert(r.read(base+0x79b4fa,7)==string.char(76,139,21,63,156,114,2),'ammo control getter binding')
+                local manager=r.p(base+Layout.weapon_control)
                 local index=component(manager,0x30,0x48,main_wid,main_rec)
                 if not index then return nil end
                 local count=r.u(r.read(manager+0x20,4),0)
@@ -197,13 +198,13 @@ function M.new(backend,Memory,Layout,ammo_types)
                 if result.changeable.zoom and settings then
                     local distinct={};local count=0
                     for i=0,2 do
-                        local value=r.f(settings,0x154+i*4)
+                        local value=r.f(settings,Layout.zoom+i*4)
                         assert(value>=0 and value<=10000,'Zoom slot range')
                         if value>0 and not distinct[value]then distinct[value]=true;count=count+1 end
                     end
                     local selected=math.floor(r.u(controls,4)/16)%4
                     if count>1 and selected<3 then
-                        local value=r.f(settings,0x154+selected*4)
+                        local value=r.f(settings,Layout.zoom+selected*4)
                         if value>0 then result.zoom=value;result.zoom_index=selected end
                     end
                 end
@@ -217,8 +218,8 @@ function M.new(backend,Memory,Layout,ammo_types)
         end
         do
             local ok,rpm=pcall(function()
-                assert(r.read(base+0x620c14,7)==string.char(72,139,29,109,12,108,2),'RPM selector binding')
-                local manager=r.p(base+0x2ce1888)
+                assert(r.read(base+0x64cf04,7)==string.char(72,139,29,253,123,135,2),'RPM selector binding')
+                local manager=r.p(base+Layout.rpm)
                 local count=r.u(r.read(manager+0x38,4),0)
                 assert(count>0 and count<=384,'RPM component bounds')
                 local entities=r.p(manager+0x68)

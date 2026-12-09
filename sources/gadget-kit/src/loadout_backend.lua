@@ -32,12 +32,12 @@ function M.new(mem,io,observe,support,attachments)
         local view,why=observe()
         assert(view and view.ready,why or (view and view.reason) or 'Enter normal on-foot mission gameplay')
         local v=view.base
-        local net=ptr(v.game+0x2E38228)
+        local net=ptr(v.game+0x301C190)
         local peer=read(net+0xB398,8)
-        local mission=ptr(v.game+0x2E38188)
-        assert(peer~=ZERO and read(net+0xB3A8,8)==peer and number(mission+0x2D800)==1
+        local mission=ptr(v.game+0x301C0E8)
+        assert(peer~=ZERO and read(net+0xB3A8,8)==peer and number(mission+0x2ED00)==1
             and read(mission,8)==peer and number(v.pm+0x70)==1,'Loadout Editor requires a solo hosted mission')
-        local inv=ptr(v.game+0x2CE18E8)
+        local inv=ptr(v.game+0x2EC4B68)
         local invrow=index(inv+0x28,v.avatar,number(inv+0x18))
         assert(invrow<1048576 and ptr(ptr(inv+0x40)+invrow*8)==v.ep,'Inventory owner changed')
         local inv_at=ptr(inv+0x50)+invrow*0x30
@@ -48,8 +48,8 @@ function M.new(mem,io,observe,support,attachments)
             local entity=word(weapons,offset)
             local id
             if entity~=EMPTY and entity~=0 then
-                local row=index(v.world+0xF1C978,entity,1048576)
-                local desc=read(v.world+0xF349E0+row*24,24)
+                local row=index(v.world+0xF81870,entity,1048576)
+                local desc=read(v.world+0xF998D8+row*24,24)
                 assert(word(desc,8)==entity and desc:byte(21)%2==1,'Inventory item was retired')
                 id=key(desc:sub(1,8))
             end
@@ -70,7 +70,7 @@ function M.new(mem,io,observe,support,attachments)
             for slot=1,4 do state.strats[slot]=word(list,(slot+3)*0x30) end
         end
         assert(read(inv_at,16)==weapons and number(state.payload+0x788)==count and
-            ptr(v.game+0x2E38188)==mission and read(mission,24)==session and session:sub(1,8)==peer,'Mission loadout changed while reading')
+            ptr(v.game+0x301C0E8)==mission and read(mission,24)==session and session:sub(1,8)==peer,'Mission loadout changed while reading')
         return state
     end
 
@@ -87,14 +87,14 @@ function M.new(mem,io,observe,support,attachments)
         add(definition:sub(0xA9,0xB0))
         local required=word(definition,0xF8)
         local v=state.view.base
-        local cat=read(ptr(v.game+0x2CE1BA0),199*32)
+        local cat=read(ptr(v.game+0x2EC4E38),205*32)
         local types={}
-        for i=0,198 do
+        for i=0,204 do
             local id=word(cat,i*32)
             if id~=0 and (id==required or id==stable) then types[cat:sub(i*32+9,i*32+16)]=id end
         end
         if next(types) then
-            local base=ptr(v.world+0xF14008)
+            local base=ptr(v.world+0xF78EF8)
             local entries=read(base,0x44C*16)
             for i=0,0x44C-1 do
                 local id=types[entries:sub(i*16+1,i*16+8)]
@@ -144,12 +144,12 @@ function M.new(mem,io,observe,support,attachments)
         -- Poll only cheap identity fields while the same diver is alive. The Unit
         -- reference includes its generation and changes even when an ECS row is reused.
         local game=saved.game
-        local scene=number(ptr(game+0x2CE1508)+0xAC29C)
+        local scene=number(ptr(game+0x2EC4730)+0xAE30C)
         if scene==3 then self.retained=nil;return end
         if scene~=4 then return end
-        if ptr(game+0x2CE41B8)~=saved.world or ptr(game+0x2E38188)~=saved.mission
+        if ptr(game+0x2EC7478)~=saved.world or ptr(game+0x301C0E8)~=saved.mission
             or read(saved.mission,24)~=saved.session then self.retained=nil;return end
-        local unit=number(ptr(game+0x2CE1618)+0x3A8)
+        local unit=number(ptr(game+0x2EC4898)+0x3A8)
         if unit==0 or unit==EMPTY or (unit==saved.unit and not saved.pending) then return end
         local state=self:capture()
         if not same_mission(saved,state) or state.view.render~=unit then return end
@@ -215,7 +215,7 @@ function M.new(mem,io,observe,support,attachments)
         if #packages>0 and not support:prepare_loadout(state.view,packages) then return false,'Loading attachment packages' end
         local at=state.payload+(slot-1)*0x60
         local function owned()
-            return ptr(state.view.base.game+0x2E38188)==state.mission and read(state.mission,24)==state.session
+            return ptr(state.view.base.game+0x301C0E8)==state.mission and read(state.mission,24)==state.session
         end
         local committed=false
         local function commit()
@@ -268,8 +268,8 @@ function M.new(mem,io,observe,support,attachments)
         assert(state.strats[slot.index]==job.expected,'Equipped stratagem changed')
         assert(not list_has(state.list,target.kind),'This stratagem is already equipped or mission-issued')
         local game=state.view.base.game
-        local address=ptr(game+0x31870E0+target.kind*8)
-        local settings=ptr(game+0x2E4A228)
+        local address=ptr(game+0x3367E90+target.kind*8)
+        local settings=ptr(game+0x302E1F8)
         assert(address>=settings and address+400<=settings+82384,'Stratagem settings unavailable')
         local def=read(address,400)
         assert(word(def,0)==target.kind and word(def,4)==target.id and word(def,0xBC)==1
@@ -278,7 +278,7 @@ function M.new(mem,io,observe,support,attachments)
         if not ready then return false,'Loading stratagem packages' end
         local fresh=self:capture()
         assert(fresh.owner==state.owner and fresh.mission==state.mission and fresh.session==state.session
-            and fresh.list==state.list and ptr(game+0x31870E0+target.kind*8)==address and read(address,400)==def,
+            and fresh.list==state.list and ptr(game+0x3367E90+target.kind*8)==address and read(address,400)==def,
             'Mission loadout changed before replacement')
         local off=(slot.index+3)*0x30
         local uses=word(def,0x50)

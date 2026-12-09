@@ -53,8 +53,8 @@ end
 local exclusions = {}
 local map = Blacklist.mission_blacklist_settings(facade, exclusions, available)
 eq(exclusions.ready, true)
-eq(map[34], true)
-eq(exclusions.enabled[149], false, "known false remains distinct from unknown")
+eq(map[36], true)
+eq(exclusions.enabled[163], false, "known false remains distinct from unknown")
 local count = 0
 for _ in pairs(exclusions.registered) do
     count = count + 1
@@ -67,19 +67,19 @@ eq(exclusions.native, nil)
 eq(store:set("kind_149", true), true)
 eq(exclusions.dirty, true)
 map = Blacklist.mission_blacklist_settings(facade, exclusions, available)
-eq(map[149], true)
+eq(map[163], true)
 eq(writes, 1)
 -- The native input reader already protects equipped kinds. Reused availability
 -- arrays must be inspected by contents, not treated as immutable identities.
 for i, kind in ipairs(available) do
-    if kind == 34 then
+    if kind == 36 then
         table.remove(available, i)
         break
     end
 end
 map = Blacklist.mission_blacklist_settings(facade, exclusions, available)
-eq(map[34], nil)
-eq(map[149], true)
+eq(map[36], nil)
+eq(map[163], true)
 map = Blacklist.mission_blacklist_settings(facade, exclusions, nil)
 eq(next(map), nil, "unknown availability cannot exclude an equipped kind")
 fail = true

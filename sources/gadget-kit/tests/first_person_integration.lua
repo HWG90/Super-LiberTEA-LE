@@ -72,4 +72,27 @@ assert(menu:shutdown()and next(DBFMCM.mods)==nil)
 assert(FP.enable());pending=true;runtime.fail=true;FP.update();local before=stops
 FP.update();assert(stops==before+1)
 pending=false;FP.update();assert(FP.shutdown())
+-- A menu framework that copies controls at registration (as the live one does) still shows the
+-- first-person menu's current status text and greyed-out state.
+do
+    runtime.fail=nil;assert(FP.enable())
+    local native=FP.menu_api().mods['goose_native_ads_camera_test']
+    local status,start=native.pages[1].controls[3],native.pages[1].controls[1]
+    assert(status.id=='first_person_runtime_status'and start.id=='first_person_start_test')
+    local record={pages={{controls={}}}}
+    for index,control in ipairs(native.pages[1].controls)do
+        local copy={};for k,v in pairs(control)do copy[k]=v end
+        copy.base_disabled=copy.disabled==true;record.pages[1].controls[index]=copy
+    end
+    local shown_status,shown_start=record.pages[1].controls[3],record.pages[1].controls[1]
+    status.label='Status: running';start.disabled=true
+    assert(shown_status.label=='First person off'and shown_start.base_disabled==false)
+    assert(FP.sync(record)==true)
+    assert(shown_status.label=='Status: running'and shown_start.base_disabled==true and shown_start.disabled==true)
+    start.disabled=false;assert(FP.sync(record));assert(shown_start.base_disabled==false and shown_start.disabled==false)
+    -- FP.update carries it across by itself for the kit's registration.
+    DBFMCM.mods.goose_temporary_unlocks=record;status.label='Status: aiming';FP.update()
+    assert(shown_status.label=='Status: aiming');DBFMCM.mods.goose_temporary_unlocks=nil
+    assert(FP.sync(nil)==false);assert(FP.shutdown())
+end
 print('Shared MCM ownership, namespaced settings, controls, lifecycle and pending cleanup passed')

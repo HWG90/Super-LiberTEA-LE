@@ -1,90 +1,90 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "registrar": {
-    "entry": "0x7f4d70",
-    "end": "0x7f544d"
+    "entry": "0x7f8950",
+    "end": "0x7f902d"
   },
-  "context_slot": "0x2860608",
+  "context_slot": "0x28697c8",
   "null_service": "store null and return without registering a module",
   "module": "registry Steam table with __index=self and _name=Steam, attached to stingray.Steam on first creation",
   "bindings": [
     {
       "name": "connected",
-      "entry": "0x7f47b0",
-      "end": "0x7f47ec",
+      "entry": "0x7f8390",
+      "end": "0x7f83cc",
       "vtable_slot": "0x38",
-      "sha256": "4643d5e012e15c233281b085a5f9068f397c2e930239aa75ea34cef8583e0fee"
+      "sha256": "14021c61a5a06747d0d7c4b89865035ddda43c361136ae8624698d65f429b3d6"
     },
     {
       "name": "client_running",
-      "entry": "0x7f47f0",
-      "end": "0x7f482c",
+      "entry": "0x7f83d0",
+      "end": "0x7f840c",
       "vtable_slot": "0x40",
-      "sha256": "7677fb8ed842467e54e433b87d2fb8c976e1865082d7503c5b0071120e011cd1"
+      "sha256": "e04619bc0cee70f4664e549d47f29f3df21f31faf3733f9f4a265953cdd6fc24"
     },
     {
       "name": "overlay_active",
-      "entry": "0x7f4830",
-      "end": "0x7f486c",
+      "entry": "0x7f8410",
+      "end": "0x7f844c",
       "vtable_slot": "0x48",
-      "sha256": "3e7a3f253212bd9794977f704537e0903e3e4913ca3f67335c8ecea010b1f80e"
+      "sha256": "b1ae9d279009f997e5e07ec508571ab44a87cfacd47ded11d537e5e64cb52140"
     },
     {
       "name": "user_id",
-      "entry": "0x7f4870",
-      "end": "0x7f48c8",
+      "entry": "0x7f8450",
+      "end": "0x7f84a8",
       "vtable_slot": "0x18",
-      "sha256": "d2f523429278ce9a846826350b48aa41a48c73147ab1234dd5cbfdf7398ae396"
+      "sha256": "438c79a42fea5aa068c791b9d6afbc92b558e82c26b7e8882cd4ebad6a83e644"
     },
     {
       "name": "user_name",
-      "entry": "0x7f48d0",
-      "end": "0x7f49b0",
+      "entry": "0x7f84b0",
+      "end": "0x7f8590",
       "vtable_slot": "0x28",
-      "sha256": "4150cf7370612b5161be4bd427e80806df9c7f74b798efbea8105dc268b242cd"
+      "sha256": "b07bbbc88bfd8f62b8aaadd7c455e0b920c150df789966354362fddb78444cb3"
     },
     {
       "name": "language",
-      "entry": "0x7f49b0",
-      "end": "0x7f4b0c",
+      "entry": "0x7f8590",
+      "end": "0x7f86ec",
       "vtable_slot": "0x50",
-      "sha256": "3af20e61700e5cebb6c4061e486c22eeaf114a3b5691b8117707ace3a1ebb3f1"
+      "sha256": "77b1cbad386428c502e723b6f5f85baa3591c8b5622630c6e829bba8c1554862"
     },
     {
       "name": "is_installed",
-      "entry": "0x7f4b10",
-      "end": "0x7f4ba5",
+      "entry": "0x7f86f0",
+      "end": "0x7f8785",
       "vtable_slot": "0x70",
-      "sha256": "ddca555c6f8445cf47fd915a4269f03684b882a505826b203cfdee28be9cf389"
+      "sha256": "1fdf10589cafd85019cfc610fd00ecef79b8ef1d970d6ad144728e7b17aab169"
     },
     {
       "name": "owns_app",
-      "entry": "0x7f4bb0",
-      "end": "0x7f4c48",
+      "entry": "0x7f8790",
+      "end": "0x7f8828",
       "vtable_slot": "0x98",
-      "sha256": "77e5a93ef41babf58435970945f3c99c65fbf5a328e938ea36f7766ecbd40267"
+      "sha256": "002dc731035ae1a232c31c5c0996c3b75bd8be47a2fff8ee93ded4da73e7ed7d"
     },
     {
       "name": "install_event",
-      "entry": "0x7f4c50",
-      "end": "0x7f4cb2",
+      "entry": "0x7f8830",
+      "end": "0x7f8892",
       "vtable_slot": "0xa0",
-      "sha256": "c6786ae39076a395f67b69a4ecc73accffc1c95f651f468b24e7b192d7bcd3b1"
+      "sha256": "851b3ed2810b55628f9800b25e5f73931edd0c74ca0a331b98e118987bbf8d3a"
     },
     {
       "name": "app_id",
-      "entry": "0x7f4cc0",
-      "end": "0x7f4d00",
+      "entry": "0x7f88a0",
+      "end": "0x7f88e0",
       "vtable_slot": "0xa8",
-      "sha256": "b3fcf80ca5932ca7c88ba2ced86155adfeed1ab86e82e9e8c6d28fa47f5bfb3d"
+      "sha256": "521ec065bf26dfc0ad8c8c6adb424710048111f598252356e2464538705e58a0"
     },
     {
       "name": "open_url",
-      "entry": "0x7f4d00",
-      "end": "0x7f4d6e",
+      "entry": "0x7f88e0",
+      "end": "0x7f894e",
       "vtable_slot": "0xb0",
-      "sha256": "d4a77dc655a529cc82f536049bd0a6562efc5af225fc442256a1ed810b0a9b3e"
+      "sha256": "ea73666b326d22357274e8efd730df035e939df8c37e39c3a2f6b3facb29dbe5"
     }
   ],
   "languages": [

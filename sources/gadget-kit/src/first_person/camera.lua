@@ -41,6 +41,16 @@ function Adapter:_load()
         uint32_t NADSC_ProfileStats47(uint64_t generation,NADSC_Profile47Data*);
         uint32_t NADSC_SetCameraMotion47(uint64_t generation,float x,float y,float z,float pitch,float yaw,float roll);
     ]])
+    pcall(ffi.cdef,[[
+        typedef struct NADSC_Handoff49Data {uint32_t size,rotation_proven;float entry_ms,rotation_ms;
+            uint64_t entry_started,entry_frames,entry_rejected,rotation_started,rotation_frames,rotation_rejected,proof_mismatches;
+            uint64_t native_mismatches;uint32_t native_proven,entry_last_delay,entry_max_delay,padding;uint32_t sample_reasons[8];
+            uint32_t pending_paths[4];float rotation_start_gap,padding2;} NADSC_Handoff49Data;
+        uint32_t NADSC_SetHandoff49(uint64_t generation,float entry_ms,float rotation_ms);
+        uint32_t NADSC_HandoffStats49(uint64_t generation,NADSC_Handoff49Data*);
+    ]])
+    pcall(ffi.cdef,'uint32_t NADSC_SetCutHold50(uint64_t generation,uint32_t mode);')
+    pcall(ffi.cdef,'uint32_t NADSC_SetWeaponKey50(uint64_t generation,uint32_t key);')
     pcall(ffi.cdef,'uint32_t NADSC_SetOffsets(uint64_t generation,float right,float forward,float up);')
     assert(ffi.os=='Windows' and ffi.abi('64bit'),'Windows x64 required for native head camera')
     if not pcall(ffi.typeof,'NADSC_Config')then ffi.cdef([[
@@ -167,6 +177,42 @@ function Adapter:set_presentation(handle)
     if self.owned~=handle or handle.disarmed then return false,'Camera not owned'end
     return self:_load().NADSC_SetPresentation47(handle.generation[0])==1
 end
+-- Eases across the native-view <-> head-camera cut; 0 keeps that cut exact.
+function Adapter:set_handoff(handle,entry_ms,rotation_ms)
+    if self.owned~=handle or handle.disarmed then return false,'Camera not owned'end
+    for _,n in ipairs({entry_ms,rotation_ms})do if PORT51.kind(n)~='number'or n~=n or n<0 or n>500 then return false,'Camera handoff must be from 0 to 500 ms'end end
+    if self:_load().NADSC_SetHandoff49(handle.generation[0],entry_ms,rotation_ms)~=1 then return false,self:_error('Camera handoff ease')end
+    return true
+end
+-- mode 1: keep the last native view for the frames on which the game has already left it but the camera
+-- is still attached to the first-person rig (otherwise: one frame of the character's back).
+-- mode 2: keep the head camera at the native eye through a weapon swap or stim.
+-- mode 4: on aim release, anchor the camera to the third-person weapon until the native view is back.
+-- mode 8: keep the head camera through a seated interaction (turning a valve) instead of the game's camera.
+-- The modes add up (15 = all, 0 = none).
+function Adapter:set_cut_hold(handle,mode)
+    if self.owned~=handle or handle.disarmed then return false,'Camera not owned'end
+    if PORT51.kind(mode)~='number'or mode<0 or mode>15 or mode~=math.floor(mode)then return false,'Camera hold mode must be 0 to 15'end
+    if self:_load().NADSC_SetCutHold50(handle.generation[0],mode)~=1 then return false,self:_error('Camera hold')end
+    return true
+end
+-- Which weapon is in hand, as any stable number (0 = unknown), so the helper can remember each weapon's eye.
+function Adapter:set_weapon_key(handle,key)
+    if self.owned~=handle or handle.disarmed then return false,'Camera not owned'end
+    if PORT51.kind(key)~='number'or key<0 or key>4294967295 or key~=math.floor(key)then return false,'Weapon key must be a 32-bit number'end
+    return self:_load().NADSC_SetWeaponKey50(handle.generation[0],key)==1
+end
+function Adapter:handoff_stats(handle)
+    if self.owned~=handle or handle.disarmed then return nil,'Camera not owned'end
+    local s=self.ffi.new('NADSC_Handoff49Data')
+    if self:_load().NADSC_HandoffStats49(handle.generation[0],s)~=1 then return nil,'Camera handoff statistics unavailable'end
+    local out={rotation_proven=s.rotation_proven~=0,native_proven=s.native_proven~=0,sample_reasons={}}
+    for i=0,7 do out.sample_reasons[i+1]=PORT51.number(s.sample_reasons[i])end
+    out.pending_paths={};for i=0,3 do out.pending_paths[i+1]=PORT51.number(s.pending_paths[i])end
+    out.rotation_start_gap=PORT51.number(s.rotation_start_gap)
+    for _,name in ipairs({'entry_ms','rotation_ms','entry_started','entry_frames','entry_rejected','rotation_started','rotation_frames','rotation_rejected','proof_mismatches','native_mismatches','entry_last_delay','entry_max_delay'})do out[name]=PORT51.number(s[name])end
+    return out
+end
 function Adapter:set_motion(handle,value)
     if self.owned~=handle or handle.disarmed then return false,'Camera not owned'end
     return self:_load().NADSC_SetCameraMotion47(handle.generation[0],value.dx,value.dy,value.dz,value.pitch,value.yaw,value.roll)==1
@@ -277,6 +323,22 @@ function Camera.new(backend,log,helper,clock)
         if not self.handle then return false,'Enable native FPV first'end
         return invoke(helper,'observe_parent',self.handle)
     end
+    -- Live switch; the choice is kept for later camera leases this session.
+    function self:set_handoff(entry_ms,rotation_ms)
+        self.handoff={entry_ms=entry_ms,rotation_ms=rotation_ms}
+        if not self.handle then return true,'Applies when the head camera next arms'end
+        return invoke(helper,'set_handoff',self.handle,entry_ms,rotation_ms)
+    end
+    -- exit: hold the last native view for the still-attached frame. eye: keep the native eye through a swap.
+    function self:set_cut_hold(exit,eye,anchor,seated)
+        self.cut_hold=(exit==true and 1 or 0)+(eye==true and 2 or 0)+(anchor==true and 4 or 0)+(seated==true and 8 or 0)
+        if not self.handle then return true,'Applies when the head camera next arms'end
+        return invoke(helper,'set_cut_hold',self.handle,self.cut_hold)
+    end
+    function self:handoff_stats()
+        if not self.handle then return nil,'Camera is inactive'end
+        return invoke(helper,'handoff_stats',self.handle)
+    end
     function self:parent_stats()
         if not self.handle then return nil,'Camera is inactive'end
         return invoke(helper,'parent_stats',self.handle)
@@ -333,11 +395,27 @@ function Camera.new(backend,log,helper,clock)
         if config.presentation_enabled==true then
             local ok,why=invoke(helper,'set_presentation',self.handle)
             if not ok then self:stop();return false,why or 'Camera handoff preparation refused'end
+            -- Optional eases: a refusal leaves the exact cut and first person running.
+            local wanted=self.handoff or(PORT51.kind(helper.profile)=='table'and helper.profile.handoff)
+            if PORT51.kind(wanted)=='table'and PORT51.kind(helper.set_handoff)=='function'then
+                local eased,issue=invoke(helper,'set_handoff',self.handle,wanted.entry_ms,wanted.rotation_ms)
+                self.handoff_issue=eased~=true and(issue or 'Camera handoff ease refused')or nil
+            end
+            local hold=self.cut_hold
+            if hold==nil then
+                local profile=PORT51.kind(helper.profile)=='table'and helper.profile or{}
+                hold=(profile.cut_hold==true and 1 or 0)+(profile.eye_hold==true and 2 or 0)+(profile.ads_anchor==true and 4 or 0)+(profile.seated_head==true and 8 or 0)
+            end
+            if hold>0 and PORT51.kind(helper.set_cut_hold)=='function'then
+                local held,issue=invoke(helper,'set_cut_hold',self.handle,hold)
+                self.cut_hold_issue=held~=true and(issue or 'Camera exit hold refused')or nil
+            end
         end
         if config.kick_enabled==true then
             local ok,why=invoke(helper,'set_kick',self.handle,true)
             if not ok then self:stop();return false,why or 'Camera kick preparation refused'end
         end
+        self.weapon_key=nil
         self.bound={};for _,name in ipairs(identity_fields)do self.bound[name]=config[name]end
         self.phase,self.fault='active',nil
         local ok,why=collect();if not ok then self:stop();return false,why end
@@ -369,6 +447,12 @@ function Camera.new(backend,log,helper,clock)
             if not stopped then return false,issue end
             self.phase='waiting';self.fault=nil
             return true,'Head-camera player changed; waiting for a fresh normal camera'
+        end
+        -- Optional: report the weapon in hand so the helper can remember its eye. Never a reason to stop.
+        if PORT51.kind(helper.set_weapon_key)=='function'and PORT51.kind(backend.snapshot)=='function'then
+            local snapshot=invoke(backend,'snapshot')
+            local key=PORT51.kind(snapshot)=='table'and PORT51.kind(snapshot.weapon_unit)=='number'and snapshot.weapon_unit or 0
+            if key~=self.weapon_key and invoke(helper,'set_weapon_key',self.handle,key)==true then self.weapon_key=key end
         end
         -- Error14/15/16 describe a forwarded transient pose/space/graph gate.
         -- Native ownership remains authoritative; do not tear down for a gate.

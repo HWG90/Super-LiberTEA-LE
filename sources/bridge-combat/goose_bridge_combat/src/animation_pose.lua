@@ -42,18 +42,18 @@ function M.new(clip_lease_guard, injected)
     local function p(at, optional) local value=pointer(r(at,8),0); assert(optional or value~=0,'Pose pointer is absent'); return value end
     local function u(at) return n(r(at,4),0) end
     local function observe()
-        local A=assert(io.addresses()); local game=io.game(); assert(A.base==game and A.stamp==0x6af322c1,'Unsupported pose game build')
-        local exe,_,stamp=io.module('helldivers2.exe'); assert(exe and stamp==0x6af2d5e6,'Unsupported pose executable')
+        local A=assert(io.addresses()); local game=io.game(); assert(A.base==game and A.stamp==0x6b071448,'Unsupported pose game build')
+        local exe,_,stamp=io.module('helldivers2.exe'); assert(exe and stamp==0x6b06e80f,'Unsupported pose executable')
         local state=p(game+A.GAME_STATE); assert(u(state+A.STATE_VALUE)==3,'Pose actor left the ship')
         local world,player=p(game+A.WORLD),p(game+A.PLAYER)
         local local_unit=u(player+0x3A8)
         local avatar=assert(io.avatar(A),'Local pose actor is absent')
-        local pm=p(game+0x2ce1ee0); local row=assert(io.hashmap(pm+0xF8,avatar),'Pose control row is absent')
+        local pm=p(game+0x2ec5180); local row=assert(io.hashmap(pm+0xF8,avatar),'Pose control row is absent')
         assert(row>=0 and row<4096,'Pose control row is out of bounds')
         local descriptor=p(pm+0x110+row*8); local desc=r(descriptor,24)
         assert(n(desc,8)==avatar and desc:byte(21)%2==1,'Pose actor is retired')
         local reference=n(desc,12); assert(reference~=0 and reference~=0xFFFFFFFF,'Pose Unit reference is absent')
-        local registry=p(exe+0x1ab76f8); local count=u(registry+0x98); local index=reference%4194304
+        local registry=p(exe+0x1ac08b8); local count=u(registry+0x98); local index=reference%4194304
         assert(count>0 and count<=0x1000000 and index<count,'Pose registry bounds differ')
         local generations,units=p(registry+0xA0),p(registry+0x88)
         assert(r(generations+index,1):byte()==math.floor(reference/4194304),'Pose Unit generation changed')
@@ -61,9 +61,9 @@ function M.new(clip_lease_guard, injected)
         assert(hex(r(unit+0x358,8):reverse())=='4d1c334d294dfa97','Pose body graph resource differs')
         local animator=p(unit+0x178); local graph=p(animator+0x28); local gh=r(graph,0x30)
         assert(n(gh,4)==31,'Pose graph layer count differs')
-        assert(hex(r(exe+0x565120,#FP/2))==FP,'Pose setter fingerprint differs')
+        assert(hex(r(exe+0x567250,#FP/2))==FP,'Pose setter fingerprint differs')
         local states=p(animator+0x50)
-        local profile_address=pm+0x547870+row*0x78+0x20
+        local profile_address=pm+0x547a30+row*0x78+0x20
         local normal_profile=u(profile_address)
         return {game=game,exe=exe,A=A,state=state,world=world,player=player,local_unit=local_unit,
             avatar=avatar,pm=pm,row=row,descriptor=descriptor,desc=desc,
@@ -78,7 +78,7 @@ function M.new(clip_lease_guard, injected)
         -- Registry storage can reallocate while the exact live Unit remains.
         -- Seal the CURRENT arrays, generation and slot; never read old arrays
         -- or rewrite the captured owner merely to acknowledge allocation growth.
-        local root=r(v.exe+0x1ab76f8,8);assert(pointer(root,0)==s.registry,'Pose registry owner changed')
+        local root=r(v.exe+0x1ac08b8,8);assert(pointer(root,0)==s.registry,'Pose registry owner changed')
         local count_bytes=r(s.registry+0x98,4);local count=n(count_bytes,0)
         local generations_bytes,units_bytes=r(s.registry+0xA0,8),r(s.registry+0x88,8)
         assert(pointer(generations_bytes,0)==v.generations and pointer(units_bytes,0)==v.units,
@@ -88,7 +88,7 @@ function M.new(clip_lease_guard, injected)
         local generation_byte=r(v.generations+index,1);local slot=r(v.units+index*8,8)
         assert(generation_byte:byte()==generation and pointer(slot,0)==s.unit,'Pose current Unit slot changed')
         local unit_reference=r(s.unit+8,4);assert(n(unit_reference,0)==s.reference,'Pose Unit identity changed')
-        assert(r(v.exe+0x1ab76f8,8)==root and r(s.registry+0x98,4)==count_bytes
+        assert(r(v.exe+0x1ac08b8,8)==root and r(s.registry+0x98,4)==count_bytes
             and r(s.registry+0xA0,8)==generations_bytes and r(s.registry+0x88,8)==units_bytes
             and r(v.generations+index,1)==generation_byte and r(v.units+index*8,8)==slot
             and r(s.unit+8,4)==unit_reference,'Pose registry changed during ownership proof')
@@ -196,7 +196,7 @@ function M.new(clip_lease_guard, injected)
     local function invoke(s,array,before,require_profile)
         assert(#s.clips==0 or clip_lease_guard(s,s.clips)==true,'Pose exact clip lease guard refused')
         recheck(s,before,require_profile)
-        local call=assert(io.native(s.exe+0x565120,'void (*)(void *, const int32_t *, uint32_t)',FP,'BRIDGE_POSE_LAYERS_STANCE'))
+        local call=assert(io.native(s.exe+0x567250,'void (*)(void *, const int32_t *, uint32_t)',FP,'BRIDGE_POSE_LAYERS_STANCE'))
         recheck(s,before,require_profile)
         self.journal.uncertain_call=true
         call(require('ffi').cast('void *',s.animator),array,22)

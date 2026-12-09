@@ -5,15 +5,14 @@ Run after build_package.py collect + build. Writes <repo>/package/ (this folder'
 Nothing here is captured game code: the runtime's evidence and the Gadget Kit's research stay out, and binaries
 are only the ones that ship. The release zip is uploaded as a release asset, never committed.
 
-The 26568081 line. Against the 26251122 line's make_repo:
-- sources/ass and sources/hudplusplus: 1.0.5 left them as the repo had them (1.0.4's 26251122 items, not ported
-  then). From 1.0.6 they are the 26568081 ports: Diver's Best Friend as shipped (the LE cut) and HudPlusPlus from its
-  own branch of this repository (HUDPLUSPLUS). An item named in build_package.NOT_PORTED is still left as it is (KEPT).
-- sources/gadget-kit comes from the kit's own repository (HWG90/GooseGadgetKit, private; GADGET_REPO at
-  GADGET_COMMIT) under the rule of 1.0.0 to 1.0.3: the kit's source without its research and build output
-  (GADGET_PRIVATE: dist/, docs/, port51/, native/memory/) and without binaries, then every non-binary file of the kit
-  as it ships. Until 1.0.4 that folder was the kit's working copy, edited in the release repo: when it holds
-  uncommitted changes this script stops before writing anything, so that work is never overwritten.
+The 26926980 line (1.1.0), built on the 1.0.6 line (26568081):
+- sources/ass and sources/hudplusplus: 1.0.6's 26568081 ports. Neither has a 26926980 port (build_package.NOT_PORTED),
+  so both are left exactly as the repo has them (KEPT), as 1.0.5 did with 1.0.4's.
+- sources/nova-weapon-fov goes: 1.1.0 dropped Nova Weapon FOV (the Nova needs no FOV change any more).
+- sources/gadget-kit comes from the kit's own repository (goose-gadgets, private; the Gadget Kit LE origin commit)
+  under the rule of 1.0.0 to 1.0.6: the kit's source without its research and build output (GADGET_PRIVATE: dist/,
+  docs/, port51/, native/memory/) and without binaries, then every non-binary file of the kit as it ships. When the
+  repo's folder holds uncommitted changes this script stops before writing anything.
   /usr/bin/python3 -I make_repo.py --repo ~/Projects/Super-LiberTEA-LE
 """
 import argparse, io, json, re, shutil, struct, subprocess, sys, tarfile
@@ -21,20 +20,24 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from build_package import PARTS, GADGET_KIT, GAME_BUILD, LLL_RELEASE, MODULAR_CREDITS, NOT_PORTED, WORKSPACE  # noqa: E402
+from build_package import PARTS, GADGET_KIT, GAME_BUILD, MODULAR_CREDITS, FOLDER_MODS, LLL_RELEASE, LLL_DIR, NOT_PORTED  # noqa: E402
 
 INPUTS = HERE / "out" / "inputs"
 SHIPPED = HERE / "out" / "package"
-STAGE = HERE / "out" / "stage"  # the LLL folder mods as shipped (Gadget Kit LE and DBF Modular after their changes)
+STAGE = HERE / "out" / "stage"  # the LLL folder mods as shipped (Gadget Kit LE after its LE changes)
 FOLDERS = {part["key"]: part["folder"] for part in PARTS}
+ORIGIN = {mod["id"]: mod.get("origin") for mod in FOLDER_MODS}
 LUA_TYPE = 0xA14E8DFA2CD117E2
 BINARY = re.compile(r"\.(dll|exe|lib|pdb|obj|o|a|so|bin|dmp|zip)$", re.I)
-WORKTREES = Path("/home/goose/Worktrees/linux-hd2")   # the 26568081 ports, one worktree and branch each (STATUS.md)
-GADGET_REPO, GADGET_COMMIT, GADGET_FOLDER = Path("/home/goose/Worktrees/goose-gadgets/gadget-kit-26568081"), "15eaa54", "Goose Gadget Kit/"
+WORKTREES = Path("/home/goose/Worktrees/linux-hd2")
+GADGET_FOLDER = "Goose Gadget Kit/"
 GADGET_PRIVATE = ("dist/", "docs/", "port51/", "native/memory/")   # the kit's research and build output: never public
-HUDPLUSPLUS = (WORKTREES / "hudplusplus-26568081", "3dacbde")   # branch indev/hudplusplus-26568081 of this repository
 SOURCE_OF = {"divers_best_friend": "ass", "hud-plus": "hudplusplus"}
 KEPT = tuple(SOURCE_OF[k] for k in NOT_PORTED)   # items this release does not ship: their sources stay as the repo has them
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout
 
 
 def git_export(repo, commit, dest, paths=(), keep=lambda name: True, strip=""):
@@ -47,7 +50,7 @@ def git_export(repo, commit, dest, paths=(), keep=lambda name: True, strip=""):
                 target = dest / member.name[len(strip):]
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(tar.extractfile(member).read())
-    return subprocess.run(["git", "-C", str(repo), "rev-parse", commit], capture_output=True, text=True, check=True).stdout.strip()
+    return git(repo, "rev-parse", commit).strip()
 
 
 def copy_tree(src, dest, keep=lambda rel: True):
@@ -104,11 +107,12 @@ def main():
     repo = parser.parse_args().repo.expanduser()
     inputs = json.loads((HERE / "INPUTS.json").read_text())
     receipt = json.loads((HERE / "RECEIPT.json").read_text())
-    dirty = subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--", "sources/gadget-kit"], capture_output=True, text=True, check=True).stdout
+    repo_gk, commit_gk, branch_gk = ORIGIN["goose_temporary_unlocks"]
+    dirty = git(repo, "status", "--porcelain", "--", "sources/gadget-kit")
     if dirty:
-        sys.exit("%s/sources/gadget-kit has uncommitted changes (%d paths): it was the Gadget Kit's working copy. Commit or move "
-                 "that work first; this release takes the kit's source from %s at %s. Nothing was written."
-                 % (repo, len(dirty.splitlines()), GADGET_REPO, GADGET_COMMIT))
+        sys.exit("%s/sources/gadget-kit has uncommitted changes (%d paths). Commit or move that work first; this release takes "
+                 "the kit's source from %s at %s. Nothing was written." % (repo, len(dirty.splitlines()), repo_gk, commit_gk))
+    # package/ and sources/ are regenerated, except the sources of items this release does not ship (KEPT).
     shutil.rmtree(repo / "package", ignore_errors=True)
     for path in (repo / "sources").iterdir() if (repo / "sources").exists() else []:
         if path.name not in KEPT:
@@ -119,80 +123,80 @@ def main():
         shutil.copyfile(HERE / name, package / name)
     copy_tree(HERE / "package", package / "package")
     copy_tree(HERE / "gadget-kit-le", package / "gadget-kit-le")
-    for name in ["build_lll_boot.py", "build_arsenal_package.py", "dropin_install.lua", "RECEIPT.json", "RECEIPT-DROPIN.json", "ARSENAL-PACKAGE.json"]:
+    for name in ["build_lll_boot.py", "dropin_install.lua", "build_arsenal_package.py", "RECEIPT.json", "RECEIPT-DROPIN.json", "ARSENAL-PACKAGE.json"]:
         (package / "lll-dropin" / name).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(WORKSPACE / "lll" / name, package / "lll-dropin" / name)
+        shutil.copyfile(LLL_DIR / name, package / "lll-dropin" / name)
     src = repo / "sources"
     report = {}
+    lll = json.loads((LLL_DIR / "RECEIPT.json").read_text())
 
     dest = src / "live-lua-loader"
-    commit = git_export(WORKTREES / "lll-26568081", "1cd9948", dest)
+    commit = git_export(WORKTREES / "lll-26926980", lll["lll_commit"], dest)
     source_md(dest, "Live Lua Loader (LLL) R38", [
-        "HWG90/LLL, branch `indev/lll-26568081`, commit `%s` (package `%s`; LLL still reports" % (commit, LLL_RELEASE),
-        "`R38-26251122-luajit.1`, the name War Journalist checks). The Lua 5.1 LLL in the boot patch is composed from this",
-        "tree (`tools/build_steam_release.py`); the LuaJIT runtime embeds its in-process variant (see `../luajit-runtime`).",
-        "The drop-in boot patch is built by `package/lll-dropin/build_lll_boot.py`. The Megapack's conversions under",
-        "`bingus-conversions/` are the 26251122 ones; the 26568081 ports as shipped are in `../vanilla-plus-megapack`."])
+        "HWG90/LLL, branch `indev/lll-26926980` (Steam build 26926980, Update 8.0.0), commit `%s` (release %s)." % (commit, LLL_RELEASE),
+        "The Lua 5.1 LLL in the boot patch is composed from this tree (`tools/build_steam_release.py`); the LuaJIT runtime",
+        "embeds its in-process variant (see `../luajit-runtime`). The drop-in boot patch is built by `package/lll-dropin/`",
+        "(`build_lll_boot.py`); `package/build_package.py` rebuilds it and checks it byte for byte before adding the mods."])
     report["live-lua-loader"] = commit
 
     dest = src / "luajit-runtime"
-    paths = ["runtime-modules/vm-poc", "runtime-modules/boot-handoff", "runtime-modules/boot-%s" % GAME_BUILD]
-    commit = git_export(WORKTREES / "runtime-26568081", "427ebdfb", dest, paths,
+    dropin = json.loads((LLL_DIR / "RECEIPT-DROPIN.json").read_text())
+    paths = ["runtime-modules/vm-poc", "runtime-modules/boot-handoff", "runtime-modules/boot-26926980"]
+    commit = git_export(WORKTREES / "runtime-26926980", "f736e02e", dest, paths,
                         keep=lambda n: not BINARY.search(n) or n.endswith("tools/lua32"))
-    marker = receipt["variants"]["modular"]["boot"]["marker"]
-    source_md(dest, "LuaJIT boot runtime %s" % marker, [
-        "The Linux HD2 workspace, branch `indev/runtime-26568081`, commit `%s`: the three folders the runtime is built" % commit,
-        "from. `runtime-modules/boot-%s/build_runtime_%s_inproc.sh` is the build; the shipped DLL's sha256 is" % (GAME_BUILD, GAME_BUILD),
-        "%s. LuaJIT 2.1 itself is upstream LuaJIT (MIT)," % receipt["variants"]["modular"]["boot"]["lll_files"]["Native/" + marker],
-        "linked as `libluajit.a`. `boot-handoff/tools/lua32` is the stock Lua 5.1.4 compiler that compiles the boot chunk."])
+    runtime = dropin["files"]["Native/" + dropin["marker"]]
+    source_md(dest, "LuaJIT boot runtime %s" % dropin["marker"], [
+        "The Linux HD2 workspace, branch `indev/runtime-26926980`, commit `%s`: the three folders the runtime is built" % commit,
+        "from. `runtime-modules/boot-26926980/build_runtime_26926980_inproc.sh` builds it (expected sha256 %s)," % runtime,
+        "with LLL %s embedded. LuaJIT 2.1 itself is upstream LuaJIT (MIT), linked as `libluajit.a`." % lll["lll_commit"][:7],
+        "`boot-handoff/tools/lua32` is the stock Lua 5.1.4 compiler that compiles the boot chunk."])
     report["luajit-runtime"] = commit
 
     dest = src / "war-journalist-proton"
-    commit = git_export(WORKTREES / "wj-proton-26568081", "bfbaca9", dest, keep=lambda n: not n.endswith((".zip", ".dll", ".exe")))
+    repo_wj, commit_wj, branch_wj = ORIGIN["dbf_freecam"]
+    commit = git_export(Path(repo_wj), commit_wj, dest, keep=lambda n: not n.endswith((".zip", ".dll", ".exe")))
     wj = inputs["mods"]["dbf_freecam"]
-    bridges = sorted(p.name for p in (STAGE / "dbf_freecam").rglob("hd2_nativeinfo_*.dll"))
-    assert len(bridges) == 2, bridges
     source_md(dest, "War Journalist (Proton) 1.4.0", [
-        "HWG90/DBF_PhotoMode, branch `indev/wj-proton-26568081` (the Proton line, ported to game build %s)," % GAME_BUILD,
-        "commit `%s`. The LLL folder mod `dbf_freecam` is built by `python3 tools/build_proton_candidate.py`" % commit,
-        "(build %s). Its two native bridges (`%s`, `%s`)" % (wj["build"], *bridges),
-        "come from `tools/build_steam_native_bridge.py` and `tools/build_steam_scene_bridge.py`. The 1.2.0 assets (compiled",
-        "game resources) ship as they are; their shader sources are under `freecam/assets/`."])
+        "HWG90/DBF_PhotoMode, branch `%s`, commit `%s`. The LLL folder mod `dbf_freecam`" % (branch_wj, commit),
+        "is built by `python3 tools/build_proton_candidate.py` (build %s, package sha256 %s)." % (wj["build"], wj["package_sha256"]),
+        "Its native bridges come from `tools/build_steam_native_bridge.py` and `tools/build_steam_scene_bridge.py`.",
+        "The 1.2.0 assets (compiled game resources) ship as they are; their shader sources are under `freecam/assets/`."])
     report["war-journalist-proton"] = commit
 
     dest = src / "dbf-mcm"
     copy_tree(STAGE / "dbf_mcm", dest / "dbf_mcm")
-    source_md(dest, "Mod Configuration Menu (DBF-MCM) %s" % receipt["mods"]["dbf_mcm"]["version"], [
-        "The LLL folder mod as shipped: `luajit-ports/dbf_mcm` of the Linux HD2 workspace, branch `indev/dbf-mcm-26568081`,",
-        "commit `%s`." % inputs["mods"]["dbf_mcm"]["git"]["commit"]])
+    source_md(dest, "Mod Configuration Menu (DBF-MCM) 0.1.74-luajit.10", [
+        "The LLL folder mod as shipped: `luajit-ports/dbf_mcm` of the Linux HD2 workspace, branch",
+        "`indev/dbf-mcm-26926980`, commit `%s`." % inputs["mods"]["dbf_mcm"]["git"]["commit"]])
+    report["dbf-mcm"] = inputs["mods"]["dbf_mcm"]["git"]["commit"]
 
-    if "ass" not in KEPT:
-        dest = src / "ass"
-        copy_tree(STAGE / "divers_best_friend", dest / "divers_best_friend")
-        source_md(dest, "Diver's Best Friend (ASS) R46, LuaJIT %s (LE build)" % GAME_BUILD, [
-            "The LLL folder mod as shipped (plain LuaJIT; no native files). Built from",
-            "`native-work/dbf-ass-luajit/divers_best_friend` of the Linux HD2 workspace, branch `indev/dbf-ass-%s`," % GAME_BUILD,
-            "commit `%s` (the port to game build %s)." % (inputs["mods"]["divers_best_friend"]["git"]["commit"], GAME_BUILD),
-            "The LE build leaves out DBF-HUD's weapon readout that the port also started (six `src/weapon_status*.lua`",
-            "modules and their lines in main.lua; `package/build_package.py`, ASS_DROPPED and ASS_MAIN)."])
-        report["ass"] = receipt["mods"]["divers_best_friend"]["version"]
-
+    # Bridge Combat: the folder as shipped and its builder. The 26926980.2 port (bridge-exit state 58) is not committed
+    # in its worktree yet, so the builder is commit a1d5680f with the worktree's changed files over it.
     dest = src / "bridge-combat"
     copy_tree(STAGE / "goose_bridge_combat", dest / "goose_bridge_combat")
-    commit = git_export(WORKTREES / "bridge-combat-26568081", "eee9f695", dest / "builder",
-                        ["native-work/bridge-original"], keep=lambda n: "/out/" not in n and not BINARY.search(n))
-    (menu,) = sorted(p.name for p in (STAGE / "goose_bridge_combat" / "native").glob("BridgeCombatWeaponMenu-*.dll"))
-    source_md(dest, "Goose Bridge Combat %s" % receipt["mods"]["goose_bridge_combat"]["version"], [
-        "`goose_bridge_combat/` is the LLL folder mod as shipped. `builder/native-work/bridge-original` (Linux HD2 workspace,",
-        "branch `indev/bridge-combat-26568081`, commit `%s`) assembles it and builds the weapon menu DLL" % commit,
-        "`native/%s` from `dll/native/weapon_menu.cpp` (`build_dll.py`, Zig 0.14.1); `port-%s/` holds" % (menu, GAME_BUILD),
-        "the port from the 26251122.12 package."])
-    report["bridge-combat"] = commit
+    repo_bc, commit_bc, _ = ORIGIN["goose_bridge_combat"]
+    keep = lambda n: "/out/" not in n and not BINARY.search(n)  # noqa: E731
+    commit = git_export(Path(repo_bc), commit_bc, dest / "builder", ["native-work/bridge-original"], keep=keep)
+    changed = [line[3:] for line in git(repo_bc, "status", "--porcelain", "--untracked-files=all", "--", "native-work/bridge-original").splitlines()]
+    assert all(line.startswith("native-work/bridge-original/port-26926980/") for line in changed), changed
+    for name in changed:
+        if keep(name) and (Path(repo_bc) / name).is_file():
+            shutil.copyfile(Path(repo_bc) / name, dest / "builder" / name)
+    port = dest / "builder/native-work/bridge-original/port-26926980/goose_bridge_combat"
+    differ = [p.relative_to(STAGE / "goose_bridge_combat").as_posix() for p in (STAGE / "goose_bridge_combat").rglob("*")
+              if p.is_file() and not BINARY.search(p.name) and (port / p.relative_to(STAGE / "goose_bridge_combat")).read_bytes() != p.read_bytes()]
+    assert not differ, "the Bridge builder's port folder is not what ships: %s" % differ[:5]
+    source_md(dest, "Goose Bridge Combat 0.1.17-experimental-26926980.2", [
+        "`goose_bridge_combat/` is the LLL folder mod as shipped. `builder/native-work/bridge-original` is the Linux HD2",
+        "workspace, branch `indev/bridge-combat-26926980`, commit `%s`, with the 26926980.2 changes of its working tree" % commit,
+        "(not committed there yet: %d files under `port-26926980/`, the 8.0.0 bridge-exit state 58). `port-26926980/`" % len(changed),
+        "holds the ported folder, its fixtures and the weapon menu DLL source (`dll/`, built with `build_dll.py`, Zig 0.14.1)."])
+    report["bridge-combat"] = commit + " + %d uncommitted" % len(changed)
 
     # Gadget Kit: the kit's own repository at the commit the shipped kit was staged from, less GADGET_PRIVATE and
     # binaries; then the kit as it ships (non-binary), which must agree with that commit wherever both have a file.
     dest = src / "gadget-kit"
-    commit = git_export(GADGET_REPO, GADGET_COMMIT, dest, [GADGET_FOLDER.rstrip("/")], strip=GADGET_FOLDER,
+    commit = git_export(Path(repo_gk), commit_gk, dest, [GADGET_FOLDER.rstrip("/")], strip=GADGET_FOLDER,
                         keep=lambda n: not BINARY.search(n) and not n[len(GADGET_FOLDER):].startswith(GADGET_PRIVATE) and "/__pycache__/" not in n)
     assert json.loads((dest / "manifest.json").read_text())["version"] == GADGET_KIT, "the Gadget Kit commit is not the collected kit"
     kit = INPUTS / "goose_temporary_unlocks"
@@ -200,71 +204,51 @@ def main():
               and (dest / p.relative_to(kit)).is_file() and (dest / p.relative_to(kit)).read_bytes() != p.read_bytes()]
     assert not differ, "the Gadget Kit commit differs from the collected kit: %s" % differ[:5]
     copy_tree(kit, dest, keep=lambda rel: not BINARY.search(rel))
+    # Under GADGET_PRIVATE only what the kit itself ships (its first-person docs, as in 1.0.6) may be here.
+    leaked = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file() and p.relative_to(dest).as_posix().startswith(GADGET_PRIVATE)
+              and not (kit / p.relative_to(dest)).is_file()]
+    assert not leaked, "research the kit does not ship: %s" % leaked[:5]
     source_md(dest, "Goose Gadget Kit %s (the LE build ships only Spawner and First Person)" % GADGET_KIT.split("-cffi-")[0], [
-        "The kit's source for Steam build %s with the Lua exactly as %s ships. Super LiberTEA - LE builds" % (GAME_BUILD, GADGET_KIT),
-        "Gadget Kit LE from it with `package/gadget-kit-le/` (its main.lua and src/mcm.lua) and leaves out the Unlocks and",
-        "Gameplay modules (`package/build_package.py`, LE_DROPPED). Native helpers: `native/first_person/` and",
-        "`native/near_clip/` (`build*.py`); the binaries ship in the release."])
+        "The kit's source for Steam build %s (branch `%s`, commit `%s`) with the Lua exactly as %s ships." % (GAME_BUILD, branch_gk, commit, GADGET_KIT),
+        "Super LiberTEA - LE builds Gadget Kit LE from it with `package/gadget-kit-le/` (its main.lua and src/mcm.lua) and",
+        "leaves out the Unlocks and Gameplay modules (`package/build_package.py`, LE_DROPPED); it keeps the kit's code",
+        "warm-up. Native helpers: `native/first_person/` and `native/near_clip/` (`build*.py`); the binaries ship in the release."])
     report["gadget-kit"] = "%s (%s)" % (GADGET_KIT, commit)
 
     dest = src / "dbf-modular"
+    repo_dm, commit_dm, branch_dm = ORIGIN["dbf_modular"]
     copy_tree(STAGE / "dbf_modular", dest / "dbf_modular")
-    commit = git_export(WORKTREES / "dbf-modular-26568081", inputs["mods"]["dbf_modular"]["git"]["commit"], dest,
-                        ["tests", "tools", "design", "README.md", "LICENSE", "CREDITS.md"], keep=lambda n: not BINARY.search(n))
-    credits = (dest / "CREDITS.md").read_bytes()
+    commit = git_export(Path(repo_dm), commit_dm, dest, ["tests", "tools", "design", "README.md", "LICENSE"],
+                        keep=lambda n: not BINARY.search(n) and "/__pycache__/" not in n)
+    credits = git(repo_dm, "show", "%s:CREDITS.md" % commit_dm).encode()
     assert credits.count(MODULAR_CREDITS) == 1
     (dest / "CREDITS.md").write_bytes(credits.replace(MODULAR_CREDITS, b""))
-    source_md(dest, "DBF Modular %s" % receipt["mods"]["dbf_modular"]["version"], [
-        "`dbf_modular/` is the LLL folder mod as shipped (without the withheld native Heat Limiter). `tests/`, `tools/` and",
-        "`design/` are the project's (branch `indev/dbf-modular-26568081`, commit `%s`). Its offline tests read" % commit,
+    source_md(dest, "DBF Modular 0.1.0-dev.31-26926980", [
+        "`dbf_modular/` is the LLL folder mod as shipped (without the withheld native Heat Limiter). `tests/`, `tools/`,",
+        "`design/`, README and LICENSE are the project's, branch `%s`, commit `%s`. Its offline tests read" % (branch_dm, commit),
         "snapshots of LLL and DBF-MCM, whose sources are in `../live-lua-loader` and `../dbf-mcm`."])
     report["dbf-modular"] = commit
 
-    # Nova Weapon FOV has no repository of its own: the port's stage, tests and notes from the game-update workspace.
-    dest = src / "nova-weapon-fov"
-    assert {p.relative_to(STAGE / "goose_nova_weapon_fov").as_posix(): p.read_bytes() for p in (STAGE / "goose_nova_weapon_fov").rglob("*") if p.is_file()} == \
-        {p.relative_to(WORKSPACE / "mods/nova-weapon-fov/stage/goose_nova_weapon_fov").as_posix(): p.read_bytes()
-         for p in (WORKSPACE / "mods/nova-weapon-fov/stage/goose_nova_weapon_fov").rglob("*") if p.is_file()}
-    copy_tree(STAGE / "goose_nova_weapon_fov", dest / "stage" / "goose_nova_weapon_fov")
-    copy_tree(WORKSPACE / "mods/nova-weapon-fov/tests", dest / "tests")
-    for name in ("README.md", "apply_26568081.py", "layout_check.py"):
-        (dest / "port").mkdir(exist_ok=True)
-        shutil.copyfile(WORKSPACE / "maps/nova-weapon-fov" / name, dest / "port" / name)
-    source_md(dest, "Nova Weapon FOV %s" % receipt["mods"]["goose_nova_weapon_fov"]["version"], [
-        "The Linux HD2 Mods workspace, `builds/%s`: `stage/goose_nova_weapon_fov` is the LLL folder mod as shipped," % GAME_BUILD,
-        "`tests/harness.lua` its offline checks, `port/` the notes and scripts of the port from the 26251122 build."])
-    report["nova-weapon-fov"] = "builds/%s" % GAME_BUILD
-
     for part, folder, title, notes in [
-        ("diverkit", "diverkit", "DiverKit Alpha 8.14.31, LuaJIT %s r11" % GAME_BUILD,
-         ["Original: Nexus Mods (Helldivers 2) mod 16493. LuaJIT port for build %s by Goose. Extracted from the shipped" % GAME_BUILD,
-          "patch, by option folder; each file is one Lua resource named by its resource key."]),
-        ("transmog", "transmog", "HD2 Transmog Foundation 0.2.4, LuaJIT %s" % GAME_BUILD,
-         ["Original by its authors (see the package's README.md and THIRD-PARTY-LICENSES.txt). LuaJIT port by Goose.",
+        ("diverkit", "diverkit", "DiverKit Alpha 8.14.31, LuaJIT 26926980 r15",
+         ["Original: Nexus Mods (Helldivers 2) mod 16493. LuaJIT port for build 26926980 by Goose (Linux HD2 workspace,",
+          "branch `indev/diverkit-26926980-fix`, 0b08911d). Extracted from the shipped patch, by option folder; each file is",
+          "one Lua resource named by its resource key."]),
+        ("transmog", "transmog", "HD2 Transmog Foundation 0.2.4, LuaJIT 26926980",
+         ["Original by its authors (see README.md and THIRD-PARTY-LICENSES.txt). LuaJIT port for build 26926980 by Goose.",
           "Extracted from the shipped patches, by option folder; each file is one Lua resource named by its resource key."]),
-        ("sgd", "smarter-guard-dogs", "Smarter Guard Dogs & Sentries 5.2.0, LuaJIT %s" % GAME_BUILD,
-         ["Original: Nexus Mods (Helldivers 2) mod 16610. LuaJIT port for build %s by Goose." % GAME_BUILD,
+        ("sgd", "smarter-guard-dogs", "Smarter Guard Dogs & Sentries 5.2.0, LuaJIT 26926980 range.3 names.1",
+         ["Original: Nexus Mods (Helldivers 2) mod 16610. LuaJIT port for build 26926980 by Goose.",
           "Extracted from the shipped patches, by option folder; each file is one Lua resource named by its resource key."]),
-        ("megapack", "vanilla-plus-megapack", "Vanilla Plus Megapack v42, LuaJIT %s" % GAME_BUILD,
+        ("megapack", "vanilla-plus-megapack", "Vanilla Plus Megapack v42, LuaJIT 26926980",
          ["Original by CowboyBingus and the authors of the bundled mods (VanillaPlusMegapack-README.txt). 25 options ported",
-          "to LuaJIT and build %s by Goose. Extracted from the shipped patches, by option folder; each file is one Lua" % GAME_BUILD,
-          "resource named by its resource key."]),
+          "to LuaJIT and build 26926980 by Goose (Controllable Hover Pack 1.8.3). Extracted from the shipped patches, by",
+          "option folder; each file is one Lua resource named by its resource key."]),
     ]:
         dest = src / folder
         count = extract_part(part, dest)
         source_md(dest, title, notes + ["", "%d Lua resources." % count])
         report[folder] = count
-    if "hudplusplus" not in KEPT:
-        # HudPlusPlus Modular r1 for this game build: its own sources/hudplusplus (a branch of this repository), with
-        # the one README sentence reworded as every release since 1.0.3 has it. The shipped bundle is that commit's.
-        dest = src / "hudplusplus"
-        commit = git_export(*HUDPLUSPLUS, dest, ["sources/hudplusplus"], keep=lambda n: not BINARY.search(n), strip="sources/hudplusplus/")
-        assert (dest / "lua" / "56e46a6dc1df0a13.lua").read_bytes() == (INPUTS / "hud-plus" / "56e46a6dc1df0a13.lua").read_bytes(), \
-            "the HudPlusPlus commit is not the collected package's"
-        readme = (dest / "README.md").read_text()
-        assert readme.count("does not contain the licensed texture/material payloads") == 1
-        (dest / "README.md").write_text(readme.replace("the licensed texture/material payloads", "the texture/material payloads"))
-        report["hudplusplus"] = commit
     for name in ("README.md", "README.ru.md", "THIRD-PARTY-LICENSES.txt"):
         shutil.copyfile(INPUTS / "transmog" / name, src / "transmog" / name)
     shutil.copyfile(INPUTS / "megapack" / "VanillaPlusMegapack-README.txt", src / "vanilla-plus-megapack" / "VanillaPlusMegapack-README.txt")

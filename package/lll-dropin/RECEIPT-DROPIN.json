@@ -1,25 +1,32 @@
 {
- "release": "R38-26568081-luajit.1",
- "purpose": "Arsenal drop-in: the plain boot patch (36a1c1facca8e7cc) with the native files in front",
+ "release": "R38-26926980-luajit.1",
+ "mode": "luajit",
+ "purpose": "Arsenal drop-in: the plain boot patch (3f7e864df00ceb77) with the native files in front",
  "release_label": "R38-26251122-luajit.1",
- "install_block_sha256": "f2dc27f1474dbbc0ab9c9f83aa2df79b0a55c73c31da15a9f9678beea24fdbca",
+ "install_block_sha256": "29b5400989f61bf3a142dc9660d2d161b590e743aa3694cdae96c484b219dbd5",
  "prologue_sha256": "3aad53105c0c383524bc898956de5e2eb41213d178388e6f3acf2ef9eecae376",
- "lll_source_sha256": "6be284a830612486be9c4ac5680cc7c7af2858b0db77724159cee707ca45e6ea",
- "boot_chunk_sha256": "356e35d8bc3ee8733df8030f2e0064af2bfdccf0a926f76d00df67d47df6c4d8",
- "patch_sha256": "425edeb2d65a904c75f1a8e4daa969dd306a97df00f220cfca8a3bcb0eff68b9",
- "patch_bytes": 4873760,
+ "lll_source_sha256": "8f6d3c523d779b8571f367ea19d5840bdc6ea3b9ed3abc87312774789529e29d",
+ "boot_chunk_sha256": "08e3ed1171bc6e29ef13f737b2a2ee7368df6275079b4bc9a5576cb3932fc679",
+ "patch_sha256": "466b654a824cd6c76a013d2fadb76d4261fe9bf832c50a5b70daef78efde8992",
+ "patch_bytes": 4866032,
  "files": {
-  "Native/hd2_cffi_35ee9bb9bedfeaf9.dll": "35ee9bb9bedfeaf92bfd52ccdd855a2ae5713096c6aa39a6d3bf71ea6d3e3917",
-  "Native/hd2_luajit_runtime_d6c1aec33706b30e.dll": "d6c1aec33706b30ead9d335f0ae759219141af1322770a383e09c6d32b28b309",
-  "Native/hd2_nativeinfo_f375fc4798c33ad5.dll": "f375fc4798c33ad560a5ef0dd7bb2c51c6299e27518377394184625a489b2fef",
-  "Service/lll_steam_launcher_aa4e9d2ad66fc88a.exe": "aa4e9d2ad66fc88a75417f889030e1b2edd3339099745accffd17e8bbbd40fe8",
-  "Service/lll_steam_service_a0263f613a8cc031.exe": "a0263f613a8cc03189a4818908342fda1cecd48819ba924c1a272730043a3ce3"
+  "Native/hd2_cffi_9228defe362d8c0a.dll": "9228defe362d8c0a2b8dd15b002898fa3cfc36837ca561f7233287dbaaf3b6af",
+  "Native/hd2_luajit_runtime_3b1e2752f6a3140f.dll": "3b1e2752f6a3140f1c21ef08cf0fa8a11f487126bb7e2cea414622fed29d2e76",
+  "Native/hd2_nativeinfo_24c4dc507c3399f8.dll": "24c4dc507c3399f847574f7b6829fd1d9ecfe2540e389d8bc3f4c2c802cd1825",
+  "Service/lll_steam_launcher_d718af2ea9f42b94.exe": "d718af2ea9f42b94a55dd868df19e9dee8ae938f2dfbd6cf5e6a918903afe0b7",
+  "Service/lll_steam_service_9b61cbc77c1c9012.exe": "9b61cbc77c1c9012d9b08740ec65a33c0d7dd5ca58a1331c8b4626e18d3493f8"
  },
- "marker": "hd2_luajit_runtime_d6c1aec33706b30e.dll",
- "runtime_source": "../runtime/out/hd2_lua_environment.d6c1aec3.dll",
- "same_lll_and_prologue_as": "36a1c1facca8e7ccc034ff04f453860ae22f385d6b89a6376e7a99385a143a18",
- "upgrade": {
-  "from_release": "R38-26251122-luajit.2",
-  "from_marker": "hd2_luajit_runtime_9a596e2f766ff92c.dll"
- }
+ "marker": "hd2_luajit_runtime_3b1e2752f6a3140f.dll",
+ "runtime_source": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/out/cand/hd2_lua_environment.dll",
+ "same_lll_and_prologue_as": "3f7e864df00ceb7797622f474829b1329d063f63c7541e23f21db624765e8832",
+ "upgrade": [
+  {
+   "from_release": "R38-26568081-luajit.1",
+   "from_marker": "hd2_luajit_runtime_d6c1aec33706b30e.dll"
+  },
+  {
+   "from_release": "R38-26926980-puc.1",
+   "from_marker": "hd2_luajit_runtime_d6c1aec33706b30e.dll"
+  }
+ ]
 }

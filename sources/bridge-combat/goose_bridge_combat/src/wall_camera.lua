@@ -4,7 +4,7 @@ local M={}
 local function unhex(v)return(v:gsub('%x%x',function(x)return string.char(tonumber(x,16))end))end
 local WRAPPER=unhex('48895c2408574883ec60')
 local IMPLEMENTATION=unhex('488bc448895808488968104889701857')
-local SCENE=unhex('488b471848c1e206418be948035028e8ba461900')
+local SCENE=unhex('488b471848c1e206418be948035028e85a571900')
 local function word(s,o)o=o or 0;local a,b,c,d=s:byte(o+1,o+4);assert(d,'Camera word unavailable');return a+b*256+c*65536+d*16777216 end
 local function pointer(s,o)o=o or 0;local v=word(s,o)+word(s,o+4)*4294967296;assert(v>=65536 and v<2^47,'Camera pointer unavailable');return v end
 local function finite(v)return type(v)=='number'and v==v and math.abs(v)<1e7 end
@@ -22,21 +22,21 @@ function M.new(options)
     local function modules()
         local g,_,gs=io.module('game.dll');local e,_,es=io.module('helldivers2.exe')
         assert(type(g)=='number'and g>=65536 and g<2^47 and type(e)=='number'and e>=65536 and e<2^47
-            and gs==0x6af322c1 and es==0x6af2d5e6,'Unsupported wall terminal camera build')
+            and gs==0x6b071448 and es==0x6b06e80f,'Unsupported wall terminal camera build')
         return g,e
     end
     local function sample(identity_only)
         local game,exe=modules()
         -- Fingerprint the same public engine projection wrapper and decoded
         -- implementation that establish the maintained camera scene layout.
-        local engine=p(game+0x2ce14c8);local api=p(engine+0x20);local getter=p(api+0xF8)
+        local engine=p(game+0x2ec46e0);local api=p(engine+0x20);local getter=p(api+0xF8)
         local wrapper=r(getter,0x137);assert(wrapper:sub(1,#WRAPPER)==WRAPPER,'Unknown projection wrapper')
         local call=wrapper:sub(0x133,0x137);assert(call:byte()==0xE8,'Unknown projection call')
         local displacement=word(call,1);if displacement>=2147483648 then displacement=displacement-4294967296 end
         local implementation=getter+0x137+displacement;local code=r(implementation,0x76)
         assert(code:sub(1,#IMPLEMENTATION)==IMPLEMENTATION,'Unknown projection implementation')
         assert(code:sub(0x63,0x76)==SCENE,'Unknown camera scene layout')
-        local state_bytes=r(game+0x2e287d0,8);local state=pointer(state_bytes)
+        local state_bytes=r(game+0x300be00,8);local state=pointer(state_bytes)
         local owner_bytes=r(state,8);local camera=pointer(owner_bytes);local data=r(camera,160)
         local scene,index=pointer(data,0x18),word(data,0x20)
         assert(index<4096 and word(data,0x30)==1 and word(data,0x50)==0,'Unsupported perspective camera mode/node')
@@ -61,9 +61,9 @@ function M.new(options)
         local width,height=sr.Gui.resolution();assert(finite(width)and finite(height)and width>0 and height>0,'Camera GUI resolution unavailable')
         local aspect=width/height;assert(aspect>.1 and aspect<10,'Camera aspect invalid')
         local g2,e2=modules();local w2,h2=sr.Gui.resolution()
-        assert(g2==game and e2==exe and width==w2 and height==h2 and p(game+0x2ce14c8)==engine and p(engine+0x20)==api and p(api+0xF8)==getter
+        assert(g2==game and e2==exe and width==w2 and height==h2 and p(game+0x2ec46e0)==engine and p(engine+0x20)==api and p(api+0xF8)==getter
             and r(getter,0x137)==wrapper and r(implementation,0x76)==code,'Camera engine/build/layout changed during snapshot')
-        assert(r(game+0x2e287d0,8)==state_bytes and r(state,8)==owner_bytes and r(camera,160)==data
+        assert(r(game+0x300be00,8)==state_bytes and r(state,8)==owner_bytes and r(camera,160)==data
             and r(scene+0x28,8)==array_bytes and r(array+index*64,64)==pose_bytes,'Camera owner/pose changed during snapshot')
         return{game=game,exe=exe,state=state,camera=camera,scene=scene,index=index,array=array,getter=getter,implementation=implementation,
             matrix=matrix,fov=fov,near=near,aspect=aspect,width=width,height=height,tangent=math.tan(fov*.5)}

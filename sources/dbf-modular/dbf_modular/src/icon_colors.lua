@@ -6,9 +6,9 @@ local function configure_stratagem_icon(b,icon,info,cooling)
     local calls=icon_native_calls[b]
     if not calls then
         calls={
-            texture=b.fn('void (*)(uintptr_t, uint64_t, uint64_t, uint8_t)',0x12e80a0),
-            material=b.fn('uintptr_t (*)(uintptr_t)',0x12e7550),
-            parameter=b.fn('void (*)(uintptr_t, uint32_t, const float *)',0x12e1730),
+            texture=b.fn('void (*)(uintptr_t, uint64_t, uint64_t, uint8_t)',0x1473310),
+            material=b.fn('uintptr_t (*)(uintptr_t)',0x14727c0),
+            parameter=b.fn('void (*)(uintptr_t, uint32_t, const float *)',0x146c9e0),
         }
         icon_native_calls[b]=calls
     end
@@ -30,9 +30,9 @@ local function configure_stratagem_icon(b,icon,info,cooling)
         for i=0,3 do assert(v[i]==v[i] and v[i]>=0 and v[i]<=1,'Invalid native icon palette') end
         return v
     end
-    local accent=rgba(0x2cd0c40+category*16)
-    local foreground=rgba(0x206b040)
-    local background=rgba(0x206b070)
+    local accent=rgba(0x2eb3610+category*16)
+    local foreground=rgba(0x221d1d0)
+    local background=rgba(0x221d200)
     if cooling then
         -- Native palette vectors are A,R,G,B. Keep alpha and desaturate all
         -- three texture-mask channels, including raw-icon display mode.

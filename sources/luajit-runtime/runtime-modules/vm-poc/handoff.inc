@@ -86,7 +86,7 @@ static int handoff_fail(HD2PucState *P,const HD2PucApi *api,const char *message)
 HD2ENV_API int HD2_NATIVE_ABI luaopen_hd2_luajit_boot(HD2PucState *P) {
     HD2SteamHost host;HD2PucApi api;
     if(handoff_env)return 0; /* one handoff per process */
-    if(!hd2env_current_steam_host(&host)){handoff_log("handoff refused: host identity (build 26568081 required)");return 0;}
+    if(!hd2env_current_steam_host(&host)){handoff_log("handoff refused: host identity (build 26926980 required)");return 0;}
     if(!hd2puc_bind(&api,&host)){handoff_log("handoff refused: PUC API witnesses");return 0;}
     /* With --use-d3d11 the boot script can run before code on the vector ports'
      * pages has (2026-11-04: Vector2 refused on the pool allocator's page
@@ -98,13 +98,13 @@ HD2ENV_API int HD2_NATIVE_ABI luaopen_hd2_luajit_boot(HD2PucState *P) {
         if(ran<0)handoff_log("vector warm-up skipped: %s",why);
         else handoff_log("vector warm-up: %d original calls, %d raised",ran,failed);
     }
-    /* The LuaEnvironment getter exe+0x9fc00 is registry[1] as a userdata pointer
+    /* The LuaEnvironment getter exe+0x9fb80 is registry[1] as a userdata pointer
      * (hd2puc_lua_environment, through the witnessed API). The game decrypts code
      * on first use, and with --use-d3d11 the getter's page can still be no-access
      * when the boot script runs (reported 2026-11-03). A resident getter must
      * match its witness and agree with registry[1]; a page not yet decrypted
      * leaves registry[1] alone, whose layout the resource reader checks next. */
-    char reason[256],message[320];uintptr_t getter=host.image_base+0x9fc00;
+    char reason[256],message[320];uintptr_t getter=host.image_base+0x9fb80;
     uintptr_t environment=(uintptr_t)hd2puc_lua_environment(&api,P);
     switch(hd2env_check_code(&host,getter,handoff_getter_witness,sizeof(handoff_getter_witness),reason,sizeof(reason))){
     case HD2_CODE_MATCH:

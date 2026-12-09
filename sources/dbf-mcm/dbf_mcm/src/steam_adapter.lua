@@ -1,7 +1,7 @@
 -- Steam Lua 5.1 frontend. All native input remains owned by the loader service.
-local api,menu,view,input,capture,legacy,registered,bindings,diagnostics,diagnostic_owner
+local api,menu,view,input,capture,legacy,registered,bindings,diagnostics,diagnostic_owner,font_source,font_logged
 local hud_integration;local ctx_owner,loader;local elapsed,restore_retry,restore_ticks=0,0,0;local retired=true
-local VERSION='0.1.74-luajit.8'
+local VERSION='0.1.74-luajit.10'
 local painted=false;local last_width,last_height=1920,1080
 local function close_menu()
  if menu then menu.visible=false;menu.capture=false;if menu.release_console then menu.release_console()end end
@@ -59,7 +59,7 @@ function descriptor.on_enable(ctx)
  local function current()return not retired and api==public and rawget(_G,'DBFMCM')==public end
  MCM.authoring.install(api);api.diagnostics=diagnostics;api.diagnostics_surface=MCM.console.surface
  api.runtime='Lua 5.1';api.shared_input_service=service
- view=MCM.view.new(sr,nil,ctx.log);view.set_font_source(MCM.ui_font.new());menu=MCM.menu.new(api,view.measure)
+ view=MCM.view.new(sr,nil,ctx.log);font_source=MCM.ui_font.new();font_logged=nil;view.set_font_source(font_source);menu=MCM.menu.new(api,view.measure)
  menu.text_metrics=view.text_metrics
  menu.set_command_bus(MCM.commands.for_host(api,loader,diagnostics,{get_verbose=api.get_verbose,
   set_verbose=function(value)return MCM.preferences.set_verbose(api,value,runtime_writer)end}))
@@ -172,6 +172,12 @@ function descriptor.on_update(ctx,dt)
   if menu.visible then
    last_width,last_height=stingray.Gui.resolution()
    view.refresh_font();menu.font_metric_key=view.metric_key
+   local font_state,font_name,font_rva=font_source.state()
+   if font_state~=font_logged then
+    font_logged=font_state
+    if font_state=='ready' then ctx.log('Native font ready')
+    elseif font_state=='off' then ctx.log(string.format('Native font off: game.dll+0x%X (%s) differs from the checked code; the stock font is used',font_rva,font_name))end
+   end
    view.draw(menu.compose(last_width,last_height,true));painted=true
   elseif painted then
    -- Clear transient menu state once on close, not on every idle frame.

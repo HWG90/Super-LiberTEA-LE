@@ -1,7 +1,7 @@
 -- Player flags are separate from the avatar's packed action flags.
 local M={}
 local MASK=33554432 -- Player bit 25
-local PIN=('4c8b15ef158302743e458b4a20'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end)
+local PIN=('4c8b15ff029f02743e458b4a20'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end)
 local function bytes(v)
     local out={}
     for i=1,4 do out[i]=string.char(v%256);v=math.floor(v/256) end
@@ -11,11 +11,11 @@ function M.new(backend)
     local self={lease=nil}
     local function resolve(c)
         local m=backend.mem
-        if m:read(c.game+0x4AFFEA,#PIN)~=PIN then return nil,'Player flags fingerprint mismatch' end
+        if m:read(c.game+0x4D455A,#PIN)~=PIN then return nil,'Player flags fingerprint mismatch' end
         local unit=m:u32(c.player+0x3A8)
-        local wi=unit and m:hashmap(c.world+0xF24990,unit)
-        local entity=wi and m:u32(c.world+0xF349E0+wi*24+8)
-        local manager=entity and m:ptr(c.game+0x2CE15E0)
+        local wi=unit and m:hashmap(c.world+0xF89888,unit)
+        local entity=wi and m:u32(c.world+0xF998D8+wi*24+8)
+        local manager=entity and m:ptr(c.game+0x2EC4860)
         local index=manager and m:hashmap(manager+0x18,entity)
         local descriptors=index and m:ptr(manager+0x30)
         local descriptor=descriptors and m:ptr(descriptors+index*8)

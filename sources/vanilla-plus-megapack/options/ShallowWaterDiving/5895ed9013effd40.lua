@@ -1,5 +1,5 @@
 -- HD2-Addon: mods/cowboybingus/shallow_water_dive
-local text = (function()
+local PROOF = assert(loadstring("\045\045\032\066\121\116\101\032\112\114\111\111\102\058\032\099\111\109\112\097\114\101\032\114\101\099\111\114\100\101\100\032\103\097\109\101\032\098\121\116\101\115\032\119\105\116\104\032\116\104\101\032\114\117\110\110\105\110\103\032\103\097\109\101\046\032\076\117\097\032\053\046\049\032\097\110\100\032\076\117\097\074\073\084\059\032\110\111\032\070\070\073\044\032\110\111\032\103\108\111\098\097\108\115\046\010\045\045\032\114\101\097\100\040\097\100\100\114\101\115\115\044\032\099\111\117\110\116\041\032\114\101\116\117\114\110\115\032\097\032\115\116\114\105\110\103\032\111\102\032\101\120\097\099\116\108\121\032\099\111\117\110\116\032\098\121\116\101\115\044\032\111\114\032\110\105\108\032\119\104\101\110\032\097\110\121\032\111\102\032\116\104\101\109\032\105\115\032\117\110\114\101\097\100\097\098\108\101\046\010\045\045\032\114\111\119\115\032\061\032\123\032\123\032\114\118\097\044\032\098\121\116\101\115\032\125\044\032\046\046\046\032\125\046\032\065\110\032\117\110\114\101\097\100\032\114\111\119\032\105\115\032\110\101\118\101\114\032\097\032\112\097\115\115\046\010\108\111\099\097\108\032\080\032\061\032\123\125\010\010\045\045\032\039\112\114\111\118\101\110\039\032\119\104\101\110\032\111\110\101\032\114\111\119\032\109\097\116\099\104\101\115\059\032\039\100\105\102\102\101\114\115\039\044\032\114\118\097\032\119\104\101\110\032\101\118\101\114\121\032\114\111\119\032\119\097\115\032\114\101\097\100\032\097\110\100\032\110\111\110\101\032\109\097\116\099\104\101\115\059\032\101\108\115\101\032\039\119\097\105\116\105\110\103\039\046\010\102\117\110\099\116\105\111\110\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\098\097\115\101\044\032\114\111\119\115\041\010\032\032\032\032\108\111\099\097\108\032\117\110\114\101\097\100\032\061\032\035\114\111\119\115\032\061\061\032\048\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\114\111\119\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\103\111\116\032\061\032\114\101\097\100\040\098\097\115\101\032\043\032\114\111\119\115\091\105\093\091\049\093\044\032\035\114\111\119\115\091\105\093\091\050\093\041\010\032\032\032\032\032\032\032\032\105\102\032\116\121\112\101\040\103\111\116\041\032\126\061\032\039\115\116\114\105\110\103\039\032\111\114\032\035\103\111\116\032\126\061\032\035\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\117\110\114\101\097\100\032\061\032\116\114\117\101\010\032\032\032\032\032\032\032\032\101\108\115\101\105\102\032\103\111\116\032\061\061\032\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\114\101\116\117\114\110\032\039\112\114\111\118\101\110\039\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\117\110\114\101\097\100\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\100\105\102\102\101\114\115\039\044\032\114\111\119\115\091\049\093\091\049\093\010\101\110\100\010\010\045\045\032\118\097\108\117\101\115\032\061\032\123\032\123\032\110\097\109\101\044\032\098\097\115\101\044\032\114\111\119\115\032\125\044\032\046\046\046\032\125\046\010\045\045\032\039\114\101\097\100\121\039\032\124\032\039\111\102\102\039\044\032\110\097\109\101\044\032\114\118\097\032\040\097\032\118\097\108\117\101\032\100\105\102\102\101\114\115\041\032\124\032\039\119\097\105\116\105\110\103\039\044\032\110\097\109\101\032\040\102\105\114\115\116\032\118\097\108\117\101\032\115\116\105\108\108\032\117\110\114\101\097\100\041\046\010\102\117\110\099\116\105\111\110\032\080\046\102\101\097\116\117\114\101\040\114\101\097\100\044\032\118\097\108\117\101\115\041\010\032\032\032\032\108\111\099\097\108\032\119\097\105\116\105\110\103\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\118\097\108\117\101\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\115\116\097\116\101\044\032\114\118\097\032\061\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\118\097\108\117\101\115\091\105\093\091\050\093\044\032\118\097\108\117\101\115\091\105\093\091\051\093\041\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\100\105\102\102\101\114\115\039\032\116\104\101\110\032\114\101\116\117\114\110\032\039\111\102\102\039\044\032\118\097\108\117\101\115\091\105\093\091\049\093\044\032\114\118\097\032\101\110\100\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\119\097\105\116\105\110\103\039\032\116\104\101\110\032\119\097\105\116\105\110\103\032\061\032\119\097\105\116\105\110\103\032\111\114\032\118\097\108\117\101\115\091\105\093\091\049\093\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\119\097\105\116\105\110\103\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\044\032\119\097\105\116\105\110\103\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\114\101\097\100\121\039\010\101\110\100\010\010\114\101\116\117\114\110\032\080\010", '=byte_proof.lua'))(); local PROOF_VALUES = {{'bingus_text_game_settings', 'game', {{0x14EB21, "\072\139\013\008\092\215\002\015\087\246\243\015\017\116\036\040"}, {0x283FCE, "\072\139\005\091\007\196\002\242\015\017\068\036\048\072\139\136\120\003\011\000"}, {0x3C5AD9, "\072\139\013\080\236\175\002\186\046\000\000\000\072\129\193\000\199\209\003"}}}; {'dive_global_avatars', 'game', {{0x3C2DFA, "\072\139\005\127\035\176\002\131\120\108\000\116\018\072\139\128\016\001\000\000"}, {0x4DB7BF, "\072\139\013\186\153\158\002\051\255\015\041\116\036\032\072\139\242"}, {0x4DF239, "\072\139\029\064\095\158\002\072\137\124\036\040\076\137\052\036"}}}; {'dive_global_entities', 'game', {{0xBDAE3, "\072\139\013\142\153\224\002\139\080\008\072\131\196\032\091\233\169\011\231\000"}, {0x16ED1F, "\072\139\001\072\139\013\079\135\213\002\139\080\008\233\111\249\219\000"}, {0x1AB948, "\072\139\013\041\187\209\002\139\080\008\232\073\045\216\000\235\017"}}}; {'dive_global_local_player', 'game', {{0x3C509E, "\072\139\005\243\247\175\002\072\141\084\036\072\072\139\136\232\000\000\000"}, {0x4DB00E, "\121\245\072\139\005\129\152\158\002\139\128\132\000\000\000\195"}, {0x4EF30F, "\076\139\029\130\085\157\002\069\139\147\132\000\000\000\255\197"}}}; {'dive_global_mission', 'game', {{0x39CA3B, "\072\139\005\142\128\178\002\072\139\217\131\120\008\000\015\132\144\000\000\000"}, {0x4DAF84, "\072\139\013\069\155\158\002\232\128\233\070\000\133\192\117\007"}, {0x4DB03A, "\072\139\005\143\154\158\002\131\120\008\000\118\006\131\120\064\004"}}}; {'dive_global_movement', 'game', {{0x4DBDFB, "\072\139\029\142\139\158\002\065\059\193\117\004\139\209\235\094"}, {0x4E98B8, "\072\139\029\209\176\157\002\073\137\107\016\068\139\147\168\144\000\000"}, {0x4EFAEC, "\076\139\045\157\078\157\002\076\137\116\036\040\076\139\053\185\079\157\002"}}}; {'dive_global_stance', 'game', {{0x4D40BA, "\076\139\021\015\009\159\002\117\020\184\255\255\255\255\139\200"}, {0x4DD878, "\072\139\029\081\113\158\002\069\051\201\069\139\209\068\139\091\032"}, {0x4E0C6E, "\072\139\029\091\061\158\002\069\051\201\069\139\209\068\139\091\032"}}}; {'dive_global_water', 'game', {{0x57E96A, "\072\139\029\103\101\148\002\072\139\249\068\139\067\016\068\059\067\040"}, {0x59A589, "\072\137\005\072\169\146\002\072\141\131\104\128\246\000\072\137\005\058\163\146\002"}, {0x5C3B9B, "\072\139\005\054\019\144\002\069\051\192\072\137\092\036\016\072\137\116\036\024"}}}; {'dive_rdata_crouch', 'game', {{0x877325, "\243\015\016\021\003\089\183\001\015\047\208\119\027\072\139\013\007\215\100\002"}, {0x8821BE, "\117\026\131\253\001\117\029\243\015\088\005\099\170\182\001\235\019"}, {0xAC1CFB, "\068\015\047\005\045\175\146\001\015\130\067\001\000\000\072\139\068\036\112"}}}; {'dive_rdata_prone', 'game', {{0x196DF7, "\243\015\016\005\053\097\037\002\243\015\017\068\036\076\235\006"}, {0x5A20CB, "\243\068\015\016\029\096\174\228\001\243\068\015\016\013\007\175\228\001"}, {0x5B6D71, "\243\015\016\005\187\097\227\001\072\141\013\048\200\134\002\065\015\040\202"}}}; {'dive_rdata_timeout', 'game', {{0xC5709, "\243\015\016\021\167\124\050\002\072\141\084\036\048\102\068\015\110\203"}, {0x2F752E, "\243\015\016\005\130\094\015\002\015\047\193\118\067\068\015\040\219"}, {0x5A222A, "\243\068\015\016\029\133\177\228\001\243\068\015\016\013\196\183\228\001"}}}; {'dive_rdata_timeout_fallback', 'game', {{0xAE54BF, "\242\015\089\005\225\126\144\001\102\015\090\208\068\015\047\241"}}}; {'extra_3180de0', 'game', {{0xB4CBC1, "\072\141\013\248\071\129\002\065\139\130\240\171\001\000\072\139\004\193"}, {0xBD956D, "\076\141\045\076\126\120\002\072\137\112\008\072\137\120\016\076\137\120\216"}, {0x11C001E, "\072\141\013\155\019\026\002\065\184\000\001\000\000\232\176\057\241\000"}}}; {'off_0x1278', 'game', {{0x87BCBE, "\077\105\232\120\018\000\000\077\003\235\059\209\015\132\157\000\000\000"}, {0x8821A6, "\072\105\209\120\018\000\000\073\141\143\096\221\083\000\072\003\202"}, {0xAC154A, "\072\105\193\120\018\000\000\074\139\132\016\200\232\083\000\072\193\232\039"}}}; {'off_0x43c', 'game', {{0x1F7E48, "\015\132\060\004\000\000\129\250\020\097\167\139\116\034\129\250\189\055\167\164"}, {0x4C6259, "\199\133\060\004\000\000\201\215\049\227\068\139\195\137\157\064\004\000\000"}, {0x52848C, "\072\105\193\060\004\000\000\072\005\096\002\000\000\073\003\194"}}}; {'off_0x90a0', 'game', {{0x8ECE89, "\077\139\152\160\144\000\000\065\139\168\172\144\000\000\102\015\031\132\000\000\000\000\000"}, {0xAC1965, "\077\139\151\160\144\000\000\069\139\159\172\144\000\000\015\031\064\000"}}}; {'off_0x90d8', 'game', {{0x8ECF1F, "\073\139\168\216\144\000\000\139\200\072\107\193\044\064\056\116\040\032"}, {0xAC19CF, "\073\003\135\216\144\000\000\072\137\068\036\112\059\254\116\086"}}}; {'off_0xae4cc', 'game', {{0xB2579A, "\072\141\142\204\228\010\000\072\141\133\144\002\000\000\015\031\132\000\000\000\000\000"}, {0xB2DE6B, "\076\141\161\204\228\010\000\072\139\145\168\049\000\000\076\141\185\160\139\158\003"}, {0xB54CBD, "\072\129\195\204\228\010\000\072\139\072\088\072\133\201\015\132\234\000\000\000"}}}; {'off_0xf797c8', 'game', {{0x54088F, "\076\139\144\200\151\247\000\072\184\017\004\065\016\004\065\016\004"}}}; {'off_0xf89888', 'game', {{0x63B8FD, "\072\139\189\136\152\248\000\139\181\148\152\248\000\102\015\031\068\000\000"}, {0x81318C, "\072\139\185\136\152\248\000\139\177\148\152\248\000\015\031\128\000\000\000\000"}, {0xA8ECA5, "\073\139\186\136\152\248\000\065\139\178\148\152\248\000\015\031\064\000"}}}; {'off_0xf998d8', 'game', {{0x63B93B, "\072\141\012\064\072\141\133\224\152\249\000\072\141\004\200\235\007"}, {0xF2E3EC, "\066\057\148\193\224\152\249\000\116\037\255\192\137\129\212\152\249\000"}, {0xF2F278, "\139\133\224\152\249\000\059\005\088\071\015\002\015\132\138\001\000\000"}}}; {'off_0xfc0', 'game', {{0x87BD76, "\076\141\182\192\015\000\000\232\126\168\009\000\015\087\192\065\188\001\000\000\000"}, {0xAB06F0, "\076\141\177\192\015\000\000\072\139\218\072\139\249\232\190\195\000\000"}}}}; local PROOF_CODE_VALUES = {{'dive_rdata_window', 'game', {{0x70893D, "\102\015\047\005\227\073\206\001\015\134\088\002\000\000\073\139\071\088"}}}}; local PROOF_KNOWN; local function PROOF_CHECK(read, bases) if PROOF_KNOWN then return unpack(PROOF_KNOWN, 1, 4) end; local values = {}; for i = 1, #PROOF_VALUES do local v = PROOF_VALUES[i]; values[i] = {v[1], bases[v[2]], v[3]} end; local verdict, name, rva = PROOF.feature(read, values); local module = 'game.dll'; for i = 1, #PROOF_VALUES do if PROOF_VALUES[i][1] == name and PROOF_VALUES[i][2] == 'exe' then module = 'helldivers2.exe' end end; local result = {verdict, name, rva, module}; if verdict ~= 'waiting' then PROOF_KNOWN = result end; return verdict, name, rva, module end; local PROOF_RETRY = 60; local function PROOF_WAIT(env, again) local previous = rawget(env, 'update'); if type(previous) ~= 'function' then return false end; local left, hook = PROOF_RETRY; hook = function(...) if left > 0 then left = left - 1; if left == 0 then if rawget(env, 'update') == hook then rawset(env, 'update', previous) end; again() end end; return previous(...) end; rawset(env, 'update', hook); return true end; local PROOF_CODE_KNOWN = {}; local function PROOF_CODE(read, bases, name) local known = PROOF_CODE_KNOWN[name]; if known then return known[1], known[2], known[3] end; for i = 1, #PROOF_CODE_VALUES do local v = PROOF_CODE_VALUES[i]; if v[1] == name then local state, rva = PROOF.value(read, bases[v[2]], v[3]); local module = v[2] == 'exe' and 'helldivers2.exe' or 'game.dll'; if state ~= 'waiting' then PROOF_CODE_KNOWN[name] = {state, rva or v[3][1][1], module} end; return state, rva or v[3][1][1], module end end; error('PROOF_CODE: no code value ' .. tostring(name), 2) end; local text = (function()
 -- Bingus Text v1: translations and UTF-8 text layout for CowboyBingus mods.
 --
 -- Canonical copy: Translations/bingus_text.lua in the workspace. Every mod
@@ -356,7 +356,7 @@ end
 -- settings save 0x102f7a0 writes) holds at +212 an index into the table of
 -- 15 language records at game.dll+0x37C5650; each record has its code string
 -- at +8. Unreadable or implausible values mean "unknown", never a guess.
-M.GAME = {settings = 0x2CE1508, index = 705628 + 212, table = 0x3180DE0, count = 15}
+M.GAME = {settings = 0x2EC4730, index = 713932 + 212, table = 0x33613C0, count = 15}
 -- Record codes to BCP 47 tags. Only 'us' is confirmed (English); the others
 -- are the spellings the game's code tables use. An unlisted code is kept
 -- as its own tag, so no translation matches it and English shows.
@@ -1125,14 +1125,14 @@ function memory.new(runtime)
         return module_hash(runtime, windows, module)
     end
 
-    -- build: {exe_sha256, game_sha256}. true, or false and why.
-    function api.verify_build(build)
+    -- Byte proof (PROOF_CHECK, the option's prelude; no file hash): true; false, why (a value differs, or no
+    function api.verify_build()  -- game modules); nil, why while a row is unreadable: ask again later.
         local exe, game = api.module(nil), api.module('game.dll')
         if not exe or not game then return false, 'game modules unavailable' end
-        if api.module_hash(exe) ~= build.exe_sha256 or api.module_hash(game) ~= build.game_sha256 then
-            return false, 'unsupported game build'
-        end
-        return true
+        local verdict, name, rva, module = PROOF_CHECK(api.read, {exe = exe, game = game})
+        if verdict == 'ready' then return true end
+        if verdict == 'off' then return false, format('game code differs: %s (%s+0x%X)', name, module, rva) end
+        return nil, 'game code not readable yet: ' .. tostring(name)
     end
 
     return api
@@ -1273,7 +1273,7 @@ return function(runtime, memory)
     local write_memory = ffi.cast('swd_write_memory', kernel.WriteProcessMemory)
     local process = kernel.GetCurrentProcess()
     local api = {queries = 0, module = memory.module, module_hash = memory.module_hash, distance = memory.distance,
-        time = memory.time}
+        verify_build = memory.verify_build, time = memory.time}
 
     local count = ffi.new('uint32_t[2]')
     local function read_to(address, size, destination)
@@ -1386,7 +1386,7 @@ local function partial(before,after,current)
     end
     return false
 end
-local DIVE_TIMEOUT_RVAS={0x2246978,0x2246968}
+local DIVE_TIMEOUT_RVAS={0x23ed3b8,0x23ed3a8}
 local RESOURCE='\151\250\077\041\077\051\028\077'
 local RESOURCE_LOW,RESOURCE_HIGH
 do
@@ -1415,8 +1415,8 @@ for name in pairs(BEFORE_AVATAR) do
     M.NO_AVATAR['waiting_for_'..name],M.NO_AVATAR[STAGES[name].read],M.NO_AVATAR[STAGES[name].pointer]=true,true,true
 end
 local GLOBAL_WAIT={}
-for rva,name in pairs({[0x2ce1850]='mission',[0x2ce1618]='local_player',[0x2ce41b8]='local_avatar',
-    [0x2ce1ee0]='local_avatar',[0x2ce1c40]='water',[0x2ce1748]='stance',[0x2ce1708]='movement'}) do
+for rva,name in pairs({[0x2ec4ad0]='mission',[0x2ec4898]='local_player',[0x2ec7478]='local_avatar',
+    [0x2ec5180]='local_avatar',[0x2ec4ed8]='water',[0x2ec49d0]='stance',[0x2ec4990]='movement'}) do
     GLOBAL_WAIT[rva]=string.format('waiting_for_%s_global_%x',name,rva)
     if BEFORE_AVATAR[name] then M.NO_AVATAR[GLOBAL_WAIT[rva]]=true end
 end
@@ -1485,7 +1485,7 @@ local function same_record(a,b)
 end
 
 -- Dive controller: the dive record (+0xb84) and state flags (+0xf80), one read.
-local CONTROLLER,CONTROLLER_SIZE,FLAGS=0xb84,0x41c,0xf88-0xb84
+local CONTROLLER,CONTROLLER_SIZE,FLAGS=0xb9c,0x43c,0xfc0-0xb9c
 -- Every field a snapshot returns; the one table is reused by every check.
 local S={dive=false,swim=false,ragdoll=false,elapsed=0,landing=0,key=0,entity=0,controller=0,id=0,
     manager=0,table=0,water_address=0,enabled=false,water_gate=false,offset=0,offset_bits=0,drown_elapsed=0,remaining=0,
@@ -1501,11 +1501,11 @@ function M.snapshot(api,game,state)
         base=game_address
     end
     stage=STAGES.mission
-    local mode=global(0x2ce1850);if not mode then return nil,wait end
+    local mode=global(0x2ec4ad0);if not mode then return nil,wait end
     mode=read(mode,0x44);if not mode then return nil,wait end
     if u(mode+8)==0 or u(mode+0x40)<1 or u(mode+0x40)>7 then return nil,'waiting_for_mission' end
     stage=STAGES.local_player
-    local pm=global(0x2ce1618);if not pm then return nil,wait end
+    local pm=global(0x2ec4898);if not pm then return nil,wait end
     -- Player counts (+0x84), player pointer (+0xe8) and unit (+0x3a8), one read.
     local p=fetch(pm+0x84,0x328);if not p then return nil,wait end
     guard(pm+0x84,p,8)
@@ -1519,17 +1519,17 @@ function M.snapshot(api,game,state)
     local unit=u(p+0x324)
     if unit==0x7fff then return nil,'waiting_for_local_avatar' end
     stage=STAGES.local_avatar
-    local owner=global(0x2ce41b8,true);if not owner then return nil,wait end
-    local header=read(owner+0xf24990,20);if not header then return nil,wait end
+    local owner=global(0x2ec7478,true);if not owner then return nil,wait end
+    local header=read(owner+0xf89888,20);if not header then return nil,wait end
     local ei=lookup(header,unit,1048576);if ei==false then return nil,wait end
     if not ei or ei==0xffffffff then return nil,'waiting_for_local_avatar' end
     assert(ei<262144,'Unsupported entity index')
-    local entity_address=owner+0xf349e0+ei*24
+    local entity_address=owner+0xf998d8+ei*24
     local entity=read(entity_address,24,true);if not entity then return nil,wait end
     assert(u(entity)==RESOURCE_LOW and u(entity+4)==RESOURCE_HIGH,'Unsupported avatar resource')
     if bit.band(arena[entity+20],1)==0 then return nil,'waiting_for_local_avatar' end
     local id=u(entity+8)
-    local am=global(0x2ce1ee0,true);if not am then return nil,wait end
+    local am=global(0x2ec5180,true);if not am then return nil,wait end
     -- Avatar count (+0x6c), map header (+0xf8) and registry (+0x110), one read.
     local a=fetch(am+0x6c,0xe4);if not a then return nil,wait end
     guard(am+0xf8,a+0x8c,20)
@@ -1543,13 +1543,13 @@ function M.snapshot(api,game,state)
     local registered=pointer(a+0xa4+ai*8);if not registered then return nil,wait end
     registered=read(registered,24,true);if not registered then return nil,wait end
     assert(same_record(registered,entity),'Avatar registry mismatch')
-    local controller=am+0x53d900+ai*0x1240
+    local controller=am+0x53d900+ai*0x1278
     local c=fetch(controller+CONTROLLER,CONTROLLER_SIZE);if not c then return nil,wait end
-    guard(controller+CONTROLLER,c,20);guard(controller+0xf88,c+FLAGS,24)
+    guard(controller+CONTROLLER,c,20);guard(controller+0xfc0,c+FLAGS,24)
     assert(u(c)==id,'Dive controller identity mismatch')
-    S.dive=bit.band(u(c+FLAGS+12),0x20)~=0
-    S.swim=bit.band(u(c+FLAGS+8),0x80000000)~=0
-    S.ragdoll=bit.band(u(c+FLAGS+12),0x10)~=0
+    S.dive=bit.band(u(c+FLAGS+12),0x80)~=0
+    S.swim=bit.band(u(c+FLAGS+12),0x2)~=0
+    S.ragdoll=bit.band(u(c+FLAGS+12),0x40)~=0
     S.elapsed,S.landing=f(c+8),f(c+12)
     S.key,S.entity,S.controller,S.id=entity_address,entity,controller,id
     if not S.dive then
@@ -1561,7 +1561,7 @@ function M.snapshot(api,game,state)
         return S
     end
     stage=STAGES.water
-    local dm=global(0x2ce1c40,true);if not dm then return nil,wait end
+    local dm=global(0x2ec4ed8,true);if not dm then return nil,wait end
     -- Record capacity (+8), map header (+32) and the owner, data and enabled
     -- pointers (+56, +64, +72), one read.
     local d=fetch(dm+8,72);if not d then return nil,wait end
@@ -1591,7 +1591,7 @@ function M.snapshot(api,game,state)
     S.elapsed_bits=u(water+16)
     S.deep=arena[water+1]~=0
     stage=STAGES.stance
-    local sm=global(0x2ce1748,true);if not sm then return nil,wait end
+    local sm=global(0x2ec49d0,true);if not sm then return nil,wait end
     -- Map header (+24) and stance data pointer (+56), one read.
     local st=fetch(sm+24,40);if not st then return nil,wait end
     guard(sm+24,st,20,true)
@@ -1606,33 +1606,33 @@ function M.snapshot(api,game,state)
     if S.stance==3 then return nil,'waiting_for_stance' end
     assert(S.stance<=2,'Unsupported stance')
     stage=STAGES.movement
-    local mm=global(0x2ce1708);if not mm then return nil,wait end
+    local mm=global(0x2ec4990);if not mm then return nil,wait end
     -- Map header (+0x48a0) and position data pointer (+0x48d8), one read.
-    local mv=fetch(mm+0x48a0,64);if not mv then return nil,wait end
-    guard(mm+0x48a0,mv,20)
+    local mv=fetch(mm+0x90a0,64);if not mv then return nil,wait end
+    guard(mm+0x90a0,mv,20)
     local mi=lookup(mv,id,16384);if mi==false then return nil,wait end
     if not mi or mi==0xffffffff then return nil,'waiting_for_movement_record' end
     assert(mi<8192,'Unsupported movement index')
-    guard(mm+0x48d8,mv+0x38,8)
+    guard(mm+0x90d8,mv+0x38,8)
     local positions=pointer(mv+0x38);if not positions then return nil,wait end
     local pos=read(positions+44*mi,44);if not pos then return nil,wait end
     if arena[pos+32]==0 then return nil,'waiting_for_movement_reference' end
     S.root_z=f(pos+8)
     stage=STAGES.water_settings
-    local components=read(owner+0xf148e8,8);if not components then return nil,wait end
+    local components=read(owner+0xf797c8,8);if not components then return nil,wait end
     components=pointer(components);if not components then return nil,wait end
     -- The 122-slot resource map and the first six resources, one read.
-    local map=fetch(components,122*16+6*64);if not map then return nil,wait end
-    guard(components,map,122*16)
+    local map=fetch(components,126*16);if not map then return nil,wait end
+    guard(components,map,126*16)
     local index
-    for slot=0,121 do
+    for slot=0,125 do
         local o=map+slot*16
         if u(o)==RESOURCE_LOW and u(o+4)==RESOURCE_HIGH then index=u(o+8);break end
     end
     if index==nil then return nil,'waiting_for_water_settings' end
-    assert(index==5,'Unsupported Drownable resource')
-    local resource=map+122*16+64*index
-    guard(components+122*16+64*index,resource,64)
+    assert(index<126,'Unsupported Drownable resource')
+    local resource=read(components+126*16+64*index,64)
+    if not resource then return nil,wait end
     assert(u(resource)==0x4a182741 and u(resource+4)==SETTINGS_BASE,'Drownable settings changed')
     S.base=f(resource+4)
     S.prone=rounded(S.base+rounded(0.9))
@@ -1648,15 +1648,15 @@ function M.snapshot(api,game,state)
         end
         if not timeout_ok then
             -- Evidence for the next migration: every 2.0 near the expected block.
-            local window,two=reader.read(base+0x22468e8,0x100) or '',packed(2)
+            local window,two=reader.read(base+0x23ed328,0x100) or '',packed(2)
             local found={}
-            for o=0,#window-4,4 do if window:sub(o+1,o+4)==two then found[#found+1]=string.format('0x%x',0x22468e8+o) end end
+            for o=0,#window-4,4 do if window:sub(o+1,o+4)==two then found[#found+1]=string.format('0x%x',0x23ed328+o) end end
             error(string.format('Native dive timeout changed (2.0 near expected block at: %s)',
                 #found>0 and table.concat(found,',') or 'none'),0)
         end
-        local prone=read(base+0x224651c,4);if not prone then return nil,wait end
+        local prone=read(base+0x23ecf34,4);if not prone then return nil,wait end
         assert(u(prone)==PRONE,'Stance offsets changed')
-        local crouch=read(base+0x2246240,4);if not crouch then return nil,wait end
+        local crouch=read(base+0x23ecc30,4);if not crouch then return nil,wait end
         assert(u(crouch)==CROUCH,'Stance offsets changed')
         if state then state.constants_verified=true end
     end
@@ -1783,7 +1783,7 @@ end
 local band=bit.band
 function M.idle(api,state)
     if not api.read(state.gate_controller+CONTROLLER,CONTROLLER_SIZE,buffer,0) or words[0]~=state.gate_id
-        or band(words[(FLAGS+12)/4],0x20)~=0 then return false end
+        or band(words[(FLAGS+12)/4],0x80)~=0 then return false end
     return finite(floats[2]) and finite(floats[3])
 end
 
@@ -1890,9 +1890,11 @@ end)()
 local install_loader = (function()
 -- text: src/bingus_text.lua; locales: {en, bundled} (locales/); runtime:
 -- src/bingus_runtime.lua, whose guard wraps the game's update and shutdown.
-return function(create_api,patch,build,text,locales,runtime)
-    if rawget(_G,'ShallowWaterDive') then return end
-    local state={revision=build.revision,active=false,observed=0,protected=0,
+local install
+-- waited = {state, api}: the loader runs again after a proof row was unreadable.
+function install(create_api,patch,build,text,locales,runtime,waited)
+    if rawget(_G,'ShallowWaterDive') and not waited then return end
+    local state=waited and waited[1] or {revision=build.revision,active=false,observed=0,protected=0,
         restored=0,startup_clears=0,short_ends=0,table_moves=0,menu_attempts=0}
     rawset(_G,'ShallowWaterDive',state)
     local api,game,exe,last_log,guard
@@ -2031,14 +2033,23 @@ return function(create_api,patch,build,text,locales,runtime)
         -- Feature tests, never the internal version: API 1 and open_log (v14+).
         assert(type(loader)=='table' and loader.api==1 and type(loader.open_log)=='function',
             'Bingus Shared Loader v14 or newer (API 1 with open_log) is required')
-        api=create_api()
+        api=waited and waited[2] or create_api()
         game,exe=api.module('game.dll'),api.module(nil)
         assert(game and exe,'Required modules unavailable')
-        assert(api.module_hash(game)==build.game_sha256,'Unsupported game module')
-        assert(api.module_hash(exe)==build.exe_sha256,'Unsupported executable')
+        local proven,reason=api.verify_build()
+        if proven==nil then return reason end
+        if not proven then error(tostring(reason),0) end
         assert(type(update)=='function','Game update unavailable')
     end)
     if not ok then report(tostring(why),false,true);return end
+    if why~=nil then
+        -- A proof row is unreadable: no change, no read until the loader runs again 60 updates later. Reported once.
+        report('waiting: '..tostring(why)..'; checking again every 60 updates',false,not waited)
+        if not PROOF_WAIT(_G,function() install(create_api,patch,build,text,locales,runtime,{state,api}) end) then
+            report(tostring(why)..' and no game update to wait in',false,true)
+        end
+        return
+    end
     -- Puts back the water record a lease changed (patch.restore checks the
     -- page again) and drops the lease once that worked.
     local function cleanup()
@@ -2148,7 +2159,7 @@ return function(create_api,patch,build,text,locales,runtime)
     -- callback at once, and its report needs it.
     use_after_startup()
 end
-
+return install
 end)()
 local locales = {bundled = {}}
 locales.en = (function()
@@ -2172,4 +2183,4 @@ return {
 }
 
 end)()
-install_loader(function() return create_api(runtime, runtime_write.extend(runtime_memory.new(runtime))) end, patch, {revision = 'data-v3.10.1-26568081', exe_sha256 = 'B434F6F326B7759978265F5863EF72E3C5EDD4AA5315CC1EF4B640D204EAE0BB', game_sha256 = '08B756F535CDB9BDD1B4953FBA53C3DFACD25730A155EA6593E5DE63211ACF5F'}, text, locales, runtime)
+install_loader(function() return create_api(runtime, runtime_write.extend(runtime_memory.new(runtime))) end, patch, {revision = 'data-v3.10.2-26926980', exe_sha256 = 'C9F27F28B4BBCD856819930B4EB4DB47B7E4CC812532E8E1D81264D3EB5C24B6', game_sha256 = 'CFFB44CBDD24C1EA0681EB81337EA5C15A9DBC19523A5E6711E9ACE3DB2CA46F'}, text, locales, runtime)

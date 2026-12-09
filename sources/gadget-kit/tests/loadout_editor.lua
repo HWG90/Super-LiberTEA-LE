@@ -22,16 +22,16 @@ local owner=72
 local base={avatar=owner,game=g,world=w,pm=pm,ep=88888}
 local view={render=111,token='diver A',base=base,ready=true}
 local peer='selfpeer'
-pointers[g+0x2E38228]=net;pointers[g+0x2E38188]=mission
-put(net+0xB398,peer);put(net+0xB3A8,peer);put(mission,peer..string.rep('M',16));put(mission+0x2D800,le(1));put(pm+0x70,le(1))
-pointers[g+0x2CE18E8]=inv;put(inv+0x18,le(1));map(inv+0x28,owner,0)
+pointers[g+0x301C190]=net;pointers[g+0x301C0E8]=mission
+put(net+0xB398,peer);put(net+0xB3A8,peer);put(mission,peer..string.rep('M',16));put(mission+0x2ED00,le(1));put(pm+0x70,le(1))
+pointers[g+0x2EC4B68]=inv;put(inv+0x18,le(1));map(inv+0x28,owner,0)
 pointers[inv+0x40]=400000;pointers[400000]=base.ep;pointers[inv+0x50]=500000
 local kinds={1,3,2,6};local equipped,alternatives={},{};
 local function equip(i,item,eid)
     put(500000+(i-1)*4,le(eid))
     if item then
-        map(w+0xF1C978,eid,eid)
-        put(w+0xF349E0+eid*24,bytes(item.type)..le(eid)..le(404)..le(0)..le(1))
+        map(w+0xF81870,eid,eid)
+        put(w+0xF998D8+eid*24,bytes(item.type)..le(eid)..le(404)..le(0)..le(1))
     end
 end
 for i,k in ipairs(kinds) do
@@ -51,10 +51,11 @@ for _,item in ipairs(catalogue.gear) do
     end
 end
 alternatives[4]=assert(rover)
+-- 26926980: the rover (Drone_Laser_Rifle) is kind 127 (was 118 in 26251122); rows keep their order.
 local roverCall=catalogue.stratagems[118]
-assert(roverCall.kind==118 and roverCall.id==951988742 and roverCall.selectable and roverCall.name==roverName)
-pointers[g+0x2CE1508]=900000;pointers[g+0x2CE1618]=901000;pointers[g+0x2CE41B8]=w
-put(900000+0xAC29C,le(4));put(901000+0x3A8,le(view.render))
+assert(roverCall.kind==127 and roverCall.id==951988742 and roverCall.selectable and roverCall.name==roverName)
+pointers[g+0x2EC4730]=900000;pointers[g+0x2EC4898]=901000;pointers[g+0x2EC7478]=w
+put(900000+0xAE30C,le(4));put(901000+0x3A8,le(view.render))
 put(mission+0x38,attachments:factory(equipped[1].id)..string.rep('P',12)..attachments:factory(equipped[2].id)..string.rep('S',12))
 local at=mission+0x38+0x188
 local selected={31,66,104,139}
@@ -65,11 +66,11 @@ for i,k in ipairs({127,149,34,131,31,66,104,139,138,25}) do put(at+(i-1)*48,entr
 local count_at=mission+0x38+0x788
 put(count_at,le(10))
 local baseline=get(at,480)
-local cat=0x35000000;pointers[g+0x2CE1BA0]=cat;put(cat,string.rep('\0',199*32))
-pointers[g+0x2E4A228]=defs
+local cat=0x35000000;pointers[g+0x2EC4E38]=cat;put(cat,string.rep('\0',205*32))
+pointers[g+0x302E1F8]=defs
 local target=catalogue.stratagems[18]
 local addr=defs+400
-pointers[g+0x31870E0+target.kind*8]=addr
+pointers[g+0x3367E90+target.kind*8]=addr
 put(addr,string.rep('\0',400));put(addr,le(target.kind)..le(target.id))
 put(addr+0x50,le(1));put(addr+0x80,le(3));put(addr+0xBC,le(1));put(addr+0xC0,le(1));put(addr+0xA8,bytes('1122334455667788'))
 local ready=false;local prepared;local gear_calls=0
@@ -92,7 +93,7 @@ for i=1,4 do
     assert(adapter:apply(j,state)==false and prepared[1]=='1122334455667788' and #writes==i-1)
     ready=true;assert(adapter:apply(j,adapter:capture()))
     local off=(i+3)*48
-    assert(get(at,480)==baseline:sub(1,off)..le(18)..le(1)..baseline:sub(off+9))
+    assert(get(at,480)==baseline:sub(1,off)..le(target.kind)..le(1)..baseline:sub(off+9))
     assert(get(count_at,4)==le(10));put(at,baseline);ready=false
 end
 -- A changed owner, peer, selection, duplicate call or shared slot refuses the write.
@@ -102,19 +103,19 @@ view.token='diver B';refuses(function()adapter:apply(j,adapter:capture())end);vi
 put(mission+8, 'another mission!');refuses(function()adapter:apply(j,adapter:capture())end);put(mission+8,string.rep('M',16))
 put(net+0xB3A8,'not host');refuses(function()adapter:capture()end);put(net+0xB3A8,peer)
 put(at+4*48,le(80));refuses(function()adapter:apply(j,adapter:capture())end);put(at,baseline)
-put(at+8*48,le(18));refuses(function()adapter:apply(j,adapter:capture())end);put(at,baseline)
+put(at+8*48,le(target.kind));refuses(function()adapter:apply(j,adapter:capture())end);put(at,baseline)
 put(at+4*48+9,'\1');assert(not adapter:capture().strats[1]);put(at,baseline)
 put(count_at,le(6));assert(not adapter:capture().strats[1]);put(count_at,le(10))
 -- An explicit equipment dependency and the stratagem package must both load.
 local required=273;put(addr+0xF8,le(required))
 refuses(function()adapter:apply(j,adapter:capture())end)
-local pack=0x36000000;pointers[w+0xF14008]=pack
+local pack=0x36000000;pointers[w+0xF78EF8]=pack
 local ty=bytes('0123456789abcdef')
 put(cat,le(required)..le(0)..ty);put(pack,string.rep('\0',0x44C*16));put(pack,ty..le(2))
 put(pack+0x44C0+2*32+8,bytes('abababababababab'))
 assert(adapter:apply(j,adapter:capture())==false and prepared[2]=='abababababababab')
 ready=true;local original_prepare=support.prepare_loadout
-support.prepare_loadout=function() put(at+5*48,le(18));return true end
+support.prepare_loadout=function() put(at+5*48,le(target.kind));return true end
 refuses(function()adapter:apply(j,adapter:capture())end)
 support.prepare_loadout=original_prepare;put(at,baseline);put(addr+0xF8,le(0))
 -- Each stratagem above ran against an independently reset mission.

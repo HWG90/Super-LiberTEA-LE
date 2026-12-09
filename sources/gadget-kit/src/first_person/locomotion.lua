@@ -79,11 +79,11 @@ function M.to_parent(value,camera,parent)
 end
 -- Layer3 is the weapon-carry layer: its sprint state is weapon-class specific
 -- (labelled primary/support 71; secondaries idle/jog at 66/65, not 67/69).
--- Native gait byte9 bit2 (flags byte 10) is set only in the sprint gait
+-- Native gait byte9 bit2 (26926980: bit3; flags byte 10) is set only in the sprint gait
 -- (0x84; walk 0x88, jog 0x90) for every weapon labelled 2026-10-25, one frame
 -- ahead of the sprint layer states. The layer paths remain for the bridge graph.
 local function sprint_gait(flags)
-    return PORT51.kind(flags)=='string' and #flags==24 and math.floor(flags:byte(10)/4)%2==1
+    return PORT51.kind(flags)=='string' and #flags==24 and math.floor(flags:byte(10)/8)%2==1
 end
 function M.sprinting(action,verified_lifecycle,flags)
     return PORT51.kind(action)=='table'and action.resource_match==true and action.layer_count==31
@@ -108,7 +108,7 @@ function M.new(backend)
         local generations,objects=backend:_ptr(registry+0xA0),backend:_ptr(registry+0x88)
         local object=backend:_ptr(objects+index*8)
         assert(backend:_u8(generations+index)==generation,'Motion Unit retired')
-        assert(backend:_ptr(backend:_ptr(object)+0xE8)==exe+0x28d3c0,'Motion graph getter changed')
+        assert(backend:_ptr(backend:_ptr(object)+0xE8)==exe+0x28d540,'Motion graph getter changed')
         local graph=object+0x60;local count=backend:_u32(graph+0x10)
         assert(count>0 and count<=512,'Motion graph bounds changed')
         return {ref=ref,object=object,graph=graph,count=count,generations=generations,objects=objects,index=index,generation=generation}

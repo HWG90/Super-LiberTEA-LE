@@ -46,46 +46,46 @@ function M.new(options)
     local function p(at)return pointer(r(at,8))end
     local function u(at)return word(r(at,4))end
     local function basic(v)return type(v)=='table'and v.can_start==true and v.menu_closed==true and not v.photo and not v.fixed_pose
-        and(v.context==2 or v.context==4)and v.base and v.base.scene==3 and v.base.stamp==0x6af322c1 end
+        and(v.context==2 or v.context==4)and v.base and v.base.scene==3 and v.base.stamp==0x6b071448 end
     local function input_gate(v)
         if not basic(v)then return false end
         if options.gate then return options.gate(v)==true end
         local api=(rawget(globals,'GOOSE_BRIDGE_SERVICES')or rawget(globals,'DBFMCM'));if type(api)~='table'or type(api.is_open)~='function'or api.is_open()~=false or type(api.menu_binding_status)~='function'then return false end
         local status=api.menu_binding_status();if type(status)~='table'or status.focused~=true or status.editing~=false then return false end
-        local g=v.base.game;local menu,chat=p(g+0x2e38160),p(g+0x2e28788)
-        return u(menu+0x4294)==0 and u(menu+0x42B0)==0 and r(chat+0x27E50,1)=='\0'and p(g+0x2e28788)==chat
+        local g=v.base.game;local menu,chat=p(g+0x301c0c0),p(g+0x300bdd0)
+        return u(menu+0x1080c)==0 and u(menu+0x10820)==0 and r(chat+0x27E58,1)=='\0'and p(g+0x300bdd0)==chat
     end
     local function gate(v)
         if not input_gate(v)then return false end
         if options.gate then return true end
         local b=v.base;local g,e,gs=io.module('game.dll');local _,_,es=io.module('helldivers2.exe')
-        if g~=b.game or gs~=0x6af322c1 or es~=0x6af2d5e6 then return false end
+        if g~=b.game or gs~=0x6b071448 or es~=0x6b06e80f then return false end
         local descriptor=r(b.ep,24)
-        return p(g+0x2ce41b8)==b.world and p(g+0x2ce1ee0)==b.pm and u(p(g+0x2ce1508)+0xac29c)==3
+        return p(g+0x2ec7478)==b.world and p(g+0x2ec5180)==b.pm and u(p(g+0x2ec4730)+0xae30c)==3
             and u(b.pm+0x70)==1 and p(b.pm+0x110)==b.ep and descriptor:byte(21)%2==1
             and word(descriptor,8)==b.avatar and word(descriptor,12)==v.render and r(b.ep,24)==descriptor
     end
     local function position(v)
         if options.position then return options.position(v)end
-        local g=v.base.game;local manager=p(g+0x2ce16b8);local row=io.hashmap(manager+0x40,v.base.avatar);assert(row and row<1048576,'Wall station player position unavailable')
+        local g=v.base.game;local manager=p(g+0x2ec4940);local row=io.hashmap(manager+0x40,v.base.avatar);assert(row and row<1048576,'Wall station player position unavailable')
         local rows=p(manager+0x68);local at=rows+row*0x308+0x2E0;local raw=r(at,12)
         ffi=ffi or require('ffi');local xyz=ffi.new('float[3]');ffi.copy(xyz,raw,12)
         local x,y,z=tonumber(xyz[0]),tonumber(xyz[1]),tonumber(xyz[2]);for _,n in ipairs({x,y,z})do assert(n==n and math.abs(n)<1e7,'Wall station position invalid')end
-        assert(p(g+0x2ce16b8)==manager and p(manager+0x68)==rows and io.hashmap(manager+0x40,v.base.avatar)==row and r(at,12)==raw,'Wall station position changed')
+        assert(p(g+0x2ec4940)==manager and p(manager+0x68)==rows and io.hashmap(manager+0x40,v.base.avatar)==row and r(at,12)==raw,'Wall station position changed')
         return x,y,z
     end
     local function read_use(v)
         if options.read_use then return options.read_use(v)end
-        local owner=p(v.base.game+0x2e38250);local down=r(owner+0x1CC8,1):byte()~=0
-        assert(p(v.base.game+0x2e38250)==owner,'Wall station input owner changed');return down,owner
+        local owner=p(v.base.game+0x300bd88);local down=r(owner+0x1CCC,1):byte()~=0
+        assert(p(v.base.game+0x300bd88)==owner,'Wall station input owner changed');return down,owner
     end
-    -- Native Use is group2/action11: (2*97+11)*32+0x328 = 0x1CC8.
+    -- Native Use is group2/action11: (2*97+11)*32+0x32C = 0x1CCC.
     -- Capture blocks keyboard delivery to gameplay; resolve its current native
     -- mappings while captured, and retain evaluated Use for controller input.
     local use_binding
     local function captured_use(v,input)
         local evaluated,owner=read_use(v);if evaluated then return true end
-        local vector=r(owner+686800,12);local start=pointer(vector)
+        local vector=r(owner+686808,12);local start=pointer(vector)
         assert(word(vector,8)==256,'Interact binding vector changed')
         local code=2*65536+11
         if not use_binding or use_binding.owner~=owner or use_binding.start~=start or u(use_binding.at)~=code then
@@ -102,7 +102,7 @@ function M.new(options)
                 if input.down(vk)==true then held=true end
             end
         end
-        assert(p(v.base.game+0x2e38250)==owner and r(use_binding.at,328)==bytes,'Interact binding changed during sample')
+        assert(p(v.base.game+0x300bd88)==owner and r(use_binding.at,328)==bytes,'Interact binding changed during sample')
         return held
     end
     local function stop_terminal()

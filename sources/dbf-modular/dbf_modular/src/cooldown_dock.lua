@@ -1026,7 +1026,7 @@ local function cooldown_closed_notices(b)
         if
             saved
             and b.valid(saved.identity)
-            and b.pointer(saved.address + 0xf0) == saved.identity + 0x24e340 + 0x146940 + 0x220
+            and b.pointer(saved.address + 0xf0) == saved.identity + 0x29b978 + 0x14a9b0 + 0x220
             and b.get_opacity(saved.address) == saved.applied
         then
             -- Closed native lists can already have alpha zero. Replaying that
@@ -1040,7 +1040,7 @@ local function cooldown_closed_notices(b)
             self.restore(s and s.open == true)
             return
         end
-        local panel = s.identity + 0x24e340 + 0x146940
+        local panel = s.identity + 0x29b978 + 0x14a9b0
         local address = panel + 0x1040
         assert(b.pointer(address + 0xf0) == panel + 0x220, "Closed status list parent changed")
         if saved and saved.identity == s.identity then
@@ -1059,14 +1059,14 @@ local function cooldown_closed_notices(b)
 end
 local function cooldown_dock(b, scope, input)
     local ffi = require("ffi")
-    local init = b.fn("void (*)(uintptr_t, uint32_t)", 0x12de6b0)
-    local create = b.fn("void (*)(uintptr_t, uint64_t, uint64_t, uint64_t, int32_t, uint32_t)", 0x16ba580)
-    local tick = b.fn("void (*)(uintptr_t, float, uint32_t, uintptr_t)", 0x16bb030)
-    local attach = b.fn("void (*)(uintptr_t, uintptr_t)", 0x12e4430)
-    local finish = b.fn("void (*)(uintptr_t)", 0x12e4130)
-    local visible = b.fn("void (*)(uintptr_t, uint8_t)", 0x12e4e20)
-    local order = b.fn("void (*)(uintptr_t, uint32_t)", 0x12e1060)
-    local opacity = b.fn("void (*)(uintptr_t, float)", 0x12e0940)
+    local init = b.fn("void (*)(uintptr_t, uint32_t)", 0x1469960)
+    local create = b.fn("void (*)(uintptr_t, uint64_t, uint64_t, uint64_t, int32_t, uint32_t)", 0x1877500)
+    local tick = b.fn("void (*)(uintptr_t, float, uint32_t, uintptr_t)", 0x1877fb0)
+    local attach = b.fn("void (*)(uintptr_t, uintptr_t)", 0x146f6e0)
+    local finish = b.fn("void (*)(uintptr_t)", 0x146f3e0)
+    local visible = b.fn("void (*)(uintptr_t, uint8_t)", 0x14700d0)
+    local order = b.fn("void (*)(uintptr_t, uint32_t)", 0x146c310)
+    local opacity = b.fn("void (*)(uintptr_t, float)", 0x146bbf0)
     local model = cooldown_dock_model()
     local bracket = cooldown_dock_bracket(model, radial)
     local timer_text = cooldown_dock_text(b)

@@ -4,10 +4,10 @@ local PORT51=mod.require('src/first_person/compat51.lua')
 local M,Adapter={},{}
 Adapter.__index=Adapter
 local checks={
-    {0x12e4e20,'4883ec28448b014c8bd1418bc0458bc883e0ef4183c91084d2440f44c8448909'},
-    {0x1635ccf,'4d8da510010000'}, -- fixed crosshair group
-    {0x1635d61,'498db520020000'}, -- moving aiming-circle group
-    {0x117c88d,'498d8f78a61900e887934b00498d9778a61900'},
+    {0x14700d0,'4883ec28448b014c8bd1418bc0458bc883e0ef4183c91084d2440f44c8448909'},
+    {0x17e729b,'4d8da510010000'}, -- fixed crosshair group
+    {0x17e732d,'498db520020000'}, -- moving aiming-circle group
+    {0x1302570,'498d8fe8e61900e8744c4e00498d97e8e61900'},
 }
 local function hex(bytes)return(bytes:gsub('.',function(c)return string.format('%02x',c:byte())end))end
 local function valid_key(key)
@@ -27,11 +27,11 @@ function Adapter:_validate()
 end
 function Adapter:probe(mission_only)
     local b=self.b;local game=self:_validate()
-    local state=b:_ptr(game+0x2ce1508)
-    if mission_only and b:_u32(state+0xac29c)~=4 then return nil end
-    local root=b:_ptr(game+0x2e28788)
-    if b:_u8(root+0x24e334)~=1 then return nil end
-    local crosshair=root+0x24e340+0x19a678
+    local state=b:_ptr(game+0x2ec4730)
+    if mission_only and b:_u32(state+0xae30c)~=4 then return nil end
+    local root=b:_ptr(game+0x300bdd0)
+    if b:_u8(root+0x29b96c)~=1 then return nil end
+    local crosshair=root+0x29b978+0x19e6e8
     local parent=b:_ptr(crosshair+0xf0)
     assert(parent==root+0x820,'Aiming HUD parent differs')
     local context=b:_ptr(crosshair+0xf8)
@@ -52,7 +52,7 @@ function Adapter:show(identity,widget,value)
     assert(same(self:probe(false),identity),'Aiming HUD changed before write')
     if self.setter then self.setter(widget,value)
     else
-        local w=self.b:_windows();local address=identity.game+0x12e4e20;local r=w.region
+        local w=self.b:_windows();local address=identity.game+0x14700d0;local r=w.region
         assert(PORT51.number(w.k.NativeADS_Query(w.ffi.cast('const void *',address),r,w.ffi.sizeof(r)))==w.ffi.sizeof(r)
             and r.state==0x1000 and (r.kind==0x1000000 or (r.kind==0x40000 and w.wine
                 and PORT51.number(r.allocation)==identity.game))

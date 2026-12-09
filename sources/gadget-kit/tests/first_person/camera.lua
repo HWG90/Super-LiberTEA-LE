@@ -345,4 +345,55 @@ test('camera motion queues while inactive and coalesces unchanged owned values',
  assert(f.manager:set_motion({}));equal(writes,2);assert(not f.manager:set_motion({yaw=.04}))
 end)
 
+test('handoff eases follow presentation, stay optional and switch live',function()
+ local f=fixture();local calls={}
+ f.helper.profile={handoff={entry_ms=150,rotation_ms=200}}
+ f.helper.set_presentation=function()return true end
+ f.helper.set_handoff=function(_,handle,entry,rotation)equal(handle,f.handle);calls[#calls+1]=entry..'/'..rotation;if f.handoff_refused then return false,'fixture refused'end;return true end
+ f.helper.handoff_stats=function(_,handle)equal(handle,f.handle);return {entry_frames=2,rotation_proven=true}end
+ -- Without presentation the eases are never requested.
+ assert(f.manager:prepare());equal(#calls,0);assert(f.manager:stop())
+ f.config.presentation_enabled=true;assert(f.manager:prepare());equal(calls[1],'150/200');equal(f.manager.handoff_issue,nil)
+ equal(f.manager:handoff_stats().entry_frames,2)
+ -- The live switch applies now and is kept for the next lease.
+ assert(f.manager:set_handoff(0,0));equal(calls[2],'0/0');assert(f.manager:stop())
+ equal(f.manager:handoff_stats(),nil);assert(f.manager:prepare());equal(calls[3],'0/0')
+ -- A refusal leaves first person running with the exact cut.
+ assert(f.manager:stop());f.handoff_refused=true;assert(f.manager:prepare());equal(f.manager.handoff_issue,'fixture refused')
+ -- A helper without the call (older library) is simply left alone.
+ assert(f.manager:stop());f.helper.set_handoff=nil;local before=#calls;assert(f.manager:prepare());equal(#calls,before)
+end)
+
+test('camera holds follow presentation, stay optional and switch live',function()
+ local f=fixture();local calls={}
+ f.helper.profile={cut_hold=true,eye_hold=true,ads_anchor=true}
+ f.helper.set_presentation=function()return true end
+ f.helper.set_cut_hold=function(_,handle,mode)equal(handle,f.handle);calls[#calls+1]=mode;if f.hold_refused then return false,'fixture refused'end;return true end
+ assert(f.manager:prepare());equal(#calls,0);assert(f.manager:stop())
+ f.config.presentation_enabled=true;assert(f.manager:prepare());equal(calls[1],7);equal(f.manager.cut_hold_issue,nil)
+ assert(f.manager:set_cut_hold(true,false));equal(calls[2],1);assert(f.manager:stop())
+ assert(f.manager:prepare());equal(calls[3],1)
+ assert(f.manager:set_cut_hold(false,false));equal(calls[4],0);assert(f.manager:stop());assert(f.manager:prepare());equal(#calls,4)
+ assert(f.manager:set_cut_hold(false,true,true));equal(calls[5],6);assert(f.manager:stop())
+ f.hold_refused=true;assert(f.manager:prepare());equal(f.manager.cut_hold_issue,'fixture refused')
+ assert(f.manager:stop());f.helper.profile={cut_hold=true};f.manager.cut_hold=nil;f.hold_refused=false;assert(f.manager:prepare());equal(calls[#calls],1)
+ assert(f.manager:stop());f.helper.set_cut_hold=nil;local before=#calls;assert(f.manager:prepare());equal(#calls,before)
+end)
+
+test('the weapon in hand is reported to the helper only when it changes',function()
+ local f=fixture();local keys={}
+ f.helper.set_weapon_key=function(_,handle,key)equal(handle,f.handle);keys[#keys+1]=key;return f.key_refused~=true end
+ local snapshot={weapon_unit=41}
+ f.backend.snapshot=function()if f.snapshot_failure then return nil,'fixture no firearm'end;return snapshot end
+ assert(f.manager:prepare());f.controller.phase='running'
+ assert(f.manager:update(f.controller));equal(keys[1],41);assert(f.manager:update(f.controller));equal(#keys,1)
+ snapshot.weapon_unit=57;assert(f.manager:update(f.controller));equal(keys[2],57)
+ f.snapshot_failure=true;assert(f.manager:update(f.controller));equal(keys[3],0);assert(f.manager:update(f.controller));equal(#keys,3)
+ -- A refused report is retried and never stops the camera.
+ f.snapshot_failure=false;f.key_refused=true;assert(f.manager:update(f.controller));assert(f.manager:update(f.controller));equal(#keys,5)
+ f.key_refused=false;assert(f.manager:update(f.controller));equal(#keys,6);assert(f.manager:update(f.controller));equal(#keys,6)
+ -- A new lease reports again.
+ assert(f.manager:stop());assert(f.manager:prepare());assert(f.manager:update(f.controller));equal(keys[7],57)
+end)
+
 print('Native ADS head-camera manager/ABI fixtures: '..passed..' passed')

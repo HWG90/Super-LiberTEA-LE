@@ -1,16 +1,16 @@
 -- Own new native widget storage. Never memcpy a live widget or its links.
 local function duplicate_cards(b)
     local ffi=require('ffi')
-    local init=b.fn('void (*)(uintptr_t, uint32_t)',0x12de6b0)
-    local card_init=b.fn('void (*)(uintptr_t, NSR_vec2, NSR_vec2, NSR_vec2, uint32_t, uint32_t)',0x16b6920)
-    local card_update=b.fn('void (*)(uintptr_t, float, uint32_t, uintptr_t, float, float)',0x16b7560)
-    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x12e4430)
-    local finish=b.fn('void (*)(uintptr_t)',0x12e4130)
-    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x12e4e20)
-    local release=b.fn('void (*)(uintptr_t)',0x12e5be0)
-    local opacity=b.fn('void (*)(uintptr_t, float)',0x12e0940)
-    local push_context=b.fn('void (*)(uintptr_t, uint8_t)',0x1182450)
-    local pop_context=b.fn('void (*)(void)',0x1182470)
+    local init=b.fn('void (*)(uintptr_t, uint32_t)',0x1469960)
+    local card_init=b.fn('void (*)(uintptr_t, NSR_vec2, NSR_vec2, NSR_vec2, uint32_t, uint32_t)',0x1873580)
+    local card_update=b.fn('void (*)(uintptr_t, float, uint32_t, uintptr_t, float, float)',0x1874180)
+    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x146f6e0)
+    local finish=b.fn('void (*)(uintptr_t)',0x146f3e0)
+    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x14700d0)
+    local release=b.fn('void (*)(uintptr_t)',0x1470e50)
+    local opacity=b.fn('void (*)(uintptr_t, float)',0x146bbf0)
+    local push_context=b.fn('void (*)(uintptr_t, uint8_t)',0x13084a0)
+    local pop_context=b.fn('void (*)(void)',0x13084c0)
     local storage,address,identity,parent
     local retired={} -- Pin uncertain old generations; never follow a stale HUD link.
     local self={}
@@ -18,7 +18,7 @@ local function duplicate_cards(b)
     local function context_scope(original,callback)
         -- Both 1446853 (constructor) and 12EF4D0 (pop) resolve here.
         -- The r10 value 348CE90 was a transcription error, not a live pointer.
-        local manager=assert(b.pointer(b.base+0x2e381c8),'UI context manager unavailable')
+        local manager=assert(b.pointer(b.base+0x301c128),'UI context manager unavailable')
         local expected=assert(b.pointer(original+0xf8),'Original widget resource context unavailable')
         local index=(expected-manager)/0x3698
         assert(index>=0 and index<13 and index%1==0,'Original widget resource context is outside the native table')

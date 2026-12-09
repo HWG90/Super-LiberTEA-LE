@@ -9,7 +9,7 @@ local function tonumber(value,radix)
     return ffi_number and ffi_number(value) or nil
 end
 local HIGH, LIMIT, LOW = 4294967296, 140737488355328, 65536
-local STAMP = 0x6AF322C1
+local STAMP = 0x6B071448
 local MAX_READ, MAX_WRITE, MAX_CAP, MAX_PROBES = 8192, 4096, 1048576, 4096
 local DECLARATIONS = [[
     typedef struct TemporaryUnlockMemory_Region {
@@ -214,7 +214,7 @@ function M:_fast_reads()
     local ok,result=pcall(function()
         local ffi=self._ffi
         ffi.cdef('double GGR_scalar(double address, int size); double GGR_hashmap(double address, double key); double GGR_roster(double address, double peer); double GGR_module(void);')
-        local lib=ffi.load(mod.dir..'/native/guarded_reads_218dbf400f24f282.dll')
+        local lib=ffi.load(mod.dir..'/native/guarded_reads_4420de594e8f0613.dll')
         return {library=lib,GGR_scalar=lib.GGR_scalar,GGR_hashmap=lib.GGR_hashmap,GGR_roster=lib.GGR_roster,GGR_module=lib.GGR_module}
     end)
     if ok then self._fast=result else self._fast_unavailable=true end
@@ -270,7 +270,7 @@ function M:_module()
         local base=helper.GGR_module()
         if base<0 then return nil,'game.dll is unavailable or does not match the supported build' end
         if self._game~=base then self._functions,self._validated_game={},nil end
-        self._game,self._image_size,self._validated_frame=base,0x3382000,self._frame
+        self._game,self._image_size,self._validated_frame=base,0x356e000,self._frame
         return base,STAMP
     end
     if self._validated_frame==self._frame and self._game then return self._game,STAMP end
@@ -297,7 +297,7 @@ function M:_module()
         or pe:sub(25, 26) ~= '\11\2' then return nil, 'game.dll is not an AMD64 PE32+ image' end
     local stamp, image_size = u32_bytes(pe, 8), u32_bytes(pe, 80)
     if stamp ~= STAMP then return nil, string.format('Unsupported game.dll build %08X; required %08X', stamp or 0, STAMP) end
-    if not image_size or image_size ~= 0x3382000 or base + image_size > LIMIT then
+    if not image_size or image_size ~= 0x356e000 or base + image_size > LIMIT then
         return nil, 'game.dll image size is invalid'
     end
     if self._game ~= base then self._functions, self._validated_game = {}, nil end
@@ -353,13 +353,13 @@ function M:refresh_health(game, manager, entity)
     self:end_snapshot()
     local pin=('488bc4488958104889701848897820554154415541564157488d68a14881ecf00000000f2970c8'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end)
     if self._io then return false,'Native health refresh is unavailable for injected I/O' end
-    if self._game~=game or self:read(game+0x92F690,#pin)~=pin then
+    if self._game~=game or self:read(game+0x975040,#pin)~=pin then
         return false,'Health refresh fingerprint mismatch'
     end
     -- Called on the game thread after freezes.lua verifies the living avatar
     -- and its descriptor. Zero fraction uses the normal health notifications.
     if self._health_refresh_game~=game then
-        self._health_refresh=self._ffi.cast('void (*)(void *, uint32_t, float)',game+0x92F690)
+        self._health_refresh=self._ffi.cast('void (*)(void *, uint32_t, float)',game+0x975040)
         self._health_refresh_game=game
     end
     self._health_refresh(self._ffi.cast('void *',manager),entity,0)
@@ -368,15 +368,15 @@ end
 
 function M:complete_objective(game, manager, key)
     self:end_snapshot()
-    local pin=('48895c24184889742420574883ec203b159bd985028bfa488bf17507'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end)
+    local pin=('48895c24184889742420574883ec203b153360a1028bfa488bf17507'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end)
     if self._io then return false,'Native objective completion is unavailable for injected I/O' end
-    if self._game~=game or self:read(game+0x5E1720,#pin)~=pin then
+    if self._game~=game or self:read(game+0x60CFE0,#pin)~=pin then
         return false,'Objective completion fingerprint mismatch'
     end
     -- Called on the game thread after objectives.lua verifies host authority,
     -- the key's own map row and its open state (5E1720 has no bounds check).
     if self._objective_complete_game~=game then
-        self._objective_complete=self._ffi.cast('void (*)(void *, uint32_t)',game+0x5E1720)
+        self._objective_complete=self._ffi.cast('void (*)(void *, uint32_t)',game+0x60CFE0)
         self._objective_complete_game=game
     end
     self._objective_complete(self._ffi.cast('void *',manager),key)

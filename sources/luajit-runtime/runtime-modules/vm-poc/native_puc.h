@@ -54,7 +54,7 @@ typedef struct {
 /* Checks PE identity and all 39 entry witnesses, then fills api with entries
  * in the current image. No engine code runs. 0 if refused (api untouched). */
 HD2ENV_API int hd2puc_bind(HD2PucApi *api,const HD2SteamHost *host);
-/* The engine's LuaEnvironment as its getter exe+0x9fc00 returns it: registry[1]
+/* The engine's LuaEnvironment as its getter exe+0x9fb80 returns it: registry[1]
  * as a userdata pointer (full userdata block or light userdata, else NULL).
  * Only bound API entries run, so no other code page is needed; the stack is
  * left as it was. */

@@ -33,6 +33,13 @@ static_assert(sizeof(NADSE_Config)==104,"NADSE_Config ABI");
 static_assert(sizeof(NADSE_Stats)==80,"NADSE_Stats ABI");
 static_assert(sizeof(NADSE_DepthStats)==104,"NADSE_DepthStats ABI");
 static_assert(sizeof(NADSE_InputStats)==96,"NADSE_InputStats ABI");
+// Entry rotation guard trace: writes to rig node 5 in the first 300 ms of a lease.
+// slot 1 = rotation setter, 2 = branch rotation setter. caller is an offset into game.dll,
+// or into the executable with the top bit set, or 0xffffffff.
+#define NADSE_ROTATION_TRACE_ROWS 64
+struct NADSE_RotationTraceRow {uint32_t slot,ms,caller,replaced;float q[4];};
+struct NADSE_RotationTraceData {uint32_t size,count,guarded,enabled;NADSE_RotationTraceRow rows[NADSE_ROTATION_TRACE_ROWS];};
+static_assert(sizeof(NADSE_RotationTraceData)==16+32*NADSE_ROTATION_TRACE_ROWS,"NADSE_RotationTraceData ABI");
 NADSE_EXPORT uint32_t NADSE_Validate(const NADSE_Config*);
 // Begin: 0 rejected/no owned lease; 1 armed; 2 owned cleanup required.
 NADSE_EXPORT uint32_t NADSE_Begin(const NADSE_Config*,uint64_t* generation);
@@ -68,3 +75,16 @@ NADSE_EXPORT uint32_t NADSE_Error(void);
 
 // Optional Update-owned presentation phase; Config/Stats ABI2 is unchanged.
 NADSE_EXPORT uint32_t NADSE_SetTransition(uint64_t generation,uint64_t epoch,float progress,uint32_t ads);
+
+NADSE_EXPORT uint32_t NADSE_RotationTrace49(NADSE_RotationTraceData*);
+NADSE_EXPORT uint32_t NADSE_SetRotationGuard49(uint32_t enabled);
+
+// Entry position: the rig position first forwarded for a weapon is written again when a later steady lease
+// for the same rig and weapon is armed, before the game's own first write.
+struct NADSE_EntryPositionData {uint32_t size,enabled,writes,remembered;};
+NADSE_EXPORT uint32_t NADSE_EntryPositionStats50(NADSE_EntryPositionData*);
+NADSE_EXPORT uint32_t NADSE_SetEntryPosition50(uint32_t enabled);
+
+// Draw animation on steady leases: the rig rises from `drop` metres below (and `back` metres behind) its
+// placement over `milliseconds` with an ease-out. 0 ms switches it off. No generation: a presentation setting.
+NADSE_EXPORT uint32_t NADSE_SetEntryAnimation50(uint32_t milliseconds,float drop,float back);

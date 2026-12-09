@@ -24,7 +24,7 @@ local function default_probe(b)
     local function context(ref)return b:_alignment_context({viewmodel=ref,avatar_owner=s.avatar_owner,avatar_index=s.avatar_index})end
     local body,fps,weapon=context(s.body),context(s.viewmodel),context(s.weapon_unit)
     assert(live(b,body)and live(b,fps)and live(b,weapon),'Presentation rig generation changed')
-    local row=s.avatar_owner+0x546AB0+s.avatar_index*0x1B8
+    local row=s.avatar_owner+0x546C70+s.avatar_index*0x1B8
     local mode=b:_u8(row+0x70);assert(mode==0 or mode==1,'Presentation mode changed')
     local appearance=b:_read(row+0xDC,120)
     local parts,seen={},{}

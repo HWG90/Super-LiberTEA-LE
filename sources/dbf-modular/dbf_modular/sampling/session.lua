@@ -11,7 +11,6 @@ local FirstPersonMode = mod.require("sampling/first_person_mode.lua")
 local FirstPersonBones = mod.require("sampling/first_person_bones.lua")
 local Session = {}
 Session.__index = Session
-local INVENTORY_SLOTS = { [1] = 0, [2] = 4, [3] = 8, [4] = 16, [5] = 16, [6] = 12 }
 local function finite(v)
     return type(v) == "number" and v == v and math.abs(v) < math.huge
 end
@@ -198,9 +197,9 @@ function Session:_weapon_current(info, actor)
     if r.read(r.p(r.p(inventory + 0x40) + index * 8), 24) ~= avatar then
         return false
     end
-    local slots = r.read(r.p(inventory + 0x50) + index * 48, 48)
-    local slot = r.u(slots, 28)
-    local offset = INVENTORY_SLOTS[slot]
+    local slots = r.read(r.p(inventory + 0x50) + index * Layout.inventory_row, Layout.inventory_row)
+    local slot = r.u(slots, Layout.inventory_slot)
+    local offset = Layout.inventory_slots[slot]
     local selected = offset and r.u(slots, offset)
     local selector = r.p(b.base + Layout.selector)
     local si = r.map(selector + 0x30, actor.id, 1048576)

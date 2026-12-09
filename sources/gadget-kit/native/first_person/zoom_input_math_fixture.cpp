@@ -81,27 +81,27 @@ static void read_span(FILE* source,unsigned char* destination,uint32_t offset,ui
 }
 static uint32_t native_provider_suite(const char* path,uint32_t& accepted,uint32_t& bypassed,double& worst){
     FILE* source=std::fopen(path,"rb");check(source!=nullptr,"open mapped capture read-only");
-    check(std::fseek(source,0,SEEK_END)==0&&std::ftell(source)==0x3382000,"exact mapped image size");
+    check(std::fseek(source,0,SEEK_END)==0&&std::ftell(source)==0x356e000,"exact mapped image size");
     unsigned char header[1024]{};check(std::fseek(source,0,SEEK_SET)==0&&std::fread(header,1,sizeof header,source)==sizeof header,"mapped image header");
     uint32_t pe=0,stamp=0,size=0;std::memcpy(&pe,header+0x3c,4);
     check(header[0]=='M'&&header[1]=='Z'&&pe>=64&&pe+84<sizeof header,"mapped DOS/header bound");
     std::memcpy(&stamp,header+pe+8,4);std::memcpy(&size,header+pe+80,4);
-    check(std::memcmp(header+pe,"PE\0\0",4)==0&&stamp==0x6af322c1&&size==0x3382000,"exact captured build header");
-    auto* image=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x3382000,MEM_RESERVE,PAGE_NOACCESS));
+    check(std::memcmp(header+pe,"PE\0\0",4)==0&&stamp==0x6b071448&&size==0x356e000,"exact captured build header");
+    auto* image=static_cast<unsigned char*>(VirtualAlloc(nullptr,0x356e000,MEM_RESERVE,PAGE_NOACCESS));
     check(image!=nullptr,"reserve private fixture image");
     check(VirtualAlloc(image+0x1f8f000,0x2000,MEM_COMMIT,PAGE_READWRITE)==image+0x1f8f000,"private exp code pages");
     check(VirtualAlloc(image+0x224d000,0x4000,MEM_COMMIT,PAGE_READWRITE)==image+0x224d000,"private exp constant pages");
     check(VirtualAlloc(image+0x2ce1000,0x1000,MEM_COMMIT,PAGE_READWRITE)==image+0x2ce1000,"private fixture dispatch flag");
     read_span(source,image,0x1f8f000,0x2000);read_span(source,image,0x224d000,0x4000);std::fclose(source);
     const unsigned char prefix[]{0x48,0x83,0xec,0x38,0xf3,0x0f,0x7e,0xc0,0x66,0x48,0x0f,0x7e,0xc2};
-    check(std::memcmp(image+0x1f8ff70,prefix,sizeof prefix)==0&&image[0x1f90204]==0xc3,"captured exp entry/end witness");
+    check(std::memcmp(image+0x21506e0,prefix,sizeof prefix)==0&&image[0x1f90204]==0xc3,"captured exp entry/end witness");
     double maximum=0,minimum=0;std::memcpy(&maximum,image+0x224d610,8);std::memcpy(&minimum,image+0x224d618,8);
     check(minimum< -744&&maximum>709,"finite-path exceptional bounds");
     DWORD ignored=0;check(VirtualProtect(image+0x1f8f000,0x2000,PAGE_EXECUTE_READ,&ignored)!=0,"private fixture code RX");
     check(VirtualProtect(image+0x224d000,0x4000,PAGE_READONLY,&ignored)!=0,"private fixture constants read-only");
     check(FlushInstructionCache(GetCurrentProcess(),image+0x1f8f000,0x2000)!=0,"private fixture code flush");
-    captured_exp=reinterpret_cast<ZoomInputMath::ExpFn>(image+0x1f8ff70);math_exp=counted_captured_exp;
-    auto* isa=reinterpret_cast<uint32_t*>(image+0x2ce1490);
+    captured_exp=reinterpret_cast<ZoomInputMath::ExpFn>(image+0x21506e0);math_exp=counted_captured_exp;
+    auto* isa=reinterpret_cast<uint32_t*>(image+0x2ec46c0);
     const bool avx=avx_fma_available();uint32_t alpha_differences=0,groups=0;
     const float dts[]{0,-.01f,1e-7f,1e-5f,.001f,1.0f/240,1.0f/120,1.0f/60,1.0f/30,.1f,.25f,1};
     for(uint32_t mode=0;mode<=(avx?1U:0U);++mode){

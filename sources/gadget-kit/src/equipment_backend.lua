@@ -7,9 +7,9 @@ local F={primary={0x40,0x90,'weapons',1},pistol={0x44,0x94,'weapons',3},
  grenade={0x48,0x98,'weapons',4},helmet={0x150,0x68,'helmets',1},
  cape={0x154,0x6C,'capes',2},armor={0x158,0x70,'bodyarmor',0}}
 local PINS={
- {0x12ED900,'48895c240848896c2410488974241848897c242041564883ec20488b1defa7b4014032ff8b8190000000440fb6f2394340740689434040b7018b8194000000394344740689434440b7018b8198000000394348740689434840b701488d716441b82c000000488d6938488bd6488bcde8fce7c90085c075074084ff7458eb054084ff7404c6433c01488b05893c9f0183b88800000000740d488b80e80000004883c008eb07488d053817b5018b10488bcee89a0f47000f10068b46280f104e100f114500f20f1046200f114d10f20f1145208945284584f67405e8b18fd9ff488b5c2430488b6c2438488b742440488b7c24484883c420415ec3'},
- {0x175E950,'40535556574883ec284c896c2458488bf98b098bda4c89742460e871cb90ff33f6448bc64885c07403448b008bd3e86d3a12ff4c8b35b63658018bee4139b640'},
- {0x175EBDC,'0f1007488b0d2a956d0133d20f11814c0100000f104f100f11895c010000f20f104720f20f11816c0100008b47288981740100004883c4285f5e5d5be9'},
+ {0x1478B80,'48895c240848896c2410488974241848897c242041564883ec20488b1dcf34ba014032ff8b8190000000440fb6f2394340740689434040b7018b8194000000394344740689434440b7018b8198000000394348740689434840b701488d716441b82c000000488d6938488bd6488bcde8ec3ccd0085c075074084ff7458eb054084ff7404c6433c01488b0589bca40183b88800000000740d488b80e80000004883c008eb07488d0510a4ba018b10488bcee82a2c4a000f10068b46280f104e100f114500f20f1046200f114d10f20f1145208945284584f67405e84159d5ff488b5c2430488b6c2438488b742440488b7c24484883c420415ec3'},
+ {0x191B860,'40535556574883ec284c896c2458488bf98b098bda4c89742460e8915e89ff33f6448bc64885c07403448b008bd3e8dd95fafe4c8b35069a5a018bee4139b620'},
+ {0x191BAEC,'0f1007488b0d7a05700133d20f11814c0100000f104f100f11895c010000f20f104720f20f11816c0100008b47288981740100004883c4285f5e5d5be9'},
 }
 for _,p in ipairs(PINS)do p.bytes=p[2]:gsub('%x%x',function(h)return string.char(tonumber(h,16))end)end
 local function le32(n)return string.char(n%256,math.floor(n/256)%256,math.floor(n/65536)%256,math.floor(n/16777216)%256)end
@@ -19,15 +19,15 @@ function M.new(backend)
  local self={}
  local function context()
   local c,why=backend:context();if not c then return nil,why end
-  local state=mem:ptr(c.game+0x2CE1508)
-  if not state or mem:u32(state+0xAC29C)~=3 then return nil,'Waiting for ship equipment' end
-  local profile=mem:ptr(c.game+0x2E38110)
+  local state=mem:ptr(c.game+0x2EC4730)
+  if not state or mem:u32(state+0xAE30C)~=3 then return nil,'Waiting for ship equipment' end
+  local profile=mem:ptr(c.game+0x301C070)
   if not profile then return nil,'Waiting for equipment profile' end
   local count=mem:u32(c.player+0x88)
   local player=count and count>=1 and mem:ptr(c.player+0xE8)
   local player_id=player and mem:u32(player+8)
   if not player_id or player_id==4294967295 then return nil,'Waiting for local equipment owner' end
-  local kits=mem:ptr(c.game+0x2CE16A8)
+  local kits=mem:ptr(c.game+0x2EC4930)
   if not kits or not mem:hashmap(kits+0x938,player_id)then return nil,'Waiting for player appearance' end
   c.profile,c.player_id=profile,player_id
   return c
@@ -47,9 +47,9 @@ function M.new(backend)
  local function allowed(c,key,value)
   local f=F[key]
   if f[3]=='weapons'then
-   local weapons=mem:ptr(c.game+0x2CE1BA0);if not weapons then return false end
-   local first=mem:u32(weapons+0x1BFC+f[4]*4);local count=mem:u32(weapons+0x1C18+f[4]*4)
-   if not first or not count or count>1024 or first+count>199 then return false end
+   local weapons=mem:ptr(c.game+0x2EC4E38);if not weapons then return false end
+   local first=mem:u32(weapons+0x1CD4+f[4]*4);local count=mem:u32(weapons+0x1CF8+f[4]*4)
+   if not first or not count or count>1024 or first+count>205 then return false end
    for i=first,first+count-1 do if mem:u32(weapons+i*32)==value then return true end end
    return false
   end
@@ -72,7 +72,7 @@ function M.new(backend)
   local appearance=mem:read(c.profile+0x14C,44)
   if not appearance then return false,'Appearance profile is unreadable' end
   -- No live Armory edit may race our one-time startup restore.
-  local manager=mem:ptr(c.game+0x2CE2040)
+  local manager=mem:ptr(c.game+0x2EC52A0)
   local n=manager and mem:u32(manager+0x166C)
   if not n or n>64 then return false,'Armory registry is unavailable' end
   local live_owner
@@ -100,8 +100,12 @@ function M.new(backend)
   -- false defers disk serialization to the normal game save; our own stable
   -- IDs are already on disk, so startup resets cannot erase the saved choice.
   if live_owner then
-   for _,p in ipairs(PINS)do if mem:read(c.game+p[1],#p.bytes)~=p.bytes then return false,'Armory commit fingerprint mismatch' end end
-   local fn=ffi.cast('void (*)(void *, bool)',c.game+0x12ED900)
+   for _,p in ipairs(PINS)do
+    local have=mem:read(c.game+p[1],#p.bytes)
+    if have==nil then return false,('Waiting for Armory commit code at game+%X'):format(p[1])end
+    if have~=p.bytes then return false,'Armory commit fingerprint mismatch' end
+   end
+   local fn=ffi.cast('void (*)(void *, bool)',c.game+0x1478B80)
    -- Keep an existing Armory controller synchronized too: closing it must not
    -- commit its old candidate back over the restored profile.
    local before_weapons=mem:read(live_owner+0x90,12)
@@ -144,7 +148,7 @@ function M.new(backend)
     return false,err or 'Profile save marker failed'
    end
    if gear_changed then
-    local apply=ffi.cast('void (*)(void *, uint32_t)',c.game+0x175E950)
+    local apply=ffi.cast('void (*)(void *, uint32_t)',c.game+0x191B860)
     apply(self.buffer+0x64,c.player_id)
    end
   end

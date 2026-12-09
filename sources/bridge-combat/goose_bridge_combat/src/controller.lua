@@ -1,6 +1,6 @@
 -- The setting queues intent. All gameplay work happens in update/cleanup.
 local M = {}
-local STAMP, SIZE, PAIR = 0x6AF322C1, 0x1160, 0x3100000000
+local STAMP, SIZE, PAIR = 0x6B071448, 0x1160, 0x3100000000
 local HASHES = {0xF2F926AB, 0xB65540AB, 0x13AEB16B, 0x2E3F3C44, 0xB013CA6F, 0x92AA29EB}
 
 local function word(bytes, offset)
@@ -45,18 +45,18 @@ function M.new(backend, log, unarmed)
         checked(ok, why)
     end
     local function low_context(control)
-        local value = backend:u32(control + 0xFD8)
+        local value = backend:u32(control + 0x1010)
         assert(value ~= nil, 'Actor context is unreadable')
         return bit.band(value, 6)
     end
     local function desired(control)
-        local h0, l1 = backend:u32(control + 0xFDC), backend:u32(control + 0xFE0)
+        local h0, l1 = backend:u32(control + 0x1014), backend:u32(control + 0x1018)
         assert(h0 ~= nil and l1 ~= nil, 'Stance mask is unreadable')
-        local alternate = bit.band(h0, 0xC000) ~= 0
-        if bit.band(l1, 0x80000000) ~= 0 then return 5 end
-        -- Bit 78 is prone; bit 77 is crouch. These are not weapon-ready flags.
-        if bit.band(l1, 0x4000) ~= 0 then return 2 end
-        if bit.band(l1, 0x2000) ~= 0 then return alternate and 4 or 1 end
+        local alternate = bit.band(h0, 0x18000) ~= 0
+        if bit.band(assert(backend:u32(control + 0x101C), 'Stance mask is unreadable'), 0x2) ~= 0 then return 5 end
+        -- Bit 79 is prone; bit 78 is crouch. These are not weapon-ready flags.
+        if bit.band(l1, 0x8000) ~= 0 then return 2 end
+        if bit.band(l1, 0x4000) ~= 0 then return alternate and 4 or 1 end
         return alternate and 3 or 0
     end
     local function suppression(input)
@@ -166,7 +166,7 @@ function M.new(backend, log, unarmed)
         end)
         phase('dispatch', function()
             if not lease.dispatch then return end
-            if backend:ptr(lease.game + 0x2E38250) ~= lease.input then return end
+            if backend:ptr(lease.game + 0x300BD88) ~= lease.input then return end
             validate()
             local mode, expiry = suppression(lease.input)
             if mode ~= 1 or expiry ~= 0 then return end -- Preserve a replacement owner.
@@ -176,7 +176,7 @@ function M.new(backend, log, unarmed)
         end)
         phase('projectiles', function()
             if not lease.projectiles_changed then return end
-            if not view or view.scene ~= 3 or backend:ptr(lease.game + 0x2E381E0) ~= lease.projectiles then return end
+            if not view or view.scene ~= 3 or backend:ptr(lease.game + 0x301C140) ~= lease.projectiles then return end
             local current = backend:u8(lease.projectiles + 0x28)
             assert(current ~= nil, 'Projectile processing flag is unreadable')
             if current == lease.old_projectiles or current ~= 1 then return end

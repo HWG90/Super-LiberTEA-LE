@@ -64,8 +64,9 @@ function Heat:_calibrate(result, info, current, record, manager, index)
         end
         config = r.p(manager + 0xa8) + override * 0x250
     else
-        -- Original typed resource-definition lookup: 60 slots,16-byte hash rows,
-        -- 0x250-byte records. Hash the complete native resource key exactly.
+        -- Typed resource-definition lookup: Layout.static.heat slots (64 on
+        -- 26926980, key & 0x3f; 60 before), 16-byte hash rows, then 0x250-byte
+        -- records at table + slots*16. Hash the complete native resource key.
         local owner = r.p(b.base + Layout.owner)
         local table_at = r.p(owner + Layout.static.heat[1])
         local capacity = Layout.static.heat[2]

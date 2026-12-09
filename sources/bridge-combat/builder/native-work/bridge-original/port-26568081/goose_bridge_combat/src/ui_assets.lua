@@ -128,7 +128,7 @@ function M.new(options)
         local is_eligible=eligible(view)
         if not is_eligible then
             eligible_last=false;verified_token=nil
-            report('Waiting for solo bridge gameplay');return false,self.reason
+            report(type(view)=='table' and view.reason or 'Waiting for solo bridge gameplay');return false,self.reason -- .2: the view's own reason first
         end
         if bound and self.state.slot.owner~=token then
             report('UI asset journal belongs to another mod instance')

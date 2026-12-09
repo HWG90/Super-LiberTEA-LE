@@ -1,6 +1,6 @@
 local mod=mod.require('src/first_person.lua').host(mod)
 local PORT51=mod.require('src/first_person/compat51.lua')
-local controller, menu, editor, fov, camera, motion, compat, head, movement, blur, api, foreign_camera, handoff_ready, backend, dof, near
+local controller, menu, editor, fov, camera, motion, compat, head, movement, blur, api, foreign_camera, handoff_ready, backend, dof, near, arm_pieces, grip_hand
 local fird,fird_entry,fird_warm,fird_render
 local fird_tick=0
 local fp_dof_player
@@ -50,7 +50,19 @@ local function first_person_view(fallback_ready)
     local s=view_snapshot()
     if not s then return false end
     if pinned_ready(s)then return true end
-    if not s.safe or(s.camera_kind~=4 and s.camera_kind~=6)then return false end
+    if s.camera_kind~=4 and s.camera_kind~=6 then return false end
+    if not s.safe then
+        -- A weapon swap, vault or dive releases the native view, but the head
+        -- camera keeps showing first person for its whole length. Restoring
+        -- the vignette and depth of field for that stretch made them flash
+        -- between weapons. Still first person only while the head camera is
+        -- really being applied for the player this session entered with.
+        if s.camera_kind~=4 or(fird and fird:is_enabled())or not controller then return false end
+        local state=controller:result()
+        if not controller:is_enabled()or state.mode~='pose_offset'then return false end
+        if not fp_dof_player or s.player_identity~=fp_dof_player then return false end
+        return fallback_ready()==true
+    end
     if fird and fird:is_enabled()then
         return fird.weapon_snapshot and fird.weapon_snapshot.safe==true
             and fird.weapon_snapshot.player_identity==s.player_identity or false
@@ -337,7 +349,7 @@ local function recover_new_owner()
     end
     if controller.lease then attempt(controller,'retry_cleanup')end
     local clean=controller.lease==nil
-    for _,target in pairs({fov=fov,blur=blur,camera=camera,head=head,movement=movement,near=near,dof=dof,native_aim=native_aim,aim_markers=aim_markers})do
+    for _,target in pairs({fov=fov,blur=blur,camera=camera,head=head,movement=movement,near=near,dof=dof,native_aim=native_aim,aim_markers=aim_markers,arm_pieces=arm_pieces,grip_hand=grip_hand})do
         local done=attempt(target,'stop');clean=clean and done==true and attempt(target,'is_clean')==true
     end
     if clean then owner_draining.cleaned_at=owner_draining.cleaned_at or ready_context.tick else owner_draining.cleaned_at=nil end
@@ -373,6 +385,41 @@ local function observe_presentation()
         presentation:update(value,runtime_clock(),controller:is_enabled(),foreign_camera())
     else presentation:update(nil,runtime_clock(),controller:is_enabled(),true)end
 end
+-- Aim release, caught once. The raw aim button reads "up" one frame before the game clears its own aim
+-- state and exits the native view (live: three of three releases). That frame is the only one on which the
+-- aim-view keeper acts. Assumes aim is on the right mouse button; with another binding nothing happens and
+-- the game's ordinary exit runs.
+local aim_button,aim_button_held=nil,false
+local aim_mode_button,aim_mode_held=nil,false
+local seated_view_held=false
+local function aim_released()
+    local mouse=stingray and stingray.Mouse
+    if PORT51.kind(mouse)~='table'or PORT51.kind(mouse.button)~='function'then return false end
+    if aim_button==nil then
+        local index=mouse.button_index or mouse.button_id
+        local ok,value=pcall(index,'right');aim_button=ok and PORT51.kind(value)=='number'and value or false
+    end
+    if not aim_button then return false end
+    local ok,value=pcall(mouse.button,aim_button)
+    local down=ok and PORT51.kind(value)=='number'and value>0
+    -- Either edge: with hold-to-aim the release lowers the weapon, with click-to-aim the next press does.
+    -- The keeper itself only acts while the game is in full ADS, so the press that raises the weapon is a no-op.
+    local edge=aim_button_held~=down
+    aim_button_held=down
+    -- The aim-mode switch (middle mouse button by default) drops out of the sights while aim stays held;
+    -- its press also arrives one frame before the game acts (live).
+    if aim_mode_button==nil then
+        local index=mouse.button_index or mouse.button_id
+        local found,value=pcall(index,'middle');aim_mode_button=found and PORT51.kind(value)=='number'and value or false
+    end
+    if aim_mode_button then
+        local read,value=pcall(mouse.button,aim_mode_button)
+        local pressed=read and PORT51.kind(value)=='number'and value>0
+        if pressed and not aim_mode_held then edge=true end
+        aim_mode_held=pressed
+    end
+    return edge
+end
 local function record_presentation(ok,why)
     if not diagnostics or not ready_context then return end
     local s=view_snapshot()or{}
@@ -403,9 +450,71 @@ local function record_presentation(ok,why)
         else entry_block=tostring(problem)end
     end
     local head_state=head and attempt(head,'result')or{}
+    -- Rendered camera world position and one basis row, read-only, so a
+    -- recording can measure the size of each cut between camera kinds.
+    local cam_x,cam_y,cam_z,cam_fx,cam_fy,cam_fz
+    if backend and PORT51.kind(s.camera)=='number'then
+        local read,bytes=pcall(function()
+            local worlds=backend:_ptr(backend:_ptr(s.camera+0x18)+0x28)
+            return backend:_read(worlds+16,48)
+        end)
+        if read and PORT51.kind(bytes)=='string'and #bytes==48 then
+            local function f32(at)
+                local a,b,c,d=bytes:byte(at,at+3);local mantissa=a+b*256+(c%128)*65536
+                local exponent=(c-c%128)/128+(d%128)*2;local sign=d>=128 and -1 or 1
+                if exponent==255 then return nil end
+                if exponent==0 then return sign*mantissa*2^-149 end
+                return sign*(1+mantissa*2^-23)*2^(exponent-127)
+            end
+            cam_fx,cam_fy,cam_fz=f32(1),f32(5),f32(9);cam_x,cam_y,cam_z=f32(33),f32(37),f32(41)
+        end
+    end
+    -- Where the first-person rig and the weapon sit in the rendered camera's
+    -- space (right, forward, up in metres), plus the rig node's local position,
+    -- so a recording shows which frames of a swap present a wrong weapon pose.
+    local vm_lx,vm_ly,vm_lz,vm_cx,vm_cy,vm_cz,gun_cx,gun_cy,gun_cz,gun_turn
+    if backend and PORT51.kind(s.camera)=='number'then
+        pcall(function()
+            local function floats(bytes,count)
+                local out={}
+                for index=1,count do
+                    local at=(index-1)*4+1
+                    local a,b,c,d=bytes:byte(at,at+3);local mantissa=a+b*256+(c%128)*65536
+                    local exponent=(c-c%128)/128+(d%128)*2;local sign=d>=128 and -1 or 1
+                    if exponent==255 then out[index]=0/0
+                    elseif exponent==0 then out[index]=sign*mantissa*2^-149
+                    else out[index]=sign*(1+mantissa*2^-23)*2^(exponent-127)end
+                end
+                return out
+            end
+            local camera=floats(backend:_read(backend:_ptr(backend:_ptr(s.camera+0x18)+0x28),64),16)
+            local function in_camera(x,y,z)
+                local dx,dy,dz=x-camera[13],y-camera[14],z-camera[15]
+                return dx*camera[1]+dy*camera[2]+dz*camera[3],dx*camera[5]+dy*camera[6]+dz*camera[7],dx*camera[9]+dy*camera[10]+dz*camera[11]
+            end
+            local function object(ref)
+                return backend:_alignment_context({viewmodel=ref,avatar_owner=s.avatar_owner,avatar_index=s.avatar_index}).object
+            end
+            if PORT51.kind(s.viewmodel)=='number'then
+                local rig=object(s.viewmodel)
+                local position=floats(backend:_read(backend:_ptr(rig+0x80)+5*0x40+0x24,12),3)
+                vm_lx,vm_ly,vm_lz=position[1],position[2],position[3]
+                local world=floats(backend:_read(backend:_ptr(rig+0x88)+5*0x40+0x30,12),3)
+                vm_cx,vm_cy,vm_cz=in_camera(world[1],world[2],world[3])
+            end
+            if PORT51.kind(s.weapon_unit)=='number'then
+                local world=floats(backend:_read(backend:_ptr(object(s.weapon_unit)+0x88),64),16)
+                gun_cx,gun_cy,gun_cz=in_camera(world[13],world[14],world[15])
+                local dot=world[5]*camera[5]+world[6]*camera[6]+world[7]*camera[7]
+                gun_turn=math.deg(math.acos(math.max(-1,math.min(1,dot))))
+            end
+        end)
+    end
     diagnostics:record(ready_context.tick,{time=recovery_time(),enabled=state.enabled==true,
         control_mask=control_mask,control_guard=control_guard,safe=s.safe==true,aiming=s.aiming==true,
         snapshot_reason=s.reason,weapon_ready=weapon_ready,entry_block=entry_block,action=movement.action,
+        cam_x=cam_x,cam_y=cam_y,cam_z=cam_z,cam_fx=cam_fx,cam_fy=cam_fy,cam_fz=cam_fz,head_distance=cam.head_distance,
+        vm_lx=vm_lx,vm_ly=vm_ly,vm_lz=vm_lz,vm_cx=vm_cx,vm_cy=vm_cy,vm_cz=vm_cz,gun_cx=gun_cx,gun_cy=gun_cy,gun_cz=gun_cz,gun_turn=gun_turn,
         softened=movement.softened,head_calls=cam.replaced,camera_gate=cam.error,head_phase=head_state.phase,
         player=s.player_identity,weapon=backend and backend.placement_weapon_key,request=s.record,
         camera_kind=s.camera_kind,ads=s.controller_active==true,foreign=foreign,editor=edit,
@@ -423,6 +532,30 @@ local function record_presentation(ok,why)
         look_sequence=look.sequence,look_samples=look.samples,look_skipped=look.skipped,
         look_yaw=look.yaw,look_pitch=look.pitch,ads_rebases=look.ads_rebases,
         reason=not ok and tostring(why)or state.wait_reason})
+    -- Last in the frame: every reader above saw the game's own aim state.
+    if aim_released()and state.enabled==true and state.phase=='running'and not blocked and not foreign and not edit then
+        pcall(backend.keep_aim_view,backend,s)
+    end
+    -- A seated interaction beginning (turning a valve), caught once: detach the camera from the rig.
+    local seated_view=s.seated==true and s.camera_kind==4 and state.enabled==true and not foreign and not edit
+    if seated_view and not seated_view_held then pcall(backend.detach_seated_camera,backend)end
+    seated_view_held=seated_view
+    -- Menu option "Fird Person Arms": off leaves the game's own first-person arms as they are. Both modules
+    -- clear what they placed on the frame the option goes off, the same way as when the arm view ends.
+    local function arms_wanted()return not(menu and menu.fird_person_arms)or menu:fird_person_arms()==true end
+    -- Arm pieces follow the body's chest and collar while the first-person rig is the view.
+    -- Both stay on in the placement editor: what is being placed should look as it will in play.
+    if arm_pieces then
+        arm_pieces:update(s,state.enabled==true and state.phase=='running'and s.safe==true and s.camera_kind==6
+            and not foreign and arms_wanted()and mod.require('src/first_person/profile.lua').camera.body_sleeves==true,
+            head and head.sdk_handles and head:sdk_handles())
+    end
+    -- Left hand onto the weapon's grip bone, where the game pins the third-person hand.
+    if grip_hand then
+        grip_hand:update(s,state.enabled==true and state.phase=='running'and s.safe==true and s.camera_kind==6
+            and control_mask==0 and not foreign and arms_wanted()and mod.require('src/first_person/profile.lua').camera.grip_hand==true,
+            head and head.sdk_handles and head:sdk_handles())
+    end
 end
 
 local function update_frame()
@@ -530,8 +663,6 @@ return {
         local NearClip=mod.require('src/first_person/near_clip.lua')
         local clock=monotonic_clock()
         backend=Backend.new(log)
-        -- Probe: keep the native first-person view through weapon put-away/draw.
-        backend.hold_transition=true
         runtime_clock=clock
         recovery=mod.require('src/first_person/recovery.lua').new()
         diagnostics=mod.require('src/first_person/diagnostics.lua').new({capacity=720})
@@ -560,8 +691,19 @@ return {
         head=Head.new(backend,log,stingray,{fallback_ready=fallback_ready,pinned_ready=pinned_ready,
             model_shadows=mod.require('src/first_person/model_shadow_source.lua').new(backend),
             full_body=function()return fird and fird:is_enabled()or false end,
-            hide_torso=function()return fird and fird:is_enabled()or false end})
+            hide_torso=function()return fird and fird:is_enabled()or false end,
+            show_torso=function()return menu and menu.show_torso and menu:show_torso()or false end,
+            seated_head=function()return mod.require('src/first_person/profile.lua').camera.seated_head==true end})
         movement=Movement.new(backend,log,stingray,{fallback_ready=fallback_ready})
+        -- Cosmetic only: a missing or failing sleeve module never stops the first-person view from starting.
+        do
+            local loaded,module=pcall(mod.require,'src/first_person/arm_pieces.lua')
+            arm_pieces=loaded and PORT51.kind(module)=='table'and PORT51.kind(module.new)=='function'
+                and module.new(backend,stingray,{clock=clock})or nil
+            loaded,module=pcall(mod.require,'src/first_person/grip_hand.lua')
+            grip_hand=loaded and PORT51.kind(module)=='table'and PORT51.kind(module.new)=='function'
+                and module.new(backend,stingray,{clock=clock})or nil
+        end
         dof=Dof.new(backend,log,stingray,{clock=clock,
             vignette_factory=mod.require('src/first_person/vignette.lua').new,active_view=function()
             return first_person_view(fallback_ready)
@@ -742,6 +884,8 @@ return {
             local dof_done,dof_problem=attempt(owned_dof,'stop')
             local compat_done,compat_problem=attempt(owned_compat,'stop')
             local near_done,near_problem=attempt(owned_near,'stop')
+            if arm_pieces then attempt(arm_pieces,'stop')end
+            if grip_hand then attempt(grip_hand,'stop')end
             attempt(owned_motion,'reset')
             if fire_done~=true then return false,fire_problem end
             if native_aim_done~=true then return false,native_aim_problem end
@@ -950,11 +1094,7 @@ return {
                 -- return fird and not fird:is_clean()and fird:status()or nil
             end})
         api = {
-            seamless_version='0.5.41-smooth.4-cffi-26568081',
-            hold_transition=function(on)
-                if on~=nil then backend.hold_transition=on==true end
-                return backend.hold_transition==true,backend.holds
-            end,
+            seamless_version='0.5.41-smooth.66-cffi-26926980',
             presentation_state=function()return presentation and presentation:result()or nil end,
             diagnostics=function()return diagnostics and diagnostics:snapshot()or{}end,
             recovery_status=function()return recovery and recovery:snapshot()or{}end,
@@ -977,6 +1117,9 @@ return {
             camera_profile=function()return owned_camera:profile_stats()end,
             camera_kick_stats=function()return owned_camera:kick_stats()end,
             camera_parent_stats=function()return owned_camera:parent_stats()end,
+            camera_handoff=function(entry_ms,rotation_ms)return owned_camera:set_handoff(entry_ms,rotation_ms)end,
+            camera_handoff_stats=function()return owned_camera:handoff_stats()end,
+            camera_cut_hold=function(exit,eye,anchor,seated)return owned_camera:set_cut_hold(exit,eye,anchor,seated)end,
             stop_free_aim=function()return owned_camera:free_aim(0)end,
             free_aim_stats=function()return owned_camera:free_aim_stats()end,
             start_camera_only = start_pose,
@@ -1017,6 +1160,8 @@ return {
                 result.enabled=view_enabled()
                 result.editor_active=owned_editor:is_active();result.editor_status=owned_editor:status()
                 result.fov=owned_fov:result()
+                result.arm_pieces=arm_pieces and arm_pieces:result()or nil
+                result.grip_hand=grip_hand and grip_hand:result()or nil
                 result.blur=owned_blur:result()
                 result.camera=owned_camera:result();result.motion=owned_motion:result()
                 result.compat=owned_compat:result()

@@ -18,7 +18,7 @@ static std::atomic<uint32_t> installed{0},armed{0},reserved{0},last_error{0};
 static std::atomic<uint64_t> seen{0},forwarded{0},replaced{0},immediate_applies{0},binds{0},ads_forwarded{0},return_address{0};
 static uint64_t slot=0,slot_image=0,generation_counter=0,owned_generation=0,retired_generation=0;
 static bool possible=false;
-static constexpr uint32_t SETTER=0x2dd080,GETTER=0x2dd070,CALL=0x110bfda;
+static constexpr uint32_t SETTER=0x2dd360,GETTER=0x2dd350,CALL=0x128ec4a;
 static constexpr float RAD_PER_DEG=0.01745329251994329577f;
 enum Error:uint32_t { OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4,
     CODE_MISMATCH=5,API_MISMATCH=6,OWNER_MISMATCH=7,UNIT_MISMATCH=8,PIN_FAILED=9,
@@ -266,13 +266,13 @@ static bool owner(Policy& p,bool capture) {
     const auto& c=p.c;uint64_t ctx=0,camera=0,avatar_owner=0,controller=0,descriptor=0,registry=0,units=0,generations=0,object=0;
     uint32_t count=0,capacity=0;uint8_t d[20]{},flags[24]{},controls[6]{},generation=0,confirmed=0;uint64_t confirmed_object=0;
     const uint32_t index=c.body&0x3fffff;
-    if(!pointer(c.game+0x2e287d0,ctx) || ctx!=c.context || !pointer(ctx,camera) || camera!=c.camera
-        || !pointer(c.game+0x2ce1ee0,avatar_owner) || avatar_owner!=c.avatar_owner
-        || !pointer(c.game+0x2e381a8,controller) || !read(controller,controls,6)
+    if(!pointer(c.game+0x300be00,ctx) || ctx!=c.context || !pointer(ctx,camera) || camera!=c.camera
+        || !pointer(c.game+0x2ec5180,avatar_owner) || avatar_owner!=c.avatar_owner
+        || !pointer(c.game+0x301c108,controller) || !read(controller,controls,6)
         || !value(avatar_owner+0x6C,count) || count==0 || count>8 || c.avatar_index>=count
         || !pointer(avatar_owner+0x110+static_cast<uint64_t>(c.avatar_index)*8,descriptor) || !read(descriptor,d,20)
-        || !read(avatar_owner+0x53e888+static_cast<uint64_t>(c.avatar_index)*0x1240,flags,24)
-        || !pointer(c.exe+0x1ab76f8,registry) || !value(registry+0x98,capacity) || capacity==0 || capacity>0x400000 || index>=capacity
+        || !read(avatar_owner+0x53e8c0+static_cast<uint64_t>(c.avatar_index)*0x1278,flags,24)
+        || !pointer(c.exe+0x1ac08b8,registry) || !value(registry+0x98,capacity) || capacity==0 || capacity>0x400000 || index>=capacity
         || !pointer(registry+0xA0,generations) || !value(generations+index,generation) || generation!=static_cast<uint8_t>(c.body>>22)
         || !pointer(registry+0x88,units) || !pointer(units+static_cast<uint64_t>(index)*8,object)
         || !value(generations+index,confirmed) || confirmed!=generation
@@ -428,7 +428,7 @@ static bool restore_fird_request(Policy& p) {
 }
 static bool source(Policy& p,float& radians) {
     uint64_t settings=0;float degrees=0;
-    if(!pointer(p.c.game+0x2ce1508,settings) || !value(settings+0xac488,degrees)
+    if(!pointer(p.c.game+0x2ec4730,settings) || !value(settings+0xae4f8,degrees)
         || !std::isfinite(degrees) || degrees<1 || degrees>179)return false;
     radians=degrees*RAD_PER_DEG;p.source_degrees=degrees;return std::isfinite(radians);
 }
@@ -464,8 +464,8 @@ static bool cas(uint64_t expected,uint64_t desired,uint64_t& observed) {
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool binary_contract(const NADSF_Config& c) {
-    if(!image(c.game,0x6af322c1,0x3382000) || !image(c.exe,0x6af2d5e6,0x29fe000))return reject(IMAGE_MISMATCH)!=0;
-    if(!bytes(c.game+CALL,"ff9280000000") || !bytes(c.exe+SETTER,"f30f114934c7415000000000e92f6c1f00")
+    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!bytes(c.game+CALL,"ff9280000000") || !bytes(c.exe+SETTER,"f30f114934c7415000000000e96f851f00")
         || !bytes(c.exe+GETTER,"f30f104134c3"))return reject(CODE_MISMATCH)!=0;
     return true;
 }
@@ -473,19 +473,19 @@ static bool fird_input_contract(const NADSF_Config& c) {
     // Current-build evaluator dispatch precedes the shared CameraAPI setter.
     // Normal4 publishes radians at3C after its input read; the next input pass
     // selects the first kind4 and scales by radians*RAD2DEG/live TP degrees.
-    if(!bytes(c.game+0x110b4db,"e8e0fc0000")
-        || !bytes(c.game+0x111e3ce,"f3450f119c24c4000000f3450f115c243c")
-        || !bytes(c.game+0x111ba5e,"f3410f1044243c")
-        || !bytes(c.game+0x111ba70,"448bc14969c0e8000000664283bc300002000004740bffc183e11f3bca75e1eb11")
-        || !bytes(c.game+0x111ba91,"4969c0e8000000f3420f1084303c020000")
-        || !bytes(c.game+0x111baa2,"f30f590506b51201488d55a0488b05535abc01f30f5e8088c40a00f30f59d8f30f59d0f30f59c8"))
+    if(!bytes(c.game+0x128e14b,"e890fe0000")
+        || !bytes(c.game+0x12a11e5,"f3450f11a424c4000000f3450f1164243c")
+        || !bytes(c.game+0x129e87e,"f3410f1044243c")
+        || !bytes(c.game+0x129e890,"448bc14969c0e8000000664283bc300002000004740bffc183e11f3bca75e1eb11")
+        || !bytes(c.game+0x129e8b1,"4969c0e8000000f3420f1084303c020000")
+        || !bytes(c.game+0x129e8c2,"f30f590536f11401488d55a0488b055b5ec201f30f5e80f8e40a00f30f59d8f30f59d0f30f59c8"))
         return reject(CODE_MISMATCH)!=0;
     return true;
 }
 static bool contract(const NADSF_Config& c,Setter& setter,uint64_t& address) {
     if(!binary_contract(c))return false;
     uint64_t root=0,api=0,target=0,getter=0;
-    if(!pointer(c.game+0x2ce14c8,root) || !pointer(root+0x20,api) || !slot_read(api+0x80,target)
+    if(!pointer(c.game+0x2ec46e0,root) || !pointer(root+0x20,api) || !slot_read(api+0x80,target)
         || !pointer(api+0x78,getter) || getter!=c.exe+GETTER)return reject(API_MISMATCH)!=0;
     address=api+0x80;
     if(!writable_slot(address,c.exe))return reject(SLOT_NOT_WRITABLE)!=0;
@@ -500,7 +500,7 @@ static bool contract(const NADSF_Config& c,Setter& setter,uint64_t& address) {
 static uint64_t callback();
 static bool dispatch_owned(const Policy& p) {
     uint64_t root=0,api=0,target=0,getter=0;
-    return pointer(p.c.game+0x2ce14c8,root) && pointer(root+0x20,api) && api+0x80==slot
+    return pointer(p.c.game+0x2ec46e0,root) && pointer(root+0x20,api) && api+0x80==slot
         && pointer(api+0x78,getter) && getter==p.c.exe+GETTER && slot_read(slot,target) && target==callback();
 }
 // Called under policy_lock. It invokes the pinned original, never the API slot.

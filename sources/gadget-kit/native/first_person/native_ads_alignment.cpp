@@ -22,11 +22,11 @@ static uint64_t fixture_foreign_value=0;
 static bool fixture_slot_unreadable=false,fixture_slot_readonly=false,fixture_fail_rollback=false;
 static HANDLE fixture_before_arm_reached=nullptr,fixture_continue_arm=nullptr;
 #endif
-static constexpr uint32_t POSITION=0x1f25e0,ROTATION=0x1f2740;
-static constexpr uint32_t CALLS[2]={0x111a809,0x111a829};
+static constexpr uint32_t POSITION=0x1f23d0,ROTATION=0x1f2550;
+static constexpr uint32_t CALLS[2]={0x129d615,0x129d635};
 static constexpr const char* PREFIX[2]={
-    "48895c24084889742410574883ec20498bf08bfa8bd9e8d5e0eaff4c8b5018b801000000f0410fc182380017008bc04c",
-    "48895c24084889742410574883ec20498bf08bfa8bd9e875dfeaff4c8b5018b801000000f0410fc182380017008bc04c"};
+    "48895c240848896c24104889742418574883ec20498be88bf28bf9e860e2eaff488bc8488bd84c8b0841ff91e8000000",
+    "48895c240848896c24104889742418574883ec20498be88bf28bf9e8e0e0eaff488bc8488bd84c8b0841ff91e8000000"};
 enum Error:uint32_t { OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4,
     CODE_MISMATCH=5,API_MISMATCH=6,OWNER_MISMATCH=7,UNIT_MISMATCH=8,PIN_FAILED=9,
     SLOT_NOT_WRITABLE=10,CAS_MISMATCH=11,CAS_FAULT=12,CLEANUP_PENDING=13 };
@@ -64,7 +64,7 @@ static bool executable(uint64_t at) {
 static bool unit_object(const NADS_Config& c,uint64_t& object) {
     uint64_t registry=0,gens=0,objects=0;uint32_t cap=0;uint8_t generation=0;
     const uint32_t index=c.viewmodel&0x3fffff;
-    return pointer(c.exe+0x1ab76f8,registry) && value(registry+0x98,cap) && index<cap && cap<=0x400000
+    return pointer(c.exe+0x1ac08b8,registry) && value(registry+0x98,cap) && index<cap && cap<=0x400000
         && pointer(registry+0xA0,gens) && value(gens+index,generation)
         && generation==static_cast<uint8_t>(c.viewmodel>>22) && pointer(registry+0x88,objects)
         && pointer(objects+static_cast<uint64_t>(index)*8,object);
@@ -74,13 +74,13 @@ static bool ownership(Policy& p,bool entering) {
     uint64_t ctx=0,owner=0,camera=0,controller=0,descriptor=0,object=0;
     uint32_t count=0,head=0,tail=0,viewmodel=0;
     uint8_t d[20]{},flags[24]{},controller_bytes[6]{};uint32_t request[4]{};
-    if(!pointer(c.game+0x2e287d0,ctx) || ctx!=c.context || !pointer(ctx,camera)
-        || !pointer(c.game+0x2ce1ee0,owner) || owner!=c.avatar_owner
-        || !pointer(c.game+0x2e381a8,controller) || !read(controller,controller_bytes,sizeof controller_bytes)
+    if(!pointer(c.game+0x300be00,ctx) || ctx!=c.context || !pointer(ctx,camera)
+        || !pointer(c.game+0x2ec5180,owner) || owner!=c.avatar_owner
+        || !pointer(c.game+0x301c108,controller) || !read(controller,controller_bytes,sizeof controller_bytes)
         || !value(owner+0x6C,count) || count==0 || count>8 || c.avatar_index>=count
         || !pointer(owner+0x110+static_cast<uint64_t>(c.avatar_index)*8,descriptor)
-        || !read(descriptor,d,sizeof d) || !read(owner+0x53e888+static_cast<uint64_t>(c.avatar_index)*0x1240,flags,sizeof flags)
-        || !value(owner+0x53e9c0+static_cast<uint64_t>(c.avatar_index)*0x1240,viewmodel)
+        || !read(descriptor,d,sizeof d) || !read(owner+0x53e8c0+static_cast<uint64_t>(c.avatar_index)*0x1278,flags,sizeof flags)
+        || !value(owner+0x53e9f8+static_cast<uint64_t>(c.avatar_index)*0x1278,viewmodel)
         || viewmodel!=c.viewmodel || !unit_object(c,object) || !value(ctx+0x1F8,head) || !value(ctx+0x1FC,tail)
         || head>=32 || tail>=32)return false;
     uint32_t avatar=0,body=0;std::memcpy(&avatar,d+8,4);std::memcpy(&body,d+12,4);
@@ -141,10 +141,10 @@ static bool cas(uint64_t slot,uint64_t expected,uint64_t desired,uint64_t& obser
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool contract(const NADS_Config& c,Setter (&out)[2],uint64_t (&addresses)[2]) {
-    if(!image(c.game,0x6af322c1,0x3382000) || !image(c.exe,0x6af2d5e6,0x29fe000))return reject(IMAGE_MISMATCH);
+    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH);
     if(!bytes(c.game+CALLS[0],"41ff5138") || !bytes(c.game+CALLS[1],"41ff5148"))return reject(CODE_MISMATCH);
     uint64_t root=0,api=0,position=0,rotation=0;
-    if(!pointer(c.game+0x2ce14c8,root) || !pointer(root+0x18,api))return reject(API_MISMATCH);
+    if(!pointer(c.game+0x2ec46e0,root) || !pointer(root+0x18,api))return reject(API_MISMATCH);
     addresses[0]=api+0x38;addresses[1]=api+0x48;
     if(!writable_slot(addresses[0],c.exe) || !writable_slot(addresses[1],c.exe))return reject(SLOT_NOT_WRITABLE);
     if(!slot_read(addresses[0],position) || !slot_read(addresses[1],rotation))return reject(READ_FAILED);
@@ -162,7 +162,7 @@ static bool contract(const NADS_Config& c,Setter (&out)[2],uint64_t (&addresses)
 static uint64_t callback(unsigned which);
 static bool dispatch_owned(const NADS_Config& c) {
     uint64_t root=0,api=0,a=0,b=0;
-    return pointer(c.game+0x2ce14c8,root) && pointer(root+0x18,api) && api+0x38==slots[0] && api+0x48==slots[1]
+    return pointer(c.game+0x2ec46e0,root) && pointer(root+0x18,api) && api+0x38==slots[0] && api+0x48==slots[1]
         && slot_read(slots[0],a) && slot_read(slots[1],b) && a==callback(0) && b==callback(1);
 }
 static bool should_skip(unsigned which,uint64_t caller,uint32_t unit,uint32_t node) {

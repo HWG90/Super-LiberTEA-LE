@@ -1,11 +1,17 @@
 # DBF Modular — Quiet Bracket
 
-Version0.1.0-dev.25, Steam HD2 build26568081, LuaJIT LLL on Linux/Proton.
+Version0.1.0-dev.31, Steam HD2 build26926980, LuaJIT LLL on Linux/Proton.
 
 Original DBF R46 selection, hotkeys, filters, exclusions, cooldown modes and timers, weapon options,
 input pacing and terminal routines remain under one lifecycle and settings owner. Quiet aiming hides
 routine supporting HUD details; inspection or Detailed reveals them. Bracket uses unboxed text,
 subtle token shadows, native artwork and thin bars.
+
+Terminals: Auto Terminal Complete finishes arrow codes (Instant as host, or entered arrow by arrow)
+and every puzzle step. A puzzle is marked done so the game's own shared stage tail reports it to
+the host; if a puzzle keeps rewriting its state, the game's stage report is sent once a second, up
+to three times. Countdowns and steps that wait on something outside the terminal run normally.
+`DiversBestFriend-terminal.log` names each stage type met and how it finished.
 
 The DBF Modular MCM entry has91 controls in11 categories. First-person anchors contains separate
 health and ammo bone lists and X/Y sliders. The ten existing FPS-rig choices keep their IDs. The old DBF HUD editor's78 named weapon nodes are

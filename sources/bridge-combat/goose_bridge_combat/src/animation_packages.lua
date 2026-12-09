@@ -6,8 +6,8 @@ local M = {}
 local MAX_KEYS, MAX_CAP, MAX_REFS = 32, 4096, 1000000
 local BANK_KEY, MAX_BANK = 'GOOSE_BRIDGE_COMBAT_ANIMATION_PACKAGE_BANK_V1',128
 local ZERO8 = string.rep('\0', 8)
-local REQUEST = {0x1191450, '4585c00f8475010000415641574883ec3848895c24504c8b'}
-local RELEASE = {0x11915e0, '4585c00f8460010000415641574883ec3848895c24504c8b'}
+local REQUEST = {0x1316d80, '4585c00f8475010000415641574883ec3848895c24504c8b'}
+local RELEASE = {0x1316f10, '4585c00f8460010000415641574883ec3848895c24504c8b'}
 local ABI = 'void (*)(void *, const uint64_t *, uint32_t)'
 local function number32(bytes, at)
     at = at or 1
@@ -56,17 +56,17 @@ function M.new(io)
     local function context()
         local meta, raw, resolve, resident, make_native = dependencies()
         assert(type(meta)=='table' and type(meta.game)=='number' and type(meta.A)=='table'
-            and meta.A.stamp==0x6AF322C1, 'Unsupported game build')
+            and meta.A.stamp==0x6B071448, 'Unsupported game build')
         local r = reader(raw)
         assert(r(meta.game,2)=='MZ', 'Game module is unavailable')
         local pe = number32(r(meta.game+0x3C,4))
         assert(pe>=64 and pe<=4096 and r(meta.game+pe,4)=='PE\0\0'
-            and number32(r(meta.game+pe+8,4))==0x6AF322C1, 'Game identity changed')
+            and number32(r(meta.game+pe+8,4))==0x6B071448, 'Game identity changed')
         for _,f in ipairs({REQUEST,RELEASE}) do
             assert(r(meta.game+f[1],#f[2]/2)==unhex(f[2]), 'Package wrapper fingerprint differs')
         end
         return {game=meta.game,A=meta.A,r=r,resolve=resolve,resident=resident,native=make_native,
-            manager=pointer(r(meta.game+0x2e381e8,8))}
+            manager=pointer(r(meta.game+0x301c148,8))}
     end
     local function aggregate(ctx, pkg)
         local h = ctx.r(ctx.manager,28)
@@ -109,13 +109,13 @@ function M.new(io)
         local function take(at,n)
             local bytes=r(at,n);samples[#samples+1]={at,n,bytes};return bytes
         end
-        local world=pointer(take(ctx.game+0x2ce41b8,8))
-        local player=pointer(take(ctx.game+0x2ce1618,8))
-        local inv=pointer(take(ctx.game+0x2ce18e8,8))
+        local world=pointer(take(ctx.game+0x2ec7478,8))
+        local player=pointer(take(ctx.game+0x2ec4898,8))
+        local inv=pointer(take(ctx.game+0x2ec4b68,8))
         local unit=number32(take(player+0x3A8,4))
-        local ui=assert(map(take,world+0xf24990,unit),'No local Unit')
+        local ui=assert(map(take,world+0xf89888,unit),'No local Unit')
         assert(ui<1048576,'Local world row refused')
-        local avatar_desc=take(world+0xf349e0+ui*24,24)
+        local avatar_desc=take(world+0xf998d8+ui*24,24)
         assert(number32(avatar_desc,17)==unit and avatar_desc:byte(21)%2==1,'Local Unit ownership differs')
         local avatar=number32(avatar_desc,9)
         assert(avatar>0 and avatar<0xFFFFFFFF,'No local avatar')
@@ -125,14 +125,14 @@ function M.new(io)
         local descriptors=pointer(take(inv+0x40,8))
         local ep=pointer(take(descriptors+ii*8,8));local desc=take(ep,24)
         assert(desc:sub(1,16)==avatar_desc:sub(1,16) and desc:byte(21)%2==1,'Inventory descriptor ownership differs')
-        local rows=pointer(take(inv+0x50,8));local invrow=take(rows+ii*48,48)
+        local rows=pointer(take(inv+0x50,8));local invrow=take(rows+ii*56,56)
         local entities,seen={},{}
         local function entity(e)
             if e==0 or e==0xFFFFFFFF then return end
             if not seen[e] then seen[e]=true;entities[#entities+1]=e end
         end
         for _,offset in ipairs({0,4,8,16,20}) do entity(number32(invrow,offset+1)) end
-        local wm=pointer(take(ctx.game+0x2ce1fd0,8));local wi=map(take,wm+0x30,avatar)
+        local wm=pointer(take(ctx.game+0x2ec4850,8));local wi=map(take,wm+0x30,avatar)
         if wi then
             -- .12: +0x20 is not the row capacity (it reads 1 with 105-148 live rows); the count bounds the row.
             local wc=number32(take(wm+0x1C,4))
@@ -148,9 +148,9 @@ function M.new(io)
         table.sort(entities)
         local records,packages,package_seen={},{},{}
         for _,e in ipairs(entities) do
-            local ei=assert(map(take,world+0xf1c978,e),'Weapon entity is absent')
+            local ei=assert(map(take,world+0xf81870,e),'Weapon entity is absent')
             assert(ei<1048576,'Weapon world row refused')
-            local d=take(world+0xf349e0+ei*24,24)
+            local d=take(world+0xf998d8+ei*24,24)
             assert(number32(d,9)==e and number32(d,13)>0 and d:byte(21)%2==1
                 and d:sub(1,8)~=ZERO8,'Weapon descriptor is not live')
             local resolved,why=ctx.resolve(r,ctx.game,world,e)
@@ -169,7 +169,7 @@ function M.new(io)
             end
         end
         for _,s in ipairs(samples) do assert(r(s[1],s[2])==s[3],'Actor/loadout changed during capture') end
-        assert(pointer(r(ctx.game+0x2e381e8,8))==ctx.manager,'Package manager changed during capture')
+        assert(pointer(r(ctx.game+0x301c148,8))==ctx.manager,'Package manager changed during capture')
         return {avatar=avatar,game=ctx.game,world=world,manager=ctx.manager,records=records,packages=packages,
             token=table.concat({ctx.game,world,player,unit,avatar,inv,wm,ctx.manager},':')}
     end
@@ -191,7 +191,7 @@ function M.new(io)
         return f
     end
     local function invoke(ctx,f,entry)
-        assert(pointer(ctx.r(ctx.game+0x2e381e8,8))==ctx.manager,'Package manager changed before native call')
+        assert(pointer(ctx.r(ctx.game+0x301c148,8))==ctx.manager,'Package manager changed before native call')
         f(ffi.cast('void *',ctx.manager),entry.ids,1)
     end
     local function bank_key(ctx,pkg)
@@ -223,14 +223,14 @@ function M.new(io)
             and entry.expected==entry.before+1 and entry.expected<=MAX_REFS
             and ffi.istype('uint64_t[1]',entry.ids)and ffi.string(entry.ids,8)==entry.bytes,
             'Package hold/argument identity is unavailable')
-        assert(pointer(ctx.r(ctx.game+0x2e381e8,8))==ctx.manager,'Package manager changed before transfer')
+        assert(pointer(ctx.r(ctx.game+0x301c148,8))==ctx.manager,'Package manager changed before transfer')
         local refs,first=aggregate(ctx,entry.bytes)
         assert(refs==1,'Only a final package reference can transfer to the process bank')
         local resident,why=ctx.resident(ctx.A,entry.bytes)
         assert(resident==true,why or 'Final package is not positively resident')
         local after,last=aggregate(ctx,entry.bytes)
         assert(after==1 and first.header==last.header and first.slot==last.slot and first.raw==last.raw
-            and pointer(ctx.r(ctx.game+0x2e381e8,8))==ctx.manager,'Package ownership changed during transfer proof')
+            and pointer(ctx.r(ctx.game+0x301c148,8))==ctx.manager,'Package ownership changed during transfer proof')
         local name=bank_key(ctx,entry.bytes);local prior=bank.entries[name]
         if prior then
             assert(prior.entry==entry and prior.source_journal==journal and prior.game==ctx.game

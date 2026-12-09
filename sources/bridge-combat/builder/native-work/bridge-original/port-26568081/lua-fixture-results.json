@@ -10,7 +10,7 @@
   {
    "case": "runtime_fixture.lua",
    "code": 0,
-   "tail": " before native acquire and stays idle in combat\nPASS losing the native weapon menu outside a ship menu pauses the animation and resumes with it\nPASS a menu loss on an unreadable observation still pauses once the actor reads again\nPASS losing the native weapon menu while a ship menu is open keeps the one-shot pose (ESC)\nPASS a menu that is acquirable again right after retiring still releases the leases first (.9 Armory crash)\nPASS combat controls arm only after the equipment holds are acknowledged (.11 Armory swap fatal)\nPASS equipment holds refresh while combat runs and in the Armory pause, and drain with combat off\nPASS a refused equipment hold never tears down combat that is already armed\n"
+   "tail": " unreadable observation still pauses once the actor reads again\nPASS losing the native weapon menu while a ship menu is open keeps the one-shot pose (ESC)\nPASS a menu that is acquirable again right after retiring still releases the leases first (.9 Armory crash)\nPASS combat controls arm only after the equipment holds are acknowledged (.11 Armory swap fatal)\nPASS equipment holds refresh while combat runs and in the Armory pause, and drain with combat off\nPASS a refused equipment hold never tears down combat that is already armed\nPASS a toggle during Photo Mode reports the observation reason, not the lease wait (.2)\nPASS a toggle under an open ship menu reports the observation reason too (.2)\n"
   },
   {
    "case": "ship_return_fixture.lua",
@@ -35,7 +35,7 @@
   {
    "case": "ui_assets_fixture.lua",
    "code": 0,
-   "tail": "I assets initial asynchronous provider loading never requests a recovery\nPASS UI assets lost providers wait a separate frame and native cleanup before one recovery each\nPASS UI assets reload retains accepted recovery attempts and their original counted holds\nPASS UI assets normal update acknowledgement is required even after native menu cleanup\nPASS UI assets every authored Drop base independently blocks Ready without changing retained lease keys or holds\nPASS UI assets a lost Drop base invalidates cached Ready and a retained Ready journal cannot skip base verification\nPASS all24 UI asset contracts, 320 checks\nPASS UI assets materials and atlas queue together and accepted holds never repeat\n"
+   "tail": "p before one recovery each\nPASS UI assets reload retains accepted recovery attempts and their original counted holds\nPASS UI assets normal update acknowledgement is required even after native menu cleanup\nPASS UI assets every authored Drop base independently blocks Ready without changing retained lease keys or holds\nPASS UI assets a lost Drop base invalidates cached Ready and a retained Ready journal cannot skip base verification\nPASS all24 UI asset contracts, 320 checks\nPASS UI assets materials and atlas queue together and accepted holds never repeat\nPASS UI assets an ineligible view reports its own reason (.2)\nPASS UI assets an ineligible view without a reason keeps the gameplay wait (.2)\n"
   },
   {
    "case": "ui_package_fixture.lua",

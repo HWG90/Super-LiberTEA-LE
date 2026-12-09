@@ -84,6 +84,9 @@ function Migrate.run(sources, preferences, old_to_current)
                 local kind = tonumber(id)
                 if blacklist.version == 2 then
                     kind = old_to_current[kind]
+                elseif kind then
+                    -- Version 3 holds the kinds of the build it was written on (26568081 numbering).
+                    kind = Schema.current_kind[kind]
                 end
                 if kind and value == true then
                     excluded[kind] = true
@@ -102,11 +105,11 @@ function Migrate.run(sources, preferences, old_to_current)
                 -- Original DBF's versioned blacklist is authoritative for all37.
                 put(row.id, excluded[row.kind] == true, "original blacklist")
             else
-                local value = menu[PREFIX .. "mission_kind_" .. row.kind]
-                if row.kind == 149 then
+                local value = menu[PREFIX .. "mission_kind_" .. row.legacy]
+                if row.legacy == 149 then
                     value = menu[PREFIX .. "hide_sos"]
                 end
-                if row.kind == 51 then
+                if row.legacy == 51 then
                     value = menu[PREFIX .. "hide_eagle_rearm"]
                 end
                 if not put(row.id, value, "original menu") then

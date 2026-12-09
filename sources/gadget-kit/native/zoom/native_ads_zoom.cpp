@@ -24,7 +24,7 @@ static std::atomic<uint64_t> policy_epoch{0};
 static uint64_t hook_game=0,generation_counter=0,owned_generation=0,retired_generation=0;
 static uint8_t hooked_bytes[32]{};
 static bool install_failed=false;
-static constexpr uint32_t SELECTOR=0x1608d30,EVENT=0x110ab80,ZOOM=0x764e90;
+static constexpr uint32_t SELECTOR=0x17b9780,EVENT=0x128d7f0,ZOOM=0x79e640;
 static constexpr float RAD_PER_DEG=.01745329251994329577f;
 enum Error:uint32_t {OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4,CODE_MISMATCH=5,
  API_MISMATCH=6,OWNER_MISMATCH=7,PIN_FAILED=9,CLEANUP_PENDING=13,SOURCE_INVALID=14,TOKEN_MISMATCH=17,
@@ -72,13 +72,13 @@ static bool owner(Policy& p,bool capture) {
     const auto& c=p.c;uint64_t ctx=0,camera=0,avatar_owner=0,controller=0,descriptor=0,registry=0,units=0,generations=0,object=0;
     uint32_t count=0,capacity=0;uint8_t d[20]{},flags[24]{},controls[6]{},generation=0,confirmed=0;uint64_t confirmed_object=0;
     const uint32_t index=c.body&0x3fffff;
-    if(!pointer(c.game+0x2e287d0,ctx) || ctx!=c.context || !pointer(ctx,camera) || camera!=c.camera
-        || !pointer(c.game+0x2ce1ee0,avatar_owner) || avatar_owner!=c.avatar_owner
-        || !pointer(c.game+0x2e381a8,controller) || !read(controller,controls,6)
+    if(!pointer(c.game+0x300be00,ctx) || ctx!=c.context || !pointer(ctx,camera) || camera!=c.camera
+        || !pointer(c.game+0x2ec5180,avatar_owner) || avatar_owner!=c.avatar_owner
+        || !pointer(c.game+0x301c108,controller) || !read(controller,controls,6)
         || !value(avatar_owner+0x6C,count) || count==0 || count>8 || c.avatar_index>=count
         || !pointer(avatar_owner+0x110+static_cast<uint64_t>(c.avatar_index)*8,descriptor) || !read(descriptor,d,20)
-        || !read(avatar_owner+0x53e888+static_cast<uint64_t>(c.avatar_index)*0x1240,flags,24)
-        || !pointer(c.exe+0x1ab76f8,registry) || !value(registry+0x98,capacity) || capacity==0 || capacity>0x400000 || index>=capacity
+        || !read(avatar_owner+0x53e8c0+static_cast<uint64_t>(c.avatar_index)*0x1278,flags,24)
+        || !pointer(c.exe+0x1ac08b8,registry) || !value(registry+0x98,capacity) || capacity==0 || capacity>0x400000 || index>=capacity
         || !pointer(registry+0xA0,generations) || !value(generations+index,generation) || generation!=static_cast<uint8_t>(c.body>>22)
         || !pointer(registry+0x88,units) || !pointer(units+static_cast<uint64_t>(index)*8,object)
         || !value(generations+index,confirmed) || confirmed!=generation
@@ -106,19 +106,19 @@ static bool request_matches(const Policy& p,bool allow_normal=false) {
     return head!=tail && (r[0]&0xffff)==6 && r[2]==p.c.weapon && r[3]==p.c.body;
 }
 static bool fingerprints(const NADZ_Config& c) {
-    if(!image(c.game,0x6af322c1,0x3382000) || !image(c.exe,0x6af2d5e6,0x29fe000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
     if(installed.load()) {
         uint8_t actual[32]{};
         if(c.game!=hook_game || !read(c.game+SELECTOR,actual,sizeof actual)
             || std::memcmp(actual,hooked_bytes,sizeof actual))return reject(CODE_MISMATCH)!=0;
-    } else if(!bytes(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1d54916d014533c03b0d"))return reject(CODE_MISMATCH)!=0;
+    } else if(!bytes(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1da4b970014533c03b0d"))return reject(CODE_MISMATCH)!=0;
     // Both exact selector call sites, magnification lookup, zoom event and
     // sensitivity's request-lens ratio are independently pinned to this build.
-    if(!bytes(c.game+0x764f29,"e8023eea0085c07434")
-        || !bytes(c.game+0x110adcf,"e85cdf4f00418b55083bc38bf8410f44fee8aba065ff")
-        || !bytes(c.game+ZOOM,"48895c24084889742410574883ec203b152ba26d028bda")
-        || !bytes(c.game+EVENT,"40554881ec30010000488b0580a43a014833c448898424d0000000488bea")
-        || !bytes(c.game+0x1118891,"f3410f109784000000f30f59150ee71201f30f5e9088c40a00"))return reject(CODE_MISMATCH)!=0;
+    if(!bytes(c.game+0x79e6d9,"e8a2b0010185c07434")
+        || !bytes(c.game+0x128da3f,"e83cbd5200418b55083bc38bf8410f44fee8eb0b51ff")
+        || !bytes(c.game+ZOOM,"48895c24084889742410574883ec203b15d34988028bda")
+        || !bytes(c.game+EVENT,"40554881ec30010000488b0510683e014833c448898424d0000000488bea")
+        || !bytes(c.game+0x129b692,"f3410f109784000000f30f59155d231501f30f5e90f8e40a00"))return reject(CODE_MISMATCH)!=0;
     return true;
 }
 static bool config(const NADZ_Config* input,NADZ_Config& c) {
@@ -148,7 +148,7 @@ static uint32_t selector_hook(uint32_t weapon,uint32_t type) {
     // Global selector callers, other weapons and non-optic parameter types
     // have exact original results. The actual stored selection is untouched.
     if(armed.load(std::memory_order_acquire) && epoch==policy_epoch.load(std::memory_order_acquire) && weapon==policy.c.weapon
-        && (caller==policy.c.game+0x764f2e || caller==policy.c.game+0x110add4)) {
+        && (caller==policy.c.game+0x79e6de || caller==policy.c.game+0x128da44)) {
         if(!owner(policy,false)) {armed.store(0,std::memory_order_release);error(OWNER_MISMATCH);}
         else if(request_matches(policy) && policy.safe) {
             if(policy.full_ads)ads_forwarded.fetch_add(1,std::memory_order_relaxed);
@@ -197,7 +197,7 @@ static bool refresh(Policy& p,bool normalized) {
     if(!fingerprints(p.c))return false;
     if(!owner(p,false) || !request_matches(p) || !p.safe)return false;
     uint64_t settings=0;float degrees=0;
-    if(!pointer(p.c.game+0x2ce1508,settings) || !value(settings+0xac488,degrees)
+    if(!pointer(p.c.game+0x2ec4730,settings) || !value(settings+0xae4f8,degrees)
         || !std::isfinite(degrees) || degrees<1 || degrees>179)return reject(SOURCE_INVALID)!=0;
     const uint32_t native_selection=original.load(std::memory_order_acquire)(p.c.weapon,1);
     // UINT32_MAX is vanilla's absent optic-selection parameter. It is a

@@ -11,15 +11,15 @@ HD2ENV_API int hd2env_probe_vector2_host(const HD2VectorHost *);
 HD2ENV_API int hd2env_register_vector2(HD2Environment *,const HD2VectorHost *,uintptr_t native_environment);
 /* Shares the already registered Vector2 host/pool and lightuserdata metatable. */
 HD2ENV_API int hd2env_register_vector3(HD2Environment *);
-int hd2env_probe_vector3_host(const HD2VectorHost *);
+HD2ENV_API int hd2env_probe_vector3_host(const HD2VectorHost *);
 /* Persistent boxes are owned by LuaJIT; unbox uses the native temporary pool. */
 HD2ENV_API int hd2env_register_vector3box(HD2Environment *);
-int hd2env_probe_vector3box_host(const HD2VectorHost *);
+HD2ENV_API int hd2env_probe_vector3box_host(const HD2VectorHost *);
 HD2ENV_API int hd2env_register_vector4(HD2Environment *);
-int hd2env_probe_vector4_host(const HD2VectorHost *);
+HD2ENV_API int hd2env_probe_vector4_host(const HD2VectorHost *);
 /* Why the last Vector2/3/3Box/4 probe refused: the witness, the address where
  * it failed and why (hd2env_check_code); empty after a probe that passed. */
-const char *hd2vector_probe_error(void);
+HD2ENV_API const char *hd2vector_probe_error(void);
 /* Shares the Vector4 payload; requires Vector4. See quaternion.inc for fitted and pending entries. */
 HD2ENV_API int hd2env_register_quaternion(HD2Environment *);
 int hd2env_probe_quaternion_host(const HD2VectorHost *);

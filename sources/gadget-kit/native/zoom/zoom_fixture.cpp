@@ -12,14 +12,14 @@ static uint32_t synthetic_selector(uint32_t,uint32_t) {++selector_calls;if(rotat
 static float magnifications[3]{1,2.5f,3.5f};
 static void synthetic_event(void*,void* request) {
     ++event_calls;auto* bytes_=static_cast<uint8_t*>(request);
-    const uint64_t before=fixture_caller;fixture_caller=hook_game+0x110add4;
+    const uint64_t before=fixture_caller;fixture_caller=hook_game+0x128da44;
     const uint32_t index=selector_hook(policy.c.weapon,1);fixture_caller=before;
     float lens=0,depth=0;std::memcpy(&lens,bytes_+0x84,4);std::memcpy(&depth,bytes_+0x90,4);
     std::memcpy(bytes_+0xa0,&lens,4);std::memcpy(bytes_+0x9c,&depth,4);
     depth=.05f+.15f*(index<3?index:0);std::memcpy(bytes_+0x90,&depth,4);
 }
 static float synthetic_zoom(void*,uint32_t weapon) {
-    const uint64_t before=fixture_caller;fixture_caller=hook_game+0x764f2e;
+    const uint64_t before=fixture_caller;fixture_caller=hook_game+0x79e6de;
     const uint32_t index=selector_hook(weapon,1);fixture_caller=before;
     return index<3?magnifications[index]:1;
 }
@@ -43,35 +43,35 @@ static void fake_image(uint64_t base,uint32_t stamp,uint32_t size) {
 struct Fixture {
     NADZ_Config c{};uint64_t controller=0,descriptor=0,registry=0,units=0,generations=0,body_object=0,api=0,settings=0;
     Fixture() {
-        c.size=sizeof c;c.abi=1;c.game=allocate(0x3382000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x29fe000);
-        fake_image(c.game,0x6af322c1,0x3382000);fake_image(c.exe,0x6af2d5e6,0x29fe000);
-        literal(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1d54916d014533c03b0d");
-        literal(c.game+0x764f29,"e8023eea0085c07434");
-        literal(c.game+0x110adcf,"e85cdf4f00418b55083bc38bf8410f44fee8aba065ff");
-        literal(c.game+ZOOM,"48895c24084889742410574883ec203b152ba26d028bda");
-        literal(c.game+EVENT,"40554881ec30010000488b0580a43a014833c448898424d0000000488bea");
-        literal(c.game+0x1118891,"f3410f109784000000f30f59150ee71201f30f5e9088c40a00");
+        c.size=sizeof c;c.abi=1;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
+        fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
+        literal(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1da4b970014533c03b0d");
+        literal(c.game+0x79e6d9,"e8a2b0010185c07434");
+        literal(c.game+0x128da3f,"e83cbd5200418b55083bc38bf8410f44fee8eb0b51ff");
+        literal(c.game+ZOOM,"48895c24084889742410574883ec203b15d34988028bda");
+        literal(c.game+EVENT,"40554881ec30010000488b0510683e014833c448898424d0000000488bea");
+        literal(c.game+0x129b692,"f3410f109784000000f30f59155d231501f30f5e90f8e40a00");
         c.context=allocate(0x3000);c.camera=allocate(0x1000);c.avatar_owner=allocate(0x540000);
         c.avatar_index=0;c.avatar=0x333;c.body=0x400003;c.weapon=0x444;
         controller=allocate(0x1000);descriptor=allocate(0x1000);registry=allocate(0x1000);units=allocate(0x1000);
-        generations=allocate(0x1000);body_object=allocate(0x1000);settings=allocate(0xAD000);
-        put<uint64_t>(c.game+0x2e287d0,c.context);put<uint64_t>(c.context,c.camera);
-        put<uint64_t>(c.game+0x2ce1ee0,c.avatar_owner);put<uint64_t>(c.game+0x2e381a8,controller);
+        generations=allocate(0x1000);body_object=allocate(0x1000);settings=allocate(0xAF000);
+        put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.context,c.camera);
+        put<uint64_t>(c.game+0x2ec5180,c.avatar_owner);put<uint64_t>(c.game+0x301c108,controller);
         put<uint32_t>(c.avatar_owner+0x6C,1);put<uint64_t>(c.avatar_owner+0x110,descriptor);
         put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);
-        put<uint64_t>(c.exe+0x1ab76f8,registry);put<uint32_t>(registry+0x98,16);
+        put<uint64_t>(c.exe+0x1ac08b8,registry);put<uint32_t>(registry+0x98,16);
         put<uint64_t>(registry+0x88,units);put<uint64_t>(registry+0xA0,generations);
         put<uint8_t>(generations+3,1);put<uint64_t>(units+3*8,body_object);
-        put<uint64_t>(c.game+0x2ce1508,settings);degrees(90);
+        put<uint64_t>(c.game+0x2ec4730,settings);degrees(90);
         fixture_selector=synthetic_selector;fixture_event=synthetic_event;fixture_zoom=synthetic_zoom;
         normal();
     }
-    void degrees(float f) {put<float>(settings+0xac488,f);}
-    void shoulder(bool held) {put<uint8_t>(c.avatar_owner+0x53e892,held?4:0);put<uint8_t>(c.avatar_owner+0x53e897,held?32:0);}
+    void degrees(float f) {put<float>(settings+0xae4f8,f);}
+    void shoulder(bool held) {put<uint8_t>(c.avatar_owner+0x53e8ca,held?4:0);put<uint8_t>(c.avatar_owner+0x53e8cf,held?32:0);}
     void controls(uint32_t mask=0,bool active=false,bool guard=false) {
         put<uint32_t>(controller,mask);put<uint8_t>(controller+4,active?1:0);put<uint8_t>(controller+5,guard?1:0);
     }
-    void normal() {controls();shoulder(false);put<uint8_t>(c.avatar_owner+0x53e88e,0);put<uint8_t>(c.avatar_owner+0x53e896,0);top(4,1,c.weapon);}
+    void normal() {controls();shoulder(false);put<uint8_t>(c.avatar_owner+0x53e8c6,0);put<uint8_t>(c.avatar_owner+0x53e8ce,0);top(4,1,c.weapon);}
     void top(uint32_t kind,uint32_t tail,uint32_t weapon) {
         put<uint32_t>(c.context+0x1F8,0);put<uint32_t>(c.context+0x1FC,tail);
         c.request=c.context+0x200+((tail+31)%32)*0xE8;
@@ -84,8 +84,8 @@ struct Fixture {
 int main() {
  Fixture f;CHECK(NADZ_Validate(&f.c)==1 && !installed.load());
  CHECK(NADZ_Begin(&f.c,&active_generation)==0 && !active_generation);pass("read-only normal-camera preflight; Begin requires owned native6");
- f.fp();literal(f.c.game+0x1118891,"00");CHECK(NADZ_Validate(&f.c)==0 && NADZ_Error()==CODE_MISMATCH);
- literal(f.c.game+0x1118891,"f3");pass("sensitivity witness drift fails closed before hook installation");
+ f.fp();literal(f.c.game+0x129b692,"00");CHECK(NADZ_Validate(&f.c)==0 && NADZ_Error()==CODE_MISMATCH);
+ literal(f.c.game+0x129b692,"f3");pass("sensitivity witness drift fails closed before hook installation");
  fixture_hook_failure=HOOK_APPLY+5;CHECK(NADZ_Begin(&f.c,&active_generation)==0 && !reserved.load());
  fixture_hook_failure=0;pass("hook transaction failure is reported without an owned generation");
  selected=UINT32_MAX;uint64_t absent_events=event_calls;
@@ -96,13 +96,13 @@ int main() {
  CHECK(selected==2 && close(load_float(f.c.request+0x84),90*RAD_PER_DEG));
  CHECK(close(load_float(f.c.request+0x90),.05f) && close(load_float(f.c.request+0x9c),.05f));
  CHECK(close(load_float(f.c.request+0xa0),90*RAD_PER_DEG));pass("Begin snaps current/prior lens and depth to authored first zoom without changing selection");
- const uint64_t before=selector_calls;fixture_caller=f.c.game+0x764f2e;
+ const uint64_t before=selector_calls;fixture_caller=f.c.game+0x79e6de;
  CHECK(selector_hook(f.c.weapon,1)==0 && selector_calls==before+1);pass("selector always calls native first, then overrides exact magnification caller");
  rotate_epoch=true;CHECK(selector_hook(f.c.weapon,1)==2);rotate_epoch=false;CHECK(selector_hook(f.c.weapon,1)==0);
  pass("callbacks crossing a lease epoch forward their original result");
- fixture_caller=f.c.game+0x110add4;CHECK(selector_hook(f.c.weapon,1)==0);pass("native zoom event receives the same baseline coefficient index");
+ fixture_caller=f.c.game+0x128da44;CHECK(selector_hook(f.c.weapon,1)==0);pass("native zoom event receives the same baseline coefficient index");
  fixture_caller=f.c.game+0x764f2f;CHECK(selector_hook(f.c.weapon,1)==2);pass("other caller return addresses forward exact native result");
- fixture_caller=f.c.game+0x764f2e;CHECK(selector_hook(f.c.weapon+1,1)==2 && selector_hook(f.c.weapon,2)==2);
+ fixture_caller=f.c.game+0x79e6de;CHECK(selector_hook(f.c.weapon+1,1)==2 && selector_hook(f.c.weapon,2)==2);
  pass("foreign weapons and parameter types remain native");
  selected=UINT32_MAX;CHECK(selector_hook(f.c.weapon,1)==UINT32_MAX);selected=3;CHECK(selector_hook(f.c.weapon,1)==3);
  selected=2;pass("unavailable and unsupported native selection results pass unchanged");
@@ -115,7 +115,7 @@ int main() {
  CHECK(close(load_float(f.c.request+0x84),90*RAD_PER_DEG));pass("return from native ADS restores stable first-person input ratio");
  uint64_t events=event_calls;CHECK(NADZ_Update(active_generation)==1 && event_calls==events);pass("settled updates do not replay native events or writes");
  f.controls(4);CHECK(selector_hook(f.c.weapon,1)==2);f.controls(0,false,true);CHECK(selector_hook(f.c.weapon,1)==2);
- f.controls();put<uint8_t>(f.c.avatar_owner+0x53e896,4);CHECK(selector_hook(f.c.weapon,1)==2);put<uint8_t>(f.c.avatar_owner+0x53e896,0);
+ f.controls();put<uint8_t>(f.c.avatar_owner+0x53e8ce,4);CHECK(selector_hook(f.c.weapon,1)==2);put<uint8_t>(f.c.avatar_owner+0x53e8ce,0);
  pass("inhibited actions, controller guards and seated state preserve native optics");
  CHECK(NADZ_End(active_generation+1)==0 && NADZ_Error()==TOKEN_MISMATCH);
  NADZ_Stats bad{};bad.size=sizeof bad;bad.abi=1;CHECK(NADZ_ReadStats(active_generation+1,&bad)==0);

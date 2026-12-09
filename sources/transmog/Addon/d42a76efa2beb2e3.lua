@@ -1585,7 +1585,7 @@ local M={}
 M.api_root={world=0x08,application=0x10}
 -- The application's table: the render-world submit and update, and the string
 -- lookup, a 32-bit key in and text out (calls.lua: localization).
-M.application_api={submit=0x28,update=0x30,localize=0x3e8}
+M.application_api={submit=0x28,update=0x30,localize=0x3d8}
 -- A world's table.
 M.world_api={flush=0x28}
 return M
@@ -1742,10 +1742,10 @@ M.session={local_peer=0xb398,peer_size=8,scan={base=0xb000,span=0x1400}}
 -- The UI manager's loadout registration bucket: the owner pointer is good
 -- while the type word says loadout and the first word reads 1 (what that
 -- word counts is unexplained).
-M.loadout_bucket={at=0x6390,size=24,at_0x00=0,at_0x00_active=1,owner=8,type=16,type_loadout=0xe7}
+M.loadout_bucket={at=0x65e8,size=24,at_0x00=0,at_0x00_active=1,owner=8,type=16,type_loadout=0xe8}
 -- The loadout owner keeps one record per loadout slot; each carries that
 -- slot's peer token.
-M.loadout_owner={slot_count=4,slot_stride=0xa00,peer=0xa08,peer_size=8}
+M.loadout_owner={slot_count=4,slot_stride=0xa38,peer=0xa40,peer_size=8}
 return M
 
 end)()
@@ -1778,9 +1778,11 @@ M.category=Catalog.category
 -- block read from it; the fields after it are offsets inside that block: the
 -- screen on top, the stack of open screens and its depth. `at_4` is the word
 -- after the screen: zero on an idle menu, otherwise unexplained.
-M.menu={state=0x4294,state_size=32,screen=0,at_4=4,stack=8,stack_capacity=5,depth=28}
+-- `played_sounds` is the set a UI sound is played through since 8.0.0: the
+-- game hands it to the sound function, which plays a sound once per set.
+M.menu={state=0x1080c,state_size=24,screen=0,at_4=4,stack=8,stack_capacity=3,depth=20,played_sounds=0x10750}
 -- Screen ids: the ship's Armory and the pre-mission Equipment screen.
-M.screen={armory=5,equipment=14}
+M.screen={armory=5,equipment=15}
 -- Menu input bindings that are fixed: select, back, alternate select and the
 -- two category controls, in that order. Direction and axis ids are discovered.
 M.menu_actions={10,11,12,18,19}
@@ -1789,8 +1791,8 @@ M.menu_actions={10,11,12,18,19}
 -- live controllers, rows of pointer and type id (runtime_adapter's
 -- armory_registration), and the bucket in which the Equipment controller
 -- registers (its loadout_registration).
-M.ui_manager={controller_count=0x166c,controllers=0x1670,controller_stride=16,controller_pointer=0,controller_type=8,
- armory_type=226,equipment_bucket=Bucket.at,bucket_size=Bucket.size,bucket_count=Bucket.at_0x00,bucket_controller=Bucket.owner,
+M.ui_manager={controller_count=0x16c4,controllers=0x16c8,controller_stride=16,controller_pointer=0,controller_type=8,
+ armory_type=227,equipment_bucket=Bucket.at,bucket_size=Bucket.size,bucket_count=Bucket.at_0x00,bucket_controller=Bucket.owner,
  bucket_type=Bucket.type,equipment_type=Bucket.type_loadout}
 
 -- The session behind the session global: the local peer's id.
@@ -1803,15 +1805,15 @@ M.session={peer=Customization.session.local_peer,peer_size=Customization.session
 -- and is otherwise unexplained. One slot per player holds the peer id and the
 -- equipment payload; each of the four player cards names its payload, player
 -- id and slot in `card_binding`.
-M.equipment={view=8,view_equipment=1,picker=0x2739d0,at_0x2808=0x2848,at_0x2818=0x2858,at_0x2818_picker=3,
- category=0x285c,local_slot=0x2810,selected_slot=0x2814,slot_capacity=Owner.slot_count,slot_stride=Owner.slot_stride,
+M.equipment={view=8,view_equipment=1,picker=0x278100,at_0x2808=0x2928,at_0x2818=0x2938,at_0x2818_picker=3,
+ category=0x293c,local_slot=0x28f0,selected_slot=0x28f4,slot_capacity=Owner.slot_count,slot_stride=Owner.slot_stride,
  slot_payload=0x10,slot_peer=Owner.peer,
- cards=0x53ab8,card_stride=0x1ee18,card_binding=0x1edf0,binding_size=16,binding_payload=0,binding_player=8,binding_slot=12,
- grid=0xd2f60}
+ cards=0x53b98,card_stride=0x1ee18,card_binding=0x1edf0,binding_size=16,binding_payload=0,binding_player=8,binding_slot=12,
+ grid=0xd3040}
 -- One player's equipment payload in that controller. `profile_size` is the
 -- prefix the grid guards as that player's profile; why it ends there is not
 -- recorded. The three gear words are proven by the Apply switch.
-M.payload={size=0x9f0,profile_size=0x140,helmet=0x124,cape=0x128,armor=0x12c}
+M.payload={size=0xa28,profile_size=0x140,helmet=0x124,cape=0x128,armor=0x12c}
 
 -- The Armory controller of the ship (research/87). The committed loadout, the
 -- pending one and three mirror words lie back to back: `profile_size` spans
@@ -1827,9 +1829,12 @@ M.players={count=Players.counts.at+Players.counts.total,local_count=Players.coun
  capacity=Players.max_total,local_player=Players.first_local,flags=0x3ac,flag_bit_3=8,flag_bit_11=2048,
  player_id=Customization.player.id}
 
--- The input singleton: per-action fields the consume function clears, which
--- the menu's direction reader also reads. What each holds is not recorded.
-M.input={action_at_0x328=0x328,action_at_0x32c=0x32c,action_at_0x334=0x334}
+-- The input singleton: per-action fields the consume function clears. Since
+-- 8.0.0 they lie four bytes further on than their names say. The menu's
+-- direction reader reads the same kind of entry from the object the menu
+-- hands it, where the fields did not move: `menu_read_a`, `menu_read_b`.
+-- What each holds is not recorded.
+M.input={action_at_0x328=0x32c,action_at_0x32c=0x330,action_at_0x334=0x338,menu_read_a=0x328,menu_read_b=0x32c}
 -- The action state table in that singleton. The game evaluates every action
 -- once a frame into an entry of `stride` bytes, `group_actions` entries to a
 -- group and `groups` groups, the first entry at `at`; byte 0 of an entry is
@@ -1896,7 +1901,7 @@ M.image_material='46e406554306ef27'
 -- manager): the view descriptor, the category caption's text control and the
 -- detail view. The notifier reads the grid's selection and equipped marker
 -- through the manager, hence the last three.
-M.preview={grid=0x6d0,view=0x178c88,category_caption=0x99998,detail=0x99d70}
+M.preview={grid=0x6d0,view=0x17afa8,category_caption=0x99998,detail=0x99d70}
 M.preview.selected_row=M.preview.grid+M.grid.selected_row
 M.preview.selected_column=M.preview.grid+M.grid.selected_column
 M.preview.equipped_offer=M.preview.grid+M.grid.marker_offer
@@ -1906,7 +1911,7 @@ M.preview.equipped_offer=M.preview.grid+M.grid.marker_offer
 M.view={size=32,head_size=16,mode=0,single=Terms.view.single,compare=Terms.view.compare,blocked=6,category=12,offer=16}
 -- The detail view (research/110): the offer on show, the large model, the
 -- stat and passive widgets and the Equip button.
-M.detail={shown_offer=0xbe00c,model=0x20640,stats=0xdff8,passive=0x21460,equip_button=0x49f0}
+M.detail={shown_offer=0xc032c,model=0x22860,stats=0xdff8,passive=0x23680,equip_button=0x49f0}
 M.model={hidden=0xdb0,active=0xdb1,kit=0xdc0}
 M.stats_widget={offers=0x6300}
 M.passive_widget={offer=0x27e8}
@@ -1930,8 +1935,8 @@ M.text_key={template=0x62181e42,first=0x341f7711,second=0x15d8f2e2,armor_caption
 -- the cards; what 7 denotes is not recorded. A card in state `card_finished`
 -- is drawn, and the grid accepts no state above it. Items of kinds 2 to 4
 -- are the ones the grid takes for equipment.
-M.thumbnails={size=12464,tile_width=24,tile_height=28,grid_kind=11344,grid_kind_read=7,active=11356,phase=11388,atlas=11400,
- registered_count=0x2ca0,card_capacity=6,card_stride=1816,card_state=1832,card_finished=8,card_items=1836,
+M.thumbnails={size=12464,tile_width=24,tile_height=28,grid_kind=11344,grid_kind_read=7,active=11356,phase=11388,atlas=11408,
+ registered_count=0x2ca8,card_capacity=6,card_stride=1816,card_state=1832,card_finished=8,card_items=1836,
  items=32,item_stride=120,item_capacity=15,item_offer=24,item_offer_high=28,item_rect=56,item_kind=100,
  item_kind_first=2,item_kind_last=4}
 
@@ -1976,14 +1981,14 @@ local function s(n)return string.format('+0x%02x',n)end
 -- Each entry is found by its bytes (wild ranges ignored) exactly once in the
 -- image's code; `length` is how much of the function is read and kept as proof.
 M.PATTERNS={
- {name='detail_input',hex='48895c241048896c2418488974242057415641574883ec308b8104e00b004d8bf8',length=1956,optional=true},
+ {name='detail_input',hex='48895c241048896c2418488974242057415641574883ec308b8124030c004d8bf8',length=1956,optional=true},
  {name='equip_audio_source',hex='3b9f8c290900740a8bd3488bcfe8',length=32,optional=true},
  {name='header_text',hex='ba421e1862488d8d10010000e8000000008bc785ff741883e801740c83f8017513bb1cbbde21',wild={{13,16}},length=95,optional=true},
  {name='category_text',hex='418b85f02809004d8d879899090083f8ff',length=201,optional=true},
- {name='text_string',hex='40534883ec20488bd94881c110010000e84bd8ffff84c0745b8b93b8000000',length=121,optional=true},
- {name='deployment_apply',hex='8b8f5c28000085c9743e83e901741f83f9017578488b0db6b29d01448bc2418992280100008bd3e82dcf57ffeb5e488b0d9cb29d01448bc2418992240100008bd3e823cd57ffeb44488b0d82b29d01448bc24189922c0100008bd3e8e9d057ffeb2a',wild={{23,26},{40,43},{49,52},{66,69},{75,78},{92,95}},length=98,optional=true},
+ {name='text_string',hex='40534883ec20488bd94881c110010000e86bd8ffff84c0745b8b93b8000000',length=121,optional=true},
+ {name='deployment_apply',hex='8b8e3c29000085c9743e83e901741f83f9017576488b0d6b29a301458bc344899a280100008bd3e8da3d43ffeb5c488b0d5129a301458bc344899a240100008bd3e8d03b43ffeb42488b0d3729a301458bc344899a2c0100008bd3e8963f43ffeb28',wild={{23,26},{40,43},{49,52},{66,69},{75,78},{92,95}},length=98,optional=true},
 
- {name='preview_notify',hex='40574883ec2083b9888c170001488bf9',length=192,optional=true},
+ {name='preview_notify',hex='40574883ec2083b9a8af170001488bf9',length=192,optional=true},
  {name='list_clear',hex='48895c241048896c24184889742420574883ec70488bf9',length=543,optional=true},
  {name='list_append',hex='534883ec20448b9984290900',length=270,optional=true},
  {name='position',hex='48895c241848896c24204889542410565741574883ec20f30f104104488bda0f',length=224},
@@ -1994,27 +1999,29 @@ M.PATTERNS={
  {name='logical_solver',hex='488bc45355565741544155415641574881ecf800000083b94827090001',length=505,optional=true},
  {name='logical_groups',hex='458b86e82809004539864c270900',length=56,optional=true},
  {name='list_finish',hex='48895c2410574883ec30488bd90f297c24208b89141f09008bd181f900010000',length=428,optional=true},
- {name='selection',hex='448b87b0831f0033d24585c07431488b05000000008bca448b88e01c00004585c9741c4805e49c0b0044394004740dffc14883c018413bc972efeb038b5008899790000000',wild={{17,20}},length=69,optional=true},
- {name='commit_source',hex='448b87b0831f0033d24585c07431488b05000000008bca448b88e01c00004585c9741c4805e49c0b0044394004740dffc14883c018413bc972efeb038b500889979000000033d2488bcfe800000000',wild={{17,20},{75,78}},length=79,optional=true},
- {name='thumbnail',hex='40534883ec204533c9488bda488b150df0c001418bc9448b82a02c00004585c074138bc148399cc2a82c00007415ffc1413bc872ed4a899cc2a82c0000ff82a0',wild={{15,18}},length=64,optional=true},
+ {name='selection',hex='448b87d0a61f0033d24585c07431488b05000000008bca448b88e01c00004585c9741c4805e49c0b0044394004740dffc14883c018413bc972efeb038b5008899790000000',wild={{17,20}},length=69,optional=true},
+ {name='commit_source',hex='448b87d0a61f0033d24585c07431488b05000000008bca448b88e01c00004585c9741c4805e49c0b0044394004740dffc14883c018413bc972efeb038b500889979000000033d2488bcfe800000000',wild={{17,20},{75,78}},length=79,optional=true},
+ {name='thumbnail',hex='40534883ec204533c9488bda488b151d9cc601418bc9448b82a82c00004585c074138bc148399cc2b02c00007415ffc1413bc872ed4a899cc2b02c0000ff82a8',wild={{15,18}},length=64,optional=true},
 }
 -- The branch before `selection` that routes category 1 to it: these bytes,
 -- then the rel32 that must land on the function found.
-M.CATEGORY_BRANCH='8b8fac831f0083e9010f84'
+M.CATEGORY_BRANCH='8b8fcca61f0083e9010f84'
 
 -- How much is read, and kept as proof, of each function reached from a
 -- pattern's code by a call or a jump.
-M.LENGTHS={text_template=152,string_parameter=321,player_setter=318,ui_sound=107,equipment_audio=500,item_category=46,
- preview_details=3072,preview_kit_setter=192,equip_state=281,detail_stats=468,detail_passive=830,focus_row=231,
+M.LENGTHS={text_template=152,string_parameter=321,player_setter=318,ui_sound=199,equipment_audio=453,item_category=46,
+ preview_details=3072,preview_kit_setter=192,equip_state=281,detail_stats=468,detail_passive=610,focus_row=231,
  logical_solver_extended=2700,armory_commit=250,profile_apply=416}
 
 -- Single instructions the resolver walks by: each marks the place where a
 -- callee, a global or a relation is read off the neighbouring instructions.
 M.OPS={
- armor_store='mov [r10'..d(Payload.armor)..'], edx',
- accessory_store={[L.category.helmet]='mov [r10'..d(Payload.helmet)..'], edx',[L.category.cape]='mov [r10'..d(Payload.cape)..'], edx'},
- action_read_a=d(Input.action_at_0x328)..']',action_read_b=d(Input.action_at_0x32c)..']',
+ armor_store='mov [rdx'..d(Payload.armor)..'], r11d',
+ accessory_store={[L.category.helmet]='mov [rdx'..d(Payload.helmet)..'], r11d',[L.category.cape]='mov [rdx'..d(Payload.cape)..'], r11d'},
+ action_read_a=d(Input.menu_read_a)..']',action_read_b=d(Input.menu_read_b)..']',
  equip_sound_argument='mov edx, [rbx+0x91b0]',
+ equip_sound_receiver='add rcx, '..i(L.menu.played_sounds),
+ equip_sound_route='lea rcx, [rbx'..d(L.menu.played_sounds)..']',
  marker_compare='cmp ebx, [rdi'..d(Grid.marker_offer)..']',
  offer_kit_load='mov ecx, [rcx'..d(Progression.offer_kit)..']',
  notify_epilogue='add rsp, +0x20',
@@ -2022,7 +2029,7 @@ M.OPS={
  model_receiver='lea rcx, [rbp'..d(Detail.model)..']',
  model_kit_use=d(Model.kit)..']',
  model_kit_compare='cmp [rcx'..d(Model.kit)..'], edx',
- equip_state_argument='lea edx, [r12'..d(L.equip_button.equipped-1)..']',
+ equip_state_argument='lea edx, [r13'..d(L.equip_button.equipped-1)..']',
  stats_receiver='lea rcx, [rbp'..d(Detail.stats)..']',
  passive_receiver='lea rcx, [rbp'..d(Detail.passive)..']',
  mirror_store='mov [rdi'..d(Armory.mirrors)..'], edx',
@@ -2041,16 +2048,19 @@ M.EXPECT={
  text_string={'add rcx, '..i(Text.template),'mov rbx, rcx'},
  string_parameter={'mov rdi, r8','movzx r11d, byte [rcx'..d(Text.parameter_count-Text.template)..']',
   'mov [rsp+0x28], rdi','mov dword [rsp+0x24], 0x1','mov [rsi'..d(Text.parameter_value)..'], rdi'},
- deployment_apply={'mov ecx, [rdi'..d(L.equipment.category)..']','test ecx, ecx','mov r8d, edx',M.OPS.armor_store,'mov edx, ebx'},
+ deployment_apply={'mov ecx, [rsi'..d(L.equipment.category)..']','test ecx, ecx','mov r8d, r11d',M.OPS.armor_store,'mov edx, ebx'},
  armor_setter={'mov rdi, rcx','mov r11d, [rcx+0x940]','mov esi, eax','shl rsi, 0x06',
   'cmp [rsi+rdi+0xa90], r8d','mov [rsi+rdi+0xa90], r8d'},
  accessory_setter={'mov rdi, rcx','mov r11d, [rcx+0x940]','shl rsi, 0x06'},
  helmet_field={'mov esi, eax','cmp [rsi+rdi+0xa88], r8d','mov [rsi+rdi+0xa88], r8d'},
  cape_field={'mov esi, eax','cmp [rsi+rdi+0xa8c], r8d','mov [rsi+rdi+0xa8c], r8d'},
  equip_input={'lea rdi, [rbx'..d(Detail.equip_button)..']','mov byte [rbx+0x91a3], 0x1',M.OPS.equip_sound_argument},
- ui_sound={'mov ebx, edx','mov rdx, [rax+0x290]','mov rcx, [rcx+0x1178]',
-  'mov rsi, [rax+0x340]','call rdx','mov ecx, ebx','xor r9d, r9d','jmp rax'},
- equipment_audio={'mov ecx, [rcx'..d(Grid.kind)..']','cmp dword [rax], +0x0e',
+ -- The set is searched for the sound first; a sound found there is not
+ -- played again (the function answers 0), another is added and played.
+ ui_sound={'cmp dword [rcx+0x28], +0x00','mov ebx, edx','mov r8, [rcx+0x18]','div dword [rcx+0x2c]',
+  'cmp ebx, [r8+rax*8]','add rcx, +0x08','mov ecx, ebx','mov rdx, [rcx+0x290]','mov rcx, [rcx+0x31b8]',
+  'call rdx','xor r9d, r9d','mov edx, ebx','call [r10+0x340]','mov al, 0x1','xor al, al','ret'},
+ equipment_audio={'mov ecx, [rcx'..d(Grid.kind)..']','cmp dword [rax], '..s(L.screen.equipment),
   'mov r9d, [rcx'..d(Progression.offer_count)..']','add rcx, '..i(Progression.offers),'cmp [rcx'..d(Progression.offer_id)..'], edx',
   'mov edx, '..i(L.equip_sounds[1]),'mov edx, '..i(L.equip_sounds[2]),'mov edx, '..i(L.equip_sounds[3]),'mov edx, '..i(L.equip_sounds[4])},
  item_category={'mov r9d, [r11'..d(L.item_catalog.count)..']','mov r10, [r11]','mov rdx, [r10+rax*8]',
@@ -2060,7 +2070,7 @@ M.EXPECT={
   'mov r8d, [rcx'..d(Preview.selected_row)..']','add rcx, '..i(Preview.grid),'mov edx, [rsp+0x30]',
   'lea rcx, [rdi'..d(Preview.detail)..']','cmp [rdi'..d(Preview.equipped_offer)..'], edx','setz r8b'},
  preview_details={'mov edi, [rcx'..d(Detail.shown_offer)..']','mov ebx, edx','mov [rcx'..d(Detail.shown_offer)..'], ebx',
-  'movzx r12d, r8b','mov ecx, [rdx'..d(Progression.offer_count)..']','lea r15, [rdx'..d(Progression.offers)..']',
+  'movzx r13d, r8b','mov ecx, [rdx'..d(Progression.offer_count)..']','lea r15, [rdx'..d(Progression.offers)..']',
   'cmp [r15'..d(Progression.offer_id)..'], ebx',M.OPS.model_receiver},
  preview_kit_setter={M.OPS.model_kit_compare,'mov [rbx'..d(Model.kit)..'], edx','mov r8d, 0x2',
   'cmp byte [rbx'..d(Model.hidden)..'], 0x0','cmp byte [rbx'..d(Model.active)..'], 0x0'},
@@ -2078,9 +2088,9 @@ M.EXPECT={
   'mov r8d, [r9'..d(Progression.span+Progression.span_first)..']','mov r10d, [r9'..d(Progression.span+Progression.span_last)..']','mov ecx, [r9+rax*4'..d(Progression.filtered)..']',
   'lea rcx, [r9'..d(Progression.offers)..']','cmp [rcx+rax*8'..d(Progression.offer_id)..'], edx','mov esi, [rcx+0x1c]',
   'mov ecx, [r11+rax*4+0x30]','mov rax, [r11+0x20]','mov rsi, [rax+rcx*8]',
-  'mov edx, [rsi+0x4]','lea rcx, [rbx+0x13d8]','mov rdx, [rsi+0x8]',
-  'lea rcx, [rbx+0x1280]','mov rdi, [rsi+0x10]','mov eax, [rsi+0x18]',
-  'lea rdi, [rbx+0x17a8]','mov r8d, 0x1000','mov [rbx+0x1748], eax','ret'},
+  'mov edx, [rsi+0x4]','lea rcx, [rdi+0x13d8]','mov rdx, [rsi+0x8]',
+  'lea rcx, [rdi+0x1280]','mov rbx, [rsi+0x10]','mov eax, [rsi+0x18]',
+  'mov byte [rdi+0x2958], 0x0','lea rcx, [rdi+0x1690]','lea rdx, [rdi+0x2958]','ret'},
  -- Clear zeroes the three group arrays in one block and the offers in another.
  list_clear={'mov rdi, rcx','mov esi, 0x6','mov ecx, 0x100',
   'mov [rdi'..d(Grid.row_count)..'], ebp','mov [rdi'..d(Grid.group_count)..'], ebp',
@@ -2123,7 +2133,7 @@ M.EXPECT={
  logical_groups={'mov r8d, [r14'..d(Grid.selected_row)..']','cmp [r14'..d(Grid.group_rows)..'], r8d',
   'cmp ecx, edx','lea esi, [rcx+0x1]','cmp [r14+rsi*4'..d(Grid.group_rows)..'], r8d',
   'lea eax, [rsi-0x1]','mov [r14'..d(Grid.selected_group)..'], eax'},
- selection={'mov r8d, [rdi+0x1f83b0]','mov r9d, [rax'..d(Progression.offer_count)..']',
+ selection={'mov r8d, [rdi+0x1fa6d0]','mov r9d, [rax'..d(Progression.offer_count)..']',
   'add rax, '..i(Progression.offers),'cmp [rax'..d(Progression.offer_id)..'], r8d',
   'mov edx, [rax'..d(Progression.offer_kit)..']',M.OPS.mirror_store},
  armory_commit={'mov eax, [rcx'..d(Armory.mirrors)..']','mov [rbx'..d(L.settings.equipment)..'], eax','mov eax, [rcx'..d(Armory.mirrors+4)..']',
@@ -2137,7 +2147,7 @@ M.EXPECT={
 -- Whole current direction reader, independently matched to the original325
 -- bytes with onlyrelativeaddresses masked. ProtectedPE headers can describe a
 -- stale unwind table; the resolver proves this exactcall and code instead.
-M.DIRECTION={rva=0x160f3f0,bytes='40534883ec20488bd948b90000000004000000e858f4f7fe448bc849c1e1054180bc1928030000000f850c01000048ba00000000080000004c8d05d5d2b701488bcbe8e9fbffff84c00f85eb00000048b90000000003000000e812f4f7fe448bc849c1e1054180bc1928030000000f85bb00000048ba00000000070000004c8d0553d3b701488bcbe8a3fbffff84c00f859a00000048b90000000001000000e8ccf3f7fe448bc849c1e1054180bc192803000000756e48ba00000000050000004c8d0515d3b701488bcbe861fbffff84c0755148b90000000002000000e88ef3f7fe448bc849c1e1054180bc192803000000752548ba00000000060000004c8d05fbd0b701488bcbe823fbffff84c0750833c04883c4205bc3b8020000004883c4205bc3b8010000004883c4205bc3b8040000004883c4205bc3b8030000004883c4205bc3'}
+M.DIRECTION={rva=0x17bfe40,bytes='40534883ec20488bd948b90000000004000000e8e891dffe448bc849c1e1054180bc1928030000000f859c01000048b90000000008000000e8c391dffe448bc849c1e1054180bc192803000000f3410f10941930030000f3410f1084192c0300000f855b0100000f57c90f2fd17614488b05d2be840180b89d1b0e00000f843f0100000f2f153ecec20076420f54053d25c3000f28e20f2fc8f30f5c2533d6ba01f30f101dfbd0c20077070f28cbf30f5dc80f28c1f30f5cd9f30f59056bcac200f30f58c30f2fe00f87f400000048b90000000003000000e82391dffe448bc849c1e1054180bc1928030000000f85c400000048ba00000000070000004c8d0594d6ba014533c9488bcbe811fbffff84c00f85a000000048b90000000001000000e8da90dffe448bc849c1e1054180bc192803000000757448ba00000000050000004c8d0553d6ba014533c9488bcbe8ccfaffff84c0755448b90000000002000000e89990dffe448bc849c1e1054180bc192803000000752848ba00000000060000004c8d0536d4ba014533c9488bcbe88bfaffff84c0750833c04883c4205bc3b8020000004883c4205bc3b8010000004883c4205bc3b8040000004883c4205bc3f30f11150ad5ba01b8030000004883c4205bc3'}
 return M
 
 end)()
@@ -2155,7 +2165,7 @@ local Category=(GameGridLayout or error('module is not bundled: src.game.grid_la
 
 -- The preview manager (grid_layout: preview) also holds the Compare widget
 -- (research/110: the Compare root).
-M.preview={compare=0x157d90}
+M.preview={compare=0x15a0b0}
 -- The Compare widget: its two panes and the offer each one shows. The pair
 -- call stores the offers; they are read back after it.
 M.compare={left_pane=0x110,right_pane=0xf980,left_offer=0x1f1f4,right_offer=0x1f1f8}
@@ -2164,7 +2174,7 @@ M.compare={left_pane=0x110,right_pane=0xf980,left_offer=0x1f1f4,right_offer=0x1f
 M.compare_pane={item_info=0xb258,hidden=0xf858}
 -- The detail view (grid_layout: detail) holds the single view's item-info
 -- block.
-M.detail={item_info=0x1cf70}
+M.detail={item_info=0x1f190}
 -- An item-info block (research/108, 110): the category caption, the name
 -- component and the description. The name component shows one of two text
 -- children: `text` is the localized one, in use while bit 3 of the byte at
@@ -2265,61 +2275,61 @@ local GameArmorySymbols = (function()
 local M={}
 -- Every address below is for this game build and no other (research/110,
 -- appendix A).
-M.build='26568081'
+M.build='26926980'
 -- What the extras need of render_symbols: counted in their verdict too.
 M.uses={extras={'engine_api','ui_scene_manager','thumbnail_manager'}}
 
 -- The engine's RGBA texture producer (research/110, appendix B):
 -- create(width, height, 0, pixels) -> texture descriptor.
-M.create={module='exe',rva=0x2edd40,bytes='48895c240848896c241056574154415641574883ec50488b1dab9a7c014d8bf9'}
+M.create={module='exe',rva=0x2ee1a0,bytes='48895c240848896c241056574154415641574883ec50488b1d0b287d014d8bf9'}
 -- The engine allocator's allocate(allocator, out, size, alignment) and its
 -- release, the two entries of its function table the extras check
 -- (armory_layout: allocator_vtable). release is never called.
-M.allocate={module='exe',rva=0x6021b0,bytes='48895c2408574883ec30488bfa488bd94d85c0751733c048890248894208488b'}
-M.release={module='exe',rva=0x602270,bytes='4885d274554889742410574883ec20488bf248895c2430488bf948c7c0ffffff'}
+M.allocate={module='exe',rva=0x6045a0,bytes='48895c2408574883ec30488bfa488bd94d85c0751733c048890248894208488b'}
+M.release={module='exe',rva=0x604660,bytes='4885d274544889742410574883ec20488b01488bf2488bf948895c2430ff5008'}
 
 -- Setters of a UI image element: set_texture(element, slot name id, texture),
 -- set_uv(element, two packed pairs of floats), set_size(element, packed width
 -- and height), set_alpha(element, alpha).
-M.set_texture={module='game',rva=0x12e1850,bytes='48895c24084889742410574883ec20498bd88bfa488bf1e8e45c0000488bd0e8'}
-M.set_uv={module='game',rva=0x12d6d60,bytes='4c8944241848895424104883ec28f30f1081140100000f2e4424387a357533f3'}
-M.set_size={module='game',rva=0x12defd0,bytes='48895c241848896c24204889542410565741574883ec20f30f10410c488bda0f'}
-M.set_alpha={module='game',rva=0x12e0940,bytes='40574883ec20f30f104144488bf90f2ec17a237521f701000000080f84770100'}
+M.set_texture={module='game',rva=0x146cb00,bytes='48895c24084889742410574883ec20498bd88bfa488bf1e8a45c0000488bd0e8'}
+M.set_uv={module='game',rva=0x1462090,bytes='4c8944241848895424104883ec28f30f1081140100000f2e4424387a357533f3'}
+M.set_size={module='game',rva=0x146a280,bytes='48895c241848896c24204889542410565741574883ec20f30f10410c488bda0f'}
+M.set_alpha={module='game',rva=0x146bbf0,bytes='40574883ec20f30f104144488bf90f2ec17a237521f701000000080f84770100'}
 -- material(element, material resource id, 1): gives the element a material
 -- of that resource; the caller checks the element's material pointer after it.
-M.material={module='game',rva=0x12e7670,bytes='48895c2408574883ec20410fb6f8488bd94885d2750f488b5c24304883c4205f'}
+M.material={module='game',rva=0x14728e0,bytes='48895c2408574883ec20410fb6f8488bd94885d2750f488b5c24304883c4205f'}
 -- register_image(thumbnail manager, element): registers the element as one of
 -- the thumbnail manager's images (grid_layout: thumbnails.registered_count).
-M.register_image={module='game',rva=0x12291f0,bytes='40534883ec204533c9488bda488b15adeec001418bc9448b82a02c00004585c0'}
+M.register_image={module='game',rva=0x13b23f0,bytes='40534883ec204533c9488bda488b151d9cc601418bc9448b82a82c00004585c0'}
 
 -- Text controls (research/110, appendix B): text_template(control, key) sets
 -- the localized template, text_param(control, key, string) sets a string
 -- parameter and borrows the string, text_plain(control, string) copies plain
 -- text into the control, text_flush(control) lays the text out again.
-M.text_template={module='game',rva=0x12d3e00,bytes='4883ec284c8bd93991100100000f8480000000899110010000488b9170020000'}
-M.text_param={module='game',rva=0x12d47c0,bytes='40534883ec20488bd94881c110010000e84bd8ffff84c0745b8b93b80000008bc283c8028983b80000003bc27446f7d223d081e2ff2fffff7414488b8be00000004885c9740841b001e862fa00008b0b8bc1c1e802a801751b83c904890b488b8bf00000004885c9740a4883c4205be93c0801004883c4205bc3'}
-M.text_plain={module='game',rva=0x12db160,bytes='48895c2408574883ec20488db918010000488bd94885d2745b803a00745641b8'}
-M.text_flush={module='game',rva=0x12e6010,bytes='40534883ec70488bd98b098bc1c1e81283e00f83f80b0f87170200004c8d05cd'}
+M.text_template={module='game',rva=0x145f140,bytes='4883ec284c8bd93991100100000f8480000000899110010000488b9170020000'}
+M.text_param={module='game',rva=0x145fb00,bytes='40534883ec20488bd94881c110010000e86bd8ffff84c0745b8b93b80000008bc283c8028983b80000003bc27446f7d223d081e2ff2fffff7414488b8be00000004885c9740841b001e8d2f900008b0b8bc1c1e802a801751b83c904890b488b8bf00000004885c9740a4883c4205be9ac0701004883c4205bc3'}
+M.text_plain={module='game',rva=0x1466470,bytes='40534883ec20488bd941b8001000004881c118010000e875c72f00488b931001'}
+M.text_flush={module='game',rva=0x1471280,bytes='40534883ec70488bd98b098bc1c1e81283e00f83f80b0f87170200004c8d055d'}
 
 -- compare_pair(Compare widget, left offer, right offer): fills both panes; it
 -- hides the second for equal offers (research/110). Its bytes, like
 -- show_model's, are compared again before every call.
-M.compare_pair={module='game',rva=0x17a2850,bytes='48895c24104889742418574883ec20418bd88991f4f101008999f8f10100488bf14881c1100100008bfae811f4ffff3bfb0f84ae00000085db0f84a600000080bef0f1010000756f48896c2430448bc7488dae80f900008bd3488bcde8dff3ffff80bd58f80000007448f30f100d023daa00488bcdc68558f8000000e86fe0b3ff8b8d60f8000083e901744b83e902743683f908751c80bd58df000000488d8d90d20000740cc681c80c000000e83ee0b3ff488b6c2430488b5c2438488b7424404883c4205fc3488d8eb8e3010033d2e87b9b0000ebdb488d8ef0d80100e8eddcf6ffebcd80bed8f101000174c90f57c9c686d8f1010001488d8e80f90000e8ecdfb3ff8b8ee0f1010083e901745e83'}
+M.compare_pair={module='game',rva=0x195ff40,bytes='48895c24104889742418574883ec20418bd88991f4f101008999f8f10100488bf14881c1100100008bfae8e1f3ffff3bfb0f84ae00000085db0f84a600000080bef0f1010000756f48896c2430448bc7488dae80f900008bd3488bcde8aff3ffff80bd58f80000007448f30f100d32d0a800488bcdc68558f8000000e82fbcb0ff8b8d60f8000083e901744b83e902743683f908751c80bd58df000000488d8d90d20000740cc681c80c000000e8febbb0ff488b6c2430488b5c2438488b7424404883c4205fc3488d8eb8e3010033d2e80b9b0000ebdb488d8ef0d80100e86dd3f6ffebcd80bed8f101000174c90f57c9c686d8f1010001488d8e80f90000e8acbbb0ff8b8ee0f1010083e901745e83'}
 -- show_model(large model, hidden): the model's visibility routine; called
 -- with 0 it shows a model the game left hidden.
-M.show_model={module='game',rva=0x17ac4a0,bytes='40534881ecd0000000488bd98891b00d00004881c11001000084d274500f57c9'}
+M.show_model={module='game',rva=0x1969b20,bytes='40534881ecd0000000488bd98891b00d00004881c11001000084d274500f57c9'}
 
 -- The object render_symbols' engine_api points to in this build. This entry
 -- is that object's own address, not a global holding a pointer: the extras
 -- refuse a build whose engine_api points anywhere else.
-M.engine_api_object={module='exe',rva=0x2870240}
+M.engine_api_object={module='exe',rva=0x2879550}
 -- The engine allocator (armory_layout: allocator).
-M.allocator={module='exe',rva=0x1ab7800}
+M.allocator={module='exe',rva=0x1ac09a0}
 -- The UI manager and the menu state machine (grid_layout: ui_manager, menu;
 -- research/81, 82). The adapter reaches what are taken to be the same two
 -- objects by signature; here they are fixed addresses.
-M.ui_manager={module='game',rva=0x2ce2040}
-M.menu={module='game',rva=0x2e38160}
+M.ui_manager={module='game',rva=0x2ec52a0}
+M.menu={module='game',rva=0x301c0c0}
 
 -- Card images, native text, Compare and the model's visibility stand or fall
 -- together: one capability.
@@ -2492,77 +2502,77 @@ local GameRenderSymbols = (function()
 -- entry without bytes is a global holding a pointer to the object named.
 local M={}
 -- Every address below is for this game build and no other (research/114).
-M.build='26568081'
+M.build='26926980'
 
 -- The managers behind the Armory's 3D previews.
-M.ui_scene_manager={module='game',rva=0x2e380c8}
-M.actor_manager={module='game',rva=0x2e38190}
-M.thumbnail_manager={module='game',rva=0x2e380b0}
+M.ui_scene_manager={module='game',rva=0x301c030}
+M.actor_manager={module='game',rva=0x301c0f0}
+M.thumbnail_manager={module='game',rva=0x301c020}
 -- The progression object and the kit registry, as the thumbnail pool reaches
 -- them. The catalog side finds objects with the same fields by signature.
-M.progression={module='game',rva=0x2e38230}
-M.kit_registry={module='game',rva=0x2ce16a8}
+M.progression={module='game',rva=0x301c198}
+M.kit_registry={module='game',rva=0x2ec4930}
 -- The engine's API root: tables of functions (render_layout: engine_api).
-M.engine_api={module='game',rva=0x2ce14c8}
+M.engine_api={module='game',rva=0x2ec46e0}
 -- The application object, owner of the render configuration (probe5).
-M.application={module='exe',rva=0x1ab7808}
+M.application={module='exe',rva=0x1ac09c8}
 
 -- The thumbnail manager's update skips its work while the scene manager's
 -- render phase is 1 or more: this is that comparison.
-M.thumbnail_update_phase_branch={module='game',rva=0x1228a97,bytes='83b8143e0000010f83c5060000'}
+M.thumbnail_update_phase_branch={module='game',rva=0x13b1ca7,bytes='83b8143e0000010f83c2060000'}
 -- acquire(thumbnail manager, card request): first free actor slot, lease
 -- count and mask, cached rig creation.
-M.pool_acquire={module='game',rva=0x122a6b0,bytes='4c8bdc5557415441554156498dab48ffffff4881ec90010000488b0540a92801'}
+M.pool_acquire={module='game',rva=0x13b3970,bytes='4c8bdc5557415441554156498dab48ffffff4881ec90010000488b0580062c01'}
 -- release(thumbnail manager, actor slot): clears that slot's lease bit only.
-M.pool_release={module='game',rva=0x122a690,bytes='8d42fc8b916c2c00000fb3c289916c2c0000c3'}
+M.pool_release={module='game',rva=0x13b3950,bytes='8d42fc8b916c2c00000fb3c289916c2c0000c3'}
 -- The game's own release when a card completes: the bit, then the lease
 -- count (at 1391a9d, the decrement the pool repeats by hand).
-M.card_release={module='game',rva=0x12285ae,bytes='8b4f648b836c2c000083e9040fb3c8440183682c000089836c2c0000e9a5000000'}
+M.card_release={module='game',rva=0x13b169e,bytes='8b4f648b836c2c000083e9040fb3c8440183682c000089836c2c0000e9a5000000'}
 -- visibility(actor slot, shown) and ready(actor manager, actor slot) -> u8.
-M.actor_visibility={module='game',rva=0x1227390,bytes='48895c240848896c2410488974241848897c242041564883ec2033db8bf1440f'}
-M.actor_ready={module='game',rva=0x122f030,bytes='48895c240848896c2410488974241848897c242041564883ec20488b2d3f91c0'}
+M.actor_visibility={module='game',rva=0x13b0450,bytes='48895c240848896c2410488974241848897c242041564883ec2033db8bf1440f'}
+M.actor_ready={module='game',rva=0x13b8200,bytes='48895c240848896c2410488974241848897c242041564883ec20488b2dcf3ec6'}
 -- Fingerprinted by the pool and never called; what it does is not recorded.
-M.at_0x1399ba0={module='game',rva=0x12308f0,bytes='40565741574883ec60488b05104728014833c448894424304d63f8488bf9418b'}
+M.at_0x1399ba0={module='game',rva=0x13b9ac0,bytes='40565741574883ec60488b0540a52b014833c448894424304d63f8488bf9418b'}
 -- The reader of the progression offer table (offer -> kit). Never called.
-M.offer_to_kit={module='game',rva=0x1233bd0,bytes='85d20f844f020000488bc441574883ec704c8b15a845c0010f2970d80f28f348'}
+M.offer_to_kit={module='game',rva=0x13bcc30,bytes='85d20f844f020000488bc441574883ec704c8b15a8f4c5010f2970d80f28f348'}
 -- set_body(actor manager, body type, actor slot) and
 -- set_helmet(actor manager, kit id, actor slot, 0, 0), with the request path
 -- the helmet setter goes through.
-M.actor_set_body={module='game',rva=0x12334c0,bytes='4883ec68418bc04c8d0c8049c1e1054183bc0998c000000075234183bc099cc000000075184183bc0994c0000000750d4189940990c000004883c468c3410fb68409a4c00000c644244800c74424400000000088442438498b840908c000004533c94489442430448bc233d24889442420e8ca80ffff4883c468c3'}
-M.actor_set_helmet={module='game',rva=0x1233540,bytes='48895c240848896c2410488974241857415641574883ec604c8b1d49e1aa0133db418bf8418be9488bf18bc34c8d14bf49c1e205450fb6b40aa4c000004d8bbc0a08c00000458b53084585d2741b4d8b0b448bc04b8b0cc139117409ffc0413bc272eeeb04488b59200fb68424a0000000448bc2884424484c8bcb896c2440ba010000004488742438488bce897c24304c897c2420e82680ffff4c8d5c2460498b5b20498b6b28498b7330498be3415f415e5fc3'}
-M.helmet_request_path={module='game',rva=0x122b600,bytes='48895c24084889742410574883ec20448b11498bd98b7c24604533c9418bf04c'}
+M.actor_set_body={module='game',rva=0x13bc520,bytes='4883ec68418bc04c8d0c8049c1e1054183bc0998c000000075234183bc099cc000000075184183bc0994c0000000750d4189940990c000004883c468c3410fb68409a4c00000c644244800c74424400000000088442438498b840908c000004533c94489442430448bc233d24889442420e84a83ffff4883c468c3'}
+M.actor_set_helmet={module='game',rva=0x13bc5a0,bytes='48895c240848896c2410488974241857415641574883ec604c8b1d7183b00133db418bf8418be9488bf18bc34c8d14bf49c1e205450fb6b40aa4c000004d8bbc0a08c00000458b53084585d2741b4d8b0b448bc04b8b0cc139117409ffc0413bc272eeeb04488b59200fb68424a0000000448bc2884424484c8bcb896c2440ba010000004488742438488bce897c24304c897c2420e8a682ffff4c8d5c2460498b5b20498b6b28498b7330498be3415f415e5fc3'}
+M.helmet_request_path={module='game',rva=0x13b48e0,bytes='48895c24084889742410574883ec20448b11498bd98b7c24604533c9418bf04c'}
 
 -- The scene manager's update and render. Both test the gate byte: the update
 -- branch skips the UI world's simulation, the render branch its automatic
 -- rendering. ui_render is the routine itself, called with the scene manager;
 -- further in, it calls the render-world update through the application table.
-M.ui_update_gate_branch={module='game',rva=0x1227034,bytes='80bf103e000000755c4883bf483c000000'}
-M.ui_render={module='game',rva=0x12270c0,bytes='40534883ec5080b9103e000000488bd90f85a4010000488b89483c00004885c90f8494010000488974247033f648897c24784038b3113e0000745e83bb143e0000017355ff83143e000040b701'}
-M.ui_render_gate_branch={module='game',rva=0x12270c6,bytes='80b9103e000000488bd90f85a4010000488b'}
-M.ui_render_world_update_call={module='game',rva=0x12271f7,bytes='488b05caa2ab01488b8b483c0000488b5010ff5230'}
+M.ui_update_gate_branch={module='game',rva=0x13b00f4,bytes='80bf103e000000755c4883bf483c000000'}
+M.ui_render={module='game',rva=0x13b0180,bytes='40534883ec5080b9103e000000488bd90f85a4010000488b89483c00004885c90f8494010000488974247033f648897c24784038b3113e0000745e83bb143e0000017355ff83143e000040b701'}
+M.ui_render_gate_branch={module='game',rva=0x13b0186,bytes='80b9103e000000488bd90f85a4010000488b'}
+M.ui_render_world_update_call={module='game',rva=0x13b02b7,bytes='488b052244b101488b8b483c0000488b5010ff5230'}
 -- The model widget's update: its image is +0x6f0 and gets its UV set every
 -- update. The second entry is a call 0xf9 bytes into it.
-M.model_widget_update={module='game',rva=0x17ab150,bytes='488bc4488958104889782055488d68a14881ecd00000000f2805f2eba900488bd90f2970e84881c1f00600000f2978d80f28d9440f2940c80f57ff8b83cc0d00000f57edf3440f100527b4a9000f2945c783e801747983e8017447c745670000803f83e801742b83f801740a48c7457700000000eb7c0f280523e3a9000f2945c7c7456b0000003f48c745770000003feb67c745c70000003fc745770000003feb3bc745cb0000003fc745cf0000003fc745d30000003fc745670000003fc7456b0000003f48c7457700000000eb2ac745670000003fc7457700000000c7457b0000003fc745d30000003fc745cf0000003fc7456b0000803f4c8b4567488b5577e80abbb2ff83bbcc0d000000741d8b8bb40d000083e902740a83e901742683f9017508f30f102dfcb6a900f30f1083f40d000033ff0f2ff87614f30f100549aba900eb13f30f102d7bb0a900ebdd0f2fc70f86f9000000f30f5cc30f2ff8f30f1183f40d00007237f20f1083e80d00008b83f00d0000f20f1183d00d00008983d80d0000f30f58abd40d000089bbf40d0000f30f11abd40d0000e9b10000000f2fc70f86a8000000f30f590587b9a900410f28d0f30f58abec0d0000410f28d8f30f5cd0f30f5cdaf30f59ea0f28c2f30f5983e80d00000f28e30f28cbf30f59a3dc0d0000f30f598be40d0000f30f599be00d0000f30f58e00f28c2f30f5983f00d0000f30f58ebf30f11a3d00d0000f30f58c8f30f100593bfa9000f2fe0f30f118bd80d0000f30f11abd40d0000721ff30f100d4ec8a900660f1f440000f30f58e10f2fe073f7f30f11a3d00d00000f284dc7488d4d17f30f1083d80d00000f28dff30f10b3d40d00000f28d7f30f1145eff30f100590afa900410f14c0660f7f4df7f30f100d63b7a900c745df0000803f8b45dff20f1145c78945cfe8fc83e0ff488b0dcdcc68014c8d4dc70f28cf4c8d45070f14ce488d55d70f10008b45ef8945df8b83c80d00000f294507f30f10056cc4a900f30f1144243889442430488d45f748897c24284889442420f20f114dd7e8a693a7fff30f108bd00d0000488d4d17f30f590d2aaaa9000f28df0f28d7e88783e0fff20f100d2fe89d014c8d450748639bc80d000033d2488b3d43cc68010f10008b051ae89d018945df488b05306053010f294507f20f114dd74c8b48184869c3f40000008b8c38f000000041ff5148488b050a6053014c8d45d733d24c8b48184869c3f40000008b8c38f000000041ff51384c8d9c24d0000000498b5b18498b7b28410f2873f0410f287be0450f2843d0498be35dc3'}
-M.model_widget_update_at_0xf9={module='game',rva=0x17ab249,bytes='4c8b4567488b5577e80abbb2'}
+M.model_widget_update={module='game',rva=0x19687d0,bytes='488bc4488958104889782055488d68a14881ecd00000000f2805c280a800488bd90f2970e84881c1f00600000f2978d80f28d9440f2940c80f57ff8b83cc0d00000f57edf3440f1005c747a8000f2945c783e801747983e8017447c745670000803f83e801742b83f801740a48c7457700000000eb7c0f2805e377a8000f2945c7c7456b0000003f48c745770000003feb67c745c70000003fc745770000003feb3bc745cb0000003fc745cf0000003fc745d30000003fc745670000003fc7456b0000003f48c7457700000000eb2ac745670000003fc7457700000000c7457b0000003fc745d30000003fc745cf0000003fc7456b0000803f4c8b4567488b5577e8ba97afff83bbcc0d000000741d8b8bb40d000083e902740a83e901742683f9017508f30f102dbc4aa800f30f1083f40d000033ff0f2ff87614f30f10058d3ea800eb13f30f102deb43a800ebdd0f2fc70f86f9000000f30f5cc30f2ff8f30f1183f40d00007237f20f1083e80d00008b83f00d0000f20f1183d00d00008983d80d0000f30f58abd40d000089bbf40d0000f30f11abd40d0000e9b10000000f2fc70f86a8000000f30f59054f4da800410f28d0f30f58abec0d0000410f28d8f30f5cd0f30f5cdaf30f59ea0f28c2f30f5983e80d00000f28e30f28cbf30f59a3dc0d0000f30f598be40d0000f30f599be00d0000f30f58e00f28c2f30f5983f00d0000f30f58ebf30f11a3d00d0000f30f58c8f30f10057753a8000f2fe0f30f118bd80d0000f30f11abd40d0000721ff30f100d7a5ca800660f1f440000f30f58e10f2fe073f7f30f11a3d00d00000f284dc7488d4d17f30f1083d80d00000f28dff30f10b3d40d00000f28d7f30f1145eff30f10050043a800410f14c0660f7f4df7f30f100d3b4ba800c745df0000803f8b45dff20f1145c78945cfe80c61dfff488b0db5356b014c8d4dc70f28cf4c8d45070f14ce488d55d70f10008b45ef8945df8b83c80d00000f294507f30f10058c58a800f30f1144243889442430488d45f748897c24284889442420f20f114dd7e8e64da4fff30f108bd00d0000488d4d17f30f590d6e3da8000f28df0f28d7e89760dffff20f100dbf21a0014c8d450748639bc80d000033d2488b3d2b356b010f10008b05aa21a0018945df488b05c8bb55010f294507f20f114dd74c8b48184869c3f40000008b8c38f000000041ff5148488b05a2bb55014c8d45d733d24c8b48184869c3f40000008b8c38f000000041ff51384c8d9c24d0000000498b5b18498b7b28410f2873f0410f287be0450f2843d0498be35dc3'}
+M.model_widget_update_at_0xf9={module='game',rva=0x19688c9,bytes='4c8b4567488b5577e8ba97af'}
 
 -- Render-world submit and update, the application API table's entries, and
 -- the Lua binding's call of the update.
-M.render_world_submit={module='exe',rva=0x2e78a0,bytes='48895c240848896c2410488974241848897c242041564883ec604c8b9c249800'}
-M.render_world_update={module='exe',rva=0x2e77e0,bytes='48895c2408574883ec30488bf9488b0d14007d01488b9938030000488b93a01d'}
-M.lua_render_world_update_call={module='exe',rva=0x3d1900,bytes='33c0c3',unused=true}
+M.render_world_submit={module='exe',rva=0x2e7cf0,bytes='48895c240848896c2410488974241848897c242041564883ec604c8b9c249800'}
+M.render_world_update={module='exe',rva=0x2e7c30,bytes='48895c2408574883ec30488bf9488b0d848d7d01488b9938030000488b93a01d'}
+M.lua_render_world_update_call={module='exe',rva=0x3d2d20,bytes='33c0c3',unused=true}
 -- The world API table's flush of transform and physics commands, the one a
 -- native card runs after placing its actor.
-M.world_flush={module='exe',rva=0x304750,bytes='40534883ec20488bd9488b8950002300e8ab252600488bcbe89350e2ff488d8b'}
+M.world_flush={module='exe',rva=0x304f50,bytes='40534883ec20488bd9488b8950002300e8eb3e2600488bcbe89349e2ff488d8b'}
 -- Camera.set_frustum(camera, left, right, bottom, top), and its stores 0x96
 -- bytes in.
-M.camera_set_frustum={module='exe',rva=0x402a60,bytes='48895c241048894c2408574883ec700f29742460488bfa0f297c2450488bcf44'}
-M.camera_set_frustum_at_0x96={module='exe',rva=0x402c4f,bytes='660f5ac6488bcbc7435001000000660f5acff30f114338f30f114b3c66410f5ac066410f5ac9f30f114340f30f114b44'}
+M.camera_set_frustum={module='exe',rva=0x403f50,bytes='48895c241048894c2408574883ec700f29742460488bfa0f297c2450488bcf44'}
+M.camera_set_frustum_at_0x96={module='exe',rva=0x40413f,bytes='660f5ac6488bcbc7435001000000660f5acff30f114338f30f114b3c66410f5ac066410f5ac9f30f114340f30f114b44'}
 -- Application.create_render_target(width, height, mips, format, name,
 -- sampled): the binding's entry (a jump to 3fe7e0), its body, and the
 -- engine function the signature was read from.
-M.create_render_target_entry={module='exe',rva=0x3da5d0,bytes='488bd1e9a8fbffff'}
-M.create_render_target_binding={module='exe',rva=0x3da180,bytes='48895c241048896c2418488974242048894c240857415641574883ec40488bda'}
-M.create_render_target={module='exe',rva=0x2ea5c0,bytes='48896c2410488974241857415641574883ec40488b052ed27c01458bf9418bf0'}
+M.create_render_target_entry={module='exe',rva=0x3dba30,bytes='488bd1e9a8fbffff'}
+M.create_render_target_binding={module='exe',rva=0x3db5e0,bytes='48895c241048896c2418488974242048894c240857415641574883ec40488bda'}
+M.create_render_target={module='exe',rva=0x2eaa60,bytes='48896c2410488974241857415641574883ec40488b054e5f7d01458bf9418bf0'}
 
 -- Which part of the mod needs each symbol. The contract gives one verdict per
 -- capability: `render` is what every renderer shares, `previews` the
@@ -2918,19 +2928,19 @@ local GamePackageSymbols = (function()
 local M={}
 -- Every address below is for this game build and no other (research/105,
 -- research/128).
-M.build='26568081'
+M.build='26926980'
 
 -- acquire(lease table, ids, count): for each 64-bit package id, the id's row
 -- of the table is counted up, or made with a count of one, and a package whose
 -- count became one is asked of the engine (its package load). The bytes are
 -- the whole function, the path for a row that already exists included.
-M.package_acquire={module='game',rva=0x1191450,bytes='4585c00f8475010000415641574883ec3848895c24504c8bfa48896c24584c8bf1488974246048897c24304c896424284c8d2549afff014c896c24204c8d2d19b0ff01418be866660f1f840000000000418b560833c0498b37458b46184c0fafc6448d4aff85d27459498b0e0f1f40008bd84903d84923d948c1e3044803d94839330f84f7000000ffc03bc272e24d8b5e104c8bd133c0660f1f8400000000008bd84903d84923d948c1e3044903da488b0b493bcb740d483bce7408ffc03bc272de33db48893348c7430801000000488b15fa5ab4014c8d051bbbff00488b7b08498bcc4c8bce488d4216493bc5480f42caba1600000048890dd25ab401e8cd4536ff4c8b05c65ab401488d0d1794fb00ffc04c8bcf4863d04903d0488915ad5ab401488d15b6b9fb00e811af410048837b08017514488b053bffb401488bce488b5010ff92f00200004983c7084883ed010f85f8feffff4c8b6c24204c8b642428488b7c2430488b742460488b6c2458488b5c24504883c438415f415ec348ff4308e947ffffff'}
+M.package_acquire={module='game',rva=0x1316d80,bytes='4585c00f8475010000415641574883ec3848895c24504c8bfa48896c24584c8bf1488974246048897c24304c896424284c8d25296405024c896c24204c8d2df9640502418be866660f1f840000000000418b560833c0498b37458b46184c0fafc6448d4aff85d27459498b0e0f1f40008bd84903d84923d948c1e3044803d94839330f84f7000000ffc03bc272e24d8b5e104c8bd133c0660f1f8400000000008bd84903d84923d948c1e3044903da488b0b493bcb740d483bce7408ffc03bc272de33db48893348c7430801000000488b15322dba014c8d05cbd00101488b7b08498bcc4c8bce488d4216493bc5480f42caba1600000048890d0a2dba01e8ed4b20ff4c8b05fe2cba01488d0d6784fd00ffc04c8bcf4863d04903d0488915e52cba01488d1556aafd00e8f108440048837b08017514488b0523d8ba01488bce488b5010ff92e00200004983c7084883ed010f85f8feffff4c8b6c24204c8b642428488b7c2430488b742460488b6c2458488b5c24504883c438415f415ec348ff4308e947ffffff'}
 -- release(lease table, ids, count): the row is counted down, and a package
 -- whose count became zero is taken out of the table and given back to the
 -- engine (its package unload). An id without a row is skipped.
-M.package_release={module='game',rva=0x11915e0,bytes='4585c00f8460010000415641574883ec3848895c24504c8bfa48896c24584c8bf148897424604c896424284c8d25beadff014c896c24204c8d2d8eaeff0148897c2430418be866660f1f840000000000498b374885f60f84d9000000418b4e0833c0418b5618480fafd6448d49ff85c90f84bf0000004d8b060f1f80000000008bd84803da4923d948c1e3044903d8483933740bffc03bc172e6e996000000488b7b084885ff0f8489000000488b158d59b4014c8d05aeb9ff0048ffcf498bcc4c8bce48897b08488d4216493bc5480f42caba1600000048890d6259b401e85d4436ff4c8b055659b401488d0da792fb00ffc04c8bcf4863d04903d04889153d59b401488d15deb7fb00e8a1ad410048837b0800751f488bd6498bcee85f264100488b05c0fdb401488bce488b5010ff92000300004983c7084883ed010f850dffffff4c8b6c24204c8b642428488b7c2430488b742460488b6c2458488b5c24504883c438415f415ec3'}
+M.package_release={module='game',rva=0x1316f10,bytes='4585c00f8460010000415641574883ec3848895c24504c8bfa48896c24584c8bf148897424604c896424284c8d259e6205024c896c24204c8d2d6e63050248897c2430418be866660f1f840000000000498b374885f60f84d9000000418b4e0833c0418b5618480fafd6448d49ff85c90f84bf0000004d8b060f1f80000000008bd84803da4923d948c1e3044903d8483933740bffc03bc172e6e996000000488b7b084885ff0f8489000000488b15c52bba014c8d055ecf010148ffcf498bcc4c8bce48897b08488d4216493bc5480f42caba1600000048890d9a2bba01e87d4a20ff4c8b058e2bba01488d0df782fd00ffc04c8bcf4863d04903d0488915752bba01488d158ea9fd00e88107440048837b0800751f488bd6498bcee8ef6c4300488b05a8d6ba01488bce488b5010ff92f00200004983c7084883ed010f850dffffff4c8b6c24204c8b642428488b7c2430488b742460488b6c2458488b5c24504883c438415f415ec3'}
 -- The lease table itself (package_layout: leases).
-M.package_leases={module='game',rva=0x2e381e8}
+M.package_leases={module='game',rva=0x301c148}
 
 -- Leasing stands or falls as one capability.
 for _,symbol in pairs(M)do if type(symbol)=='table'and symbol.module then symbol.capability='packages'end end
@@ -12255,40 +12265,40 @@ end)()
 local CompatSpec = (function()
 -- Current source-qualified startup instruction facts; historical source source SHA256 dc1dc351a8522bde303836afe5d46230151632445b62e407353fc822d60ce94d
 return {
-{["wake_rva"]=12263172,["name"]="manager",["hex"]="488b353501130233ff0fb6ea488bd939be886800000f869b000000908bc74805890600004803c0817cc608ee00000075774c8b0cc64183791801742b4c8bc3488d1596c25301488d0db7bc5301e81aa69f004533c94533c0488bd3b939f4c563",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffff00ffffffffffff00000000ffffff00000000ff00000000ffffffffffffffffffffffffffff",["anchor"]="908bc74805890600004803c0817cc608ee00000075",["anchor_offset"]=27,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="manager"}}},
-{["wake_rva"]=11823392,["name"]="armory_registration",["hex"]="4883ec1848890c24488b0d11b71902c7442408e20000000f1004248b81e80c00004805cf0000004803c00f1104c18b816c160000ff81e80c00004805670100004803c00f1104c18b81482e0000ff816c160000",["mask"]="ffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="c7442408e20000000f1004248b81e80c00004805cf0000004803c00f1104c18b816c160000ff81e80c00004805670100004803c00f1104c18b81482e0000ff816c160000",["anchor_offset"]=15,["extracts"]={{["offset"]=11,["size"]=4,["end"]=15,["adjust"]=0,["symbol"]="manager"}}},
-{["wake_rva"]=19912247,["name"]="session",["hex"]="488b05eaabb30148893766c787382800000000c6873a28000000c6874e2800000180b8ee67010000751d488b05a03e9e0180b80d11000000750d80b81911000000750432c0eb02b0014533f688873b280000ba32eb7fbf4489b7dc392700664489b74f280000",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00000000ffffffffffffffff00ffffffffffffffff00ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="48893766c787382800000000c6873a28000000c6874e2800000180b8ee6701000075",["anchor_offset"]=7,["optional"]=true,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="session"}}},
-{["wake_rva"]=19000052,["name"]="font",["hex"]="488b3d9deef001f3450f108e24010000488b350dfbf001410f28cc450f28dcf30f590d9d850201450f28d4f3440f5915e0840201f3440f59d8410f28c4f30f5905ef8a0201f30f5cf1f3440f59258e820201f3440f115c2450f3440f115c2454",["mask"]="ffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffffff",["anchor"]="f3440f115c2450f3440f115c2454",["anchor_offset"]=82,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="font"},{["offset"]=19,["size"]=4,["end"]=23,["adjust"]=0,["symbol"]="atlas"}}},
-{["wake_rva"]=19000068,["name"]="atlas",["hex"]="488b350dfbf001410f28cc450f28dcf30f590d9d850201450f28d4f3440f5915e0840201f3440f59d8410f28c4f30f5905ef8a0201f30f5cf1f3440f59258e820201f3440f115c2450f3440f115c2454488b442450f30f114424540f10057219e400",["mask"]="ffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000",["anchor"]="f3440f115c2450f3440f115c2454488b442450f30f114424540f1005",["anchor_offset"]=66,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="atlas"}}},
-{["wake_rva"]=19000032,["name"]="material",["hex"]="488b1d2121f601440f28e6f3440f5925d8720201488b3d9deef001f3450f108e24010000488b350dfbf001410f28cc450f28dcf30f590d9d850201450f28d4f3440f5915e0840201f3440f59d8410f28c4f30f5905ef8a0201f30f5cf1f3440f59258e820201",["mask"]="ffffff00000000ffffffffffffffffff00000000ffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffff00000000",["anchor"]="f3440f59d8410f28c4f30f5905",["anchor_offset"]=72,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="material"},{["offset"]=23,["size"]=4,["end"]=27,["adjust"]=0,["symbol"]="font"},{["offset"]=39,["size"]=4,["end"]=43,["adjust"]=0,["symbol"]="atlas"}}},
-{["wake_rva"]=19914077,["name"]="loadout_registration",["hex"]="488b0ddc429e0148897c2440c7442448e70000000f104424408b816c1600004805670100004803c00f1104c18b8190630000ff816c1600004803c00f1184c1986300008b81a8630000ff819063000048053b0600004803c00f1104c18b81c0630000",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="48897c2440c7442448e70000000f104424408b816c1600004805670100004803c00f1104c18b8190630000ff816c1600004803c00f1184c1986300008b81a8630000ff819063000048053b0600004803c00f1104c18b81c0630000",["anchor_offset"]=7,["optional"]=true,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="manager"}}},
-{["wake_rva"]=19912257,["name"]="loadout_flags",["hex"]="66c787382800000000c6873a28000000c6874e2800000180b8ee67010000751d488b05a03e9e0180b80d11000000750d80b81911000000750432c0eb02b0014533f688873b280000ba32eb7fbf4489b7dc392700664489b74f2800004c89b7fc392700",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00000000ffffffffffffffff00ffffffffffffffff00ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="b0014533f688873b280000ba32eb7fbf4489b7dc392700664489b74f2800004c89b7fc392700",["anchor_offset"]=61,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=19912752,["name"]="loadout_state",["hex"]="4489b74828000088873e280000664489b73c2800004489b7f8392700c687d439270001664489b7d83927000f1f4400008bd3488bcee896abf2ffffc383fb067cef488bcfe8870600004c8b0d983d9e014c8b8740280000418bc6418b9184000000",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffff00ffffffff00000000ffffff00000000ffffffffffffffffffffffffffffffffff",["anchor"]="4489b74828000088873e280000664489b73c2800004489b7f8392700c687d439270001664489b7d83927000f1f4400008bd3488bcee8",["anchor_offset"]=0,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=19954575,["name"]="local_slot",["hex"]="488b059206b3018bf3418bac9d18280000896c2450c6441c4c014c3bb898b300000f855601000041399d102800000f84d70100004d8bc7488d542460e870feeeff488d2c9b41b8000a000048c1e509488d5424684903ed488d4d10e8b184c1004180bd392800000041899d102800000f84e8000000",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffff00000000",["anchor"]="8bf3418bac9d18280000896c2450c6441c4c014c3bb898b300000f85",["anchor_offset"]=7,["optional"]=true,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="session"}}},
-{["wake_rva"]=19955098,["name"]="record_peer",["hex"]="4c8d34b6488b3503999d0149c1e6094d03f54d89be080a00003b3d2b73b301745d448b8e40090000418bd4448b9648090000440fafd7418d69ff4585c9743f4c8b9e380900008b9e4409000066660f1f8400000000008bc5428d0c124823c8418b04cb4d8d04cb3bc30f84980000003bc70f84",["mask"]="ffffffffffffff00000000ffffffffffffffffffffffffffffffff00000000ff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffff",["anchor"]="4c8b9e380900008b9e4409000066660f1f8400000000008bc5428d0c124823c8418b04cb4d8d04cb3bc30f84",["anchor_offset"]=63,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=18840417,["name"]="loadout_payload",["hex"]="488d4f084883c23841b8000a0000e82c85d200c60701ffc33b9e00d8020072cf488b5c2430488bc7488b7c2448488b6c2438488b7424404883c420415ec3c3488bc4488958085556574154415541564157488da8d8f5ffff4881ec800b00000f2970b8",["mask"]="ffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="488b5c2430488bc7488b7c2448488b6c2438488b7424404883c420415ec3c3488bc4488958085556574154415541564157488da8d8f5ffff4881ec800b00000f2970b8",["anchor_offset"]=32,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=19956332,["name"]="player_card_address",["hex"]="418bcf4869d118ee0100498d8db83a05004803ca410fb695392800004885c074054c8b00eb034d8bc688542430448bcf488bd54489642420e8075b410084db74654180bd3928000000755b4183ffff7420418bc748c7c2ffffffff4869c818ee0100",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffff00ffffffffffffffffffffffffffffffffffffff00000000ffffff00ffffffffffffffffff00ffffffffff00ffffffffffffffffffffffffffffffffff",["anchor"]="418bcf4869d118ee0100498d8db83a05004803ca410fb695392800004885c074",["anchor_offset"]=0,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=24239556,["name"]="player_card_payload",["hex"]="8b442460418bd98981fced0100498be8488b053d385c01488bf1488991f0ed01004c898100ee01008999f8ed0100c6810dee01000083b88800000000740d488b80e80000004883c008eb07488d05ce1272013918440fb64c2470410f94c0e8e9fcffff",["mask"]="ffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffff00ffffff00000000ffffffffffffffffffffffffff00000000",["anchor"]="488bf1488991f0ed01004c898100ee01008999f8ed0100c6810dee01000083b8880000000074",["anchor_offset"]=23,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=19958579,["name"]="loadout_view_setter",["hex"]="448b6108450fb6f88bda488bf1443be20f84340b000049897b1841b1014d896bd04533c04d8973c8410f297ba88951084881c190f90000450f294398450f294b88e837483200488d8e18f30c00b201e879463f00f3440f100534daf300488d442450",["mask"]="ffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffff00000000ffffffffff00000000ffffffffff",["anchor"]="49897b1841b1014d896bd04533c04d8973c8410f297ba88951084881c190f90000450f294398450f294b88e8",["anchor_offset"]=22,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=19939574,["name"]="loadout_view_stratagems",["hex"]="83790801c68424d00000000174084488ac24d00000004c8b1505d59d0141bc01000000f30f1035a324f40048899c24d80000004889ac24a8000000418b82880000004889bc24a00000004c89b424980000004c89bc249000000089442444413b8284000000",["mask"]="ffffffffffffffffffffffffff00ffffffffffffffffffffff00000000ffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="48899c24d80000004889ac24a8000000418b82880000004889bc24a00000004c89b424980000004c89bc249000000089442444413b8284000000",["anchor_offset"]=43,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=24233817,["name"]="equipment_button_owner",["hex"]="ba0c000000488d8e20b80100e8765bffff39bea4e701007424488d8e98bb010089bea4e701000f28cee8b941bcff488d8e18d901000f57c9e8aa41bcffba03000000488d8e20b80100e8b966ffff83beace701000d750839bea8e70100742748b8000000000d000000",["mask"]="ffffffffffffffffffffffffff00000000ffffffffffffff00ffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffff00ffffffffffffff00ffffffffffffffffffff",["anchor"]="488d8e98bb010089bea4e701000f28cee8",["anchor_offset"]=25,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=24191800,["name"]="equipment_button_size",["hex"]="c745670000d243498bcec7456b00002842488b5567e87eccbcfff30f10356a42b300498bce0f28cee8dbe5bcff488d55d7c745d70000803f498bcec745db0000803fc745df0000803fe87ae1bcff498db610010000488bce8d5701e818c3bcff",["mask"]="ffffffffffffffffffffffffffffffffffffffffffff00000000ffffffff00000000ffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffff00000000",["anchor"]="488d55d7c745d70000803f498bcec745db0000803fc745df0000803fe8",["anchor_offset"]=45,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=24233951,["name"]="equipment_button_top_attachment",["hex"]="c745c00000003f488d8e20b80100c745c40000803f488b55c0c786b4e701006428fa56e8c9a7bcff48c745c00000003f488d8e20b80100488b55c0e821a7bcff488d9620b80100498bcfe8027cbcff498bcfe8fa78bcff488dbeb8e70100ba01000000",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffff00000000ffffffff00000000ffffffffffffffffffffffff",["anchor"]="c745c00000003f488d8e20b80100c745c40000803f488b55c0c786b4e701006428fa56e8",["anchor_offset"]=0,["optional"]=true,["extracts"]={}},
-{["wake_rva"]=8924480,["name"]="extra_booster_host",["hex"]="48895c240848896c241056574154415641574883ec30488b05cb545b02488bd9418be8488bfa488b88a8b30000488b8098b300004885c97409483bc80f8529010000483bc70f8420010000e8f0f7ffff440fb6e084c00f84ad0000004c8b1d75e845024533c08b0d38c35b02418bd0458b93840000004585d2741b4d8d8bc8020000493b390f84c4000000ffc24983c138413bd272ec8bc13b051ec35b0274693bc1744e448b8b40090000448b9b48090000440fafd8458d79ff4585c97433488bb338090000448bb3440900000f1f00418bcf438d14184823d18b0cd64c8d14d6413bce747b3bc8747b41ffc0453bc172deb8ffffffff8bc848c1e10689ac19940a0000e837ea2f004584e4c744242001000000b815000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8b69e3700e9890100008bc2498b94c3e80000008b4208e937ffffff3bc8758d418b4204eb8c4c8b1d66e74502418bb38800000085f6740d498b83e80000004883c008eb07488d0513c25b028b003b050bc25b020f8439010000448b8b400900004533c08bbb480900000faff8458d61ff4585c90f84190100004c8bb338090000448bbb440900000f1f00418bcc418d14384823d1418b0cd64d8d14d6413bcf74113bc8741541ffc0453bc172dde9e00000003bc80f85d8000000418b4a04b8ffffffff3bc80f84c70000004c8d0ccd500900008bd1498b0c19f64114010f84af00000083fd15757e488b0deb515b0283b9944200000e0f859600000048c1e2064c8d15b33243028b8c1a940a0000486bd13885f67409458b8bb4030000eb03448bc8488b0dc1515b024c8b81b00000004180b848280000007558418bc9458b8c8818280000443bc87448428b14124981c0282106004969c918ee01004903c8e8d620e900eb2c48c1e2064c8d83940a00004c03c24139287414418928ba49bd123b498b04198b4810e8cd685e00e868e82f00488b5c2460488b6c24684883c430415f",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffff00000000ffffffffff00000000ff00000000ffffffffffffffff00000000ffffff00000000ffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ffffffffffffffffffff00ffffffff00000000ff00ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffff00000000ffffff00ffffffffff00ffffff00000000ffffffffffffffffffff00ffffffffffffffffffffffff00ffffff00000000ffffffff00000000ffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ff00000000ffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffff00000000ffffffff00ffffff00000000ffffffffffffffffff00000000ffffffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffff00ffffffffffff00000000ffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffff00000000ff00ffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffff",["anchor"]="4584e4c744242001000000b815000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8",["anchor_offset"]=265,["extracts"]={{["offset"]=25,["size"]=4,["end"]=29,["adjust"]=0,["symbol"]="session"},{["offset"]=561,["size"]=4,["end"]=565,["adjust"]=0,["symbol"]="armory_menu"}}},
-{["wake_rva"]=8919440,["name"]="extra_player_state",["hex"]="405553564154415541564157488d6c24b04881ec50010000488b056136c3014833c4488945404c8bc148894c24788bca4032f64532ed4d8da0840a0000498b84c8500900004d8db87409000048894424508bc248c1e0064c03e0486bc1444c896424704c03f8418b0424413b07740641890740b601418b442410413b4710744841894710e867fe2f00488b0540675b0283b8944200000e752c488b0540675b02488b88b00000004438a948280000751583b95828000005750c4881c1602f0d00e8cb3fed0040b601",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffff00ffffffffff00000000ffffff00000000ffffffffffffffff00ffffff00000000ffffffffffffffffffffffffffffff00ffffffffffffffff00ffffffffffffffff00000000ffffff",["anchor"]="4833c4488945404c8bc148894c24788bca4032f64532ed4d8da0840a0000498b84c8500900004d8db87409000048894424508bc248c1e0064c03e0486bc1444c896424704c03f8418b0424413b0774",["anchor_offset"]=31,["extracts"]={{["offset"]=140,["size"]=4,["end"]=144,["adjust"]=0,["symbol"]="armory_menu"}}},
-{["wake_rva"]=19964736,["name"]="deployment_picker_grid",["hex"]="4883ec2880b9d03927000074104881c190280d004883c428e933314500",["mask"]="ffffffffffffffffffffffff00ffffffffffffffffffffffff00000000",["anchor"]="4883ec2880b9d03927000074",["anchor_offset"]=0,["optional"]=true,["extracts"]={}}
+{["wake_rva"]=12644356,["name"]="manager",["hex"]="488b3595622b0233ff0fb6ea488bd939bee06a00000f869c000000908bc74803c081bcc6f06a0000ef000000757b4c8b8cc6e86a00004183791801742b4c8bc3488d1505276801488d0d26216801e82988b4004533c94533c0488bd3b939f4c563",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffff00ffffffffffff00000000ffffff00000000ff00000000ffffffffffffffffffffffffffff",["anchor"]="908bc74803c081bcc6f06a0000ef00000075",["anchor_offset"]=27,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="manager"}}},
+{["wake_rva"]=12190080,["name"]="armory_registration",["hex"]="4883ec1848890c24488b0d11513202c7442408e30000000f1004248b81380e00004805e40000004803c00f1104c18b81c4160000ff81380e00004803c00f1184c1c81600008b81d02d0000ff81c4160000",["mask"]="ffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="c7442408e30000000f1004248b81380e00004805e40000004803c00f1104c18b81c4160000ff81380e00004803c00f1184c1c81600008b81d02d0000ff81c4160000",["anchor_offset"]=15,["extracts"]={{["offset"]=11,["size"]=4,["end"]=15,["adjust"]=0,["symbol"]="manager"}}},
+{["wake_rva"]=21532572,["name"]="session",["hex"]="488b05ed31b90148893766c787182900000000c6871a29000000c6872e2900000180b8ee67010000751d488b0563b7a30180b84931000000750d80b85531000000750432c0eb02b001488b0dd430b9014533f64881c15007010088871b290000ba32eb7fbf4489b70c812700664489b72f290000",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00000000ffffffffffffffff00ffffffffffffffff00ffffff00ffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="48893766c787182900000000c6871a29000000c6872e2900000180b8ee6701000075",["anchor_offset"]=7,["optional"]=true,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="session"}}},
+{["wake_rva"]=20609268,["name"]="font",["hex"]="488b3deda8f601f3450f108ec4000000488b355db5f601410f28cc450f28dcf30f590df5610401450f28d4f3440f591530610401f3440f59d8410f28c4f30f590557670401f30f5cf1f3440f5925ce5e0401f3440f115c2450f3440f115c2454",["mask"]="ffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffffff",["anchor"]="f3440f115c2450f3440f115c2454",["anchor_offset"]=82,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="font"},{["offset"]=19,["size"]=4,["end"]=23,["adjust"]=0,["symbol"]="atlas"}}},
+{["wake_rva"]=20609284,["name"]="atlas",["hex"]="488b355db5f601410f28cc450f28dcf30f590df5610401450f28d4f3440f591530610401f3440f59d8410f28c4f30f590557670401f30f5cf1f3440f5925ce5e0401f3440f115c2450f3440f115c2454488b442450f30f114424540f1005b2c7e600",["mask"]="ffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000",["anchor"]="f3440f115c2450f3440f115c2454488b442450f30f114424540f1005",["anchor_offset"]=66,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="atlas"}}},
+{["wake_rva"]=20609248,["name"]="material",["hex"]="488b1d0199fb01440f28e6f3440f5925984e0401488b3deda8f601f3450f108ec4000000488b355db5f601410f28cc450f28dcf30f590df5610401450f28d4f3440f591530610401f3440f59d8410f28c4f30f590557670401f30f5cf1f3440f5925ce5e0401",["mask"]="ffffff00000000ffffffffffffffffff00000000ffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffff00000000",["anchor"]="f3440f59d8410f28c4f30f5905",["anchor_offset"]=72,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="material"},{["offset"]=23,["size"]=4,["end"]=27,["adjust"]=0,["symbol"]="font"},{["offset"]=39,["size"]=4,["end"]=43,["adjust"]=0,["symbol"]="atlas"}}},
+{["wake_rva"]=21534464,["name"]="loadout_registration",["hex"]="488b0d99bba30148897c2440c7442448e80000000f104424408b81c41600004803c00f1184c1c81600008b81e8650000ff81c416000048055f0600004803c00f1104c18b8100660000ff81e86500004803c00f1184c1086600008b8118660000",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="48897c2440c7442448e80000000f104424408b81c41600004803c00f1184c1c81600008b81e8650000ff81c416000048055f0600004803c00f1104c18b8100660000ff81e86500004803c00f1184c1086600008b8118660000",["anchor_offset"]=7,["optional"]=true,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="manager"}}},
+{["wake_rva"]=21532582,["name"]="loadout_flags",["hex"]="66c787182900000000c6871a29000000c6872e2900000180b8ee67010000751d488b0563b7a30180b84931000000750d80b85531000000750432c0eb02b001488b0dd430b9014533f64881c15007010088871b290000ba32eb7fbf4489b70c812700664489b72f2900004c89b72c812700",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00000000ffffffffffffffff00ffffffffffffffff00ffffff00ffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="4533f64881c15007010088871b290000ba32eb7fbf4489b70c812700664489b72f2900004c89b72c812700",["anchor_offset"]=70,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=21533088,["name"]="loadout_state",["hex"]="4489b72829000088871f290000664489b71c2900004488b71e2900004489b728812700c6870481270001664489b7088127008bd3488bcee81483f2ffffc383fb067cef488bcfe8a50600004c8b0da6b6a3014c8b8720290000418bc6418b9184000000",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffff00ffffffff00000000ffffff00000000ffffffffffffffffffffffffffffffffff",["anchor"]="4489b72829000088871f290000664489b71c2900004488b71e2900004489b728812700c6870481270001664489b7088127008bd3488bcee8",["anchor_offset"]=0,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=21575087,["name"]="local_slot",["hex"]="488b05da8bb801448bf3418bb49df828000089742450c6441c4c014c3bb898b300000f854e01000041399df02800000f84de0100004d8bc7488d542460e80fb4eeff4969f6380a0000488d54246841b8380a00004903f5488d4e10e801d2c4004180bd192900000041899df02800000f84de000000",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffff00000000",["anchor"]="448bf3418bb49df828000089742450c6441c4c014c3bb898b300000f85",["anchor_offset"]=7,["optional"]=true,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="session"}}},
+{["wake_rva"]=21575618,["name"]="record_peer",["hex"]="488b356711a3014d69f6380a00004d03f54d89be400a00003b3d5cf8b8017456448b8e4009000033d2448b9648090000440fafd7418d69ff4585c974394c8b9e380900008b9e440900000f1f40008bc5428d0c124823c8418b04cb4d8d04cb3bc30f84980000003bc70f84",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffff00000000ff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffff",["anchor"]="4c8b9e380900008b9e440900000f1f40008bc5428d0c124823c8418b04cb4d8d04cb3bc30f84",["anchor_offset"]=61,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=20441889,["name"]="loadout_payload",["hex"]="488d4f084883c23841b8380a0000e8dc1cd600c60701ffc33b9e00ed020072cf488b5c2430488bc7488b7c2448488b6c2438488b7424404883c420415ec3c3488bc4488958085556574154415541564157488da8d8f5ffff4881ec800b00000f2970b8",["mask"]="ffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="488b5c2430488bc7488b7c2448488b6c2438488b7424404883c420415ec3c3488bc4488958085556574154415541564157488da8d8f5ffff4881ec800b00000f2970b8",["anchor_offset"]=32,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=21576846,["name"]="player_card_address",["hex"]="418bcf4869d118ee0100498d8d983b05004803ca410fb695192900004885c074054c8b00eb034d8bc688542430448bcf488bd54489642420e8056f440084db74634180bd192900000075594183ffff7420418bc748c7c2ffffffff4869c818ee0100",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffff00ffffffffffffffffffffffffffffffffffffff00000000ffffff00ffffffffffffffffff00ffffffffff00ffffffffffffffffffffffffffffffffff",["anchor"]="418bcf4869d118ee0100498d8d983b05004803ca410fb695192900004885c074",["anchor_offset"]=0,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=26061796,["name"]="player_card_payload",["hex"]="8b442460418bd98981fced0100498be8488b059d9c5e01488bf1488991f0ed01004c898100ee01008999f8ed0100c6810dee01000083b88800000000740d488b80e80000004883c008eb07488d05068474013918440fb64c2470410f94c0e8e9fcffff",["mask"]="ffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffff00ffffff00000000ffffffffffffffffffffffffff00000000",["anchor"]="488bf1488991f0ed01004c898100ee01008999f8ed0100c6810dee01000083b8880000000074",["anchor_offset"]=23,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=21579059,["name"]="loadout_view_setter",["hex"]="448b6108450fb6f88bda488bf1443be20f84420b000049897b1841b1014d896bd04533c04d8973c8410f297ba88951084881c170fa0000450f294398450f294b88e8479c3400488d8ef8f30c00b201e899594200f3440f1005548af500488d442450",["mask"]="ffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffff00000000ffffffffff00000000ffffffffff",["anchor"]="49897b1841b1014d896bd04533c04d8973c8410f297ba88951084881c170fa0000450f294398450f294b88e8",["anchor_offset"]=22,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=21560486,["name"]="loadout_view_stratagems",["hex"]="83790801c68424d00000000174084488ac24d00000004c8b15d54ba30141bc01000000f30f103513d3f50048899c24d80000004889ac24a8000000418b82880000004889bc24a00000004c89b424980000004c89bc249000000089442444413b8284000000",["mask"]="ffffffffffffffffffffffffff00ffffffffffffffffffffff00000000ffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",["anchor"]="48899c24d80000004889ac24a8000000418b82880000004889bc24a00000004c89b424980000004c89bc249000000089442444413b8284000000",["anchor_offset"]=43,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=26055913,["name"]="equipment_button_owner",["hex"]="ba0c000000488d8e20b80100e8665bffff39bea4e701007424488d8e98bb010089bea4e701000f28cee8d926b9ff488d8e18d901000f57c9e8ca26b9ffba03000000488d8e20b80100e8b966ffff83beace701000d750839bea8e70100742748b8000000000d000000",["mask"]="ffffffffffffffffffffffffff00000000ffffffffffffff00ffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffff00ffffffffffffff00ffffffffffffffffffff",["anchor"]="488d8e98bb010089bea4e701000f28cee8",["anchor_offset"]=25,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=26013880,["name"]="equipment_button_size",["hex"]="c745670000d243498bcec7456b00002842488b5567e8aeb1b9fff30f10350adfb100498bce0f28cee80bcbb9ff488d55d7c745d70000803f498bcec745db0000803fc745df0000803fe8aac6b9ff498db610010000488bce8d5701e848a8b9ff",["mask"]="ffffffffffffffffffffffffffffffffffffffffffff00000000ffffffff00000000ffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffff00000000",["anchor"]="488d55d7c745d70000803f498bcec745db0000803fc745df0000803fe8",["anchor_offset"]=45,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=26056047,["name"]="equipment_button_top_attachment",["hex"]="c745c00000003f488d8e20b80100c745c40000803f488b55c0c786b4e701006428fa56e8a98cb9ff48c745c00000003f488d8e20b80100488b55c0e8018cb9ff488d9620b80100498bcfe82261b9ff498bcfe81a5eb9ff488dbeb8e70100ba01000000",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffff00000000ffffffff00000000ffffffffffffffffffffffff",["anchor"]="c745c00000003f488d8e20b80100c745c40000803f488b55c0c786b4e701006428fa56e8",["anchor_offset"]=0,["optional"]=true,["extracts"]={}},
+{["wake_rva"]=9197504,["name"]="extra_booster_host",["hex"]="48895c240848896c241056574154415641574883ec30488b05b3697502488bd9418be8488bfa488b88a8b30000488b8098b300004885c97409483bc80f8529010000483bc70f8420010000e8f0f7ffff440fb6e084c00f84ad0000004c8b1d75f05f024533c08b0d10d87502418bd0458b93840000004585d2741b4d8d8bc8020000493b390f84c4000000ffc24983c138413bd272ec8bc13b05f6d7750274693bc1744e448b8b40090000448b9b48090000440fafd8458d79ff4585c97433488bb338090000448bb3440900000f1f00418bcf438d14184823d18b0cd64c8d14d6413bce747b3bc8747b41ffc0453bc172deb8ffffffff8bc848c1e10689ac19940a0000e8d76631004584e4c744242001000000b818000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8266f3900e9890100008bc2498b94c3e80000008b4208e937ffffff3bc8758d418b4204eb8c4c8b1d66ef5f02418bb38800000085f6740d498b83e80000004883c008eb07488d05ebd675028b003b05e3d675020f8439010000448b8b400900004533c08bbb480900000faff8458d61ff4585c90f84190100004c8bb338090000448bbb440900000f1f00418bcc418d14384823d1418b0cd64d8d14d6413bcf74113bc8741541ffc0453bc172dde9e00000003bc80f85d8000000418b4a04b8ffffffff3bc80f84c70000004c8d0ccd500900008bd1498b0c19f64114010f84af00000083fd18757e488b0dcb66750283b90c0801000f0f859600000048c1e2064c8d1533095d028b8c1a940a0000486bd13885f67409458b8bb4030000eb03448bc8488b0da16675024c8b81b00000004180b828290000007558418bc9458b8c88f8280000443bc87448428b14124981c0082206004969c918ee01004903c8e8d6c30001eb2c48c1e2064c8d83940a00004c03c24139287414418928ba49bd123b498b04198b4810e81d5a6600e808653100488b5c2460488b6c24684883c430415f",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffff00000000ffffffffff00000000ff00000000ffffffffffffffff00000000ffffff00000000ffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ffffffffffffffffffff00ffffffff00000000ff00ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffff00000000ffffff00ffffffffff00ffffff00000000ffffffffffffffffffff00ffffffffffffffffffffffff00ffffff00000000ffffffff00000000ffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ff00000000ffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffff00000000ffffffff00ffffff00000000ffffffffffffffffff00000000ffffffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffff00ffffffffffff00000000ffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffff00000000ff00ffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffff",["anchor"]="4584e4c744242001000000b818000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8",["anchor_offset"]=265,["extracts"]={{["offset"]=25,["size"]=4,["end"]=29,["adjust"]=0,["symbol"]="session"},{["offset"]=561,["size"]=4,["end"]=565,["adjust"]=0,["symbol"]="armory_menu"}}},
+{["wake_rva"]=9192352,["name"]="extra_player_state",["hex"]="405553564154415541564157488d6c24b04881ec50010000488b0551fcda014833c4488945404c8bc148894c24788bca4032f64532ed4d8da0840a0000498b84c8500900004d8db87409000048894424508bc248c1e0064c03e0486bc1444c896424704c03f8418b0424413b07740641890740b601418b442410413b4710744841894710e8777b3100488b05907c750283b80c0801000f752c488b05907c7502488b88b00000004438a928290000751583b93829000005750c4881c140300d00e8dbe8040140b601",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffff00ffffffffff00000000ffffff00000000ffffffffffffffff00ffffff00000000ffffffffffffffffffffffffffffff00ffffffffffffffff00ffffffffffffffff00000000ffffff",["anchor"]="4833c4488945404c8bc148894c24788bca4032f64532ed4d8da0840a0000498b84c8500900004d8db87409000048894424508bc248c1e0064c03e0486bc1444c896424704c03f8418b0424413b0774",["anchor_offset"]=31,["extracts"]={{["offset"]=140,["size"]=4,["end"]=144,["adjust"]=0,["symbol"]="armory_menu"}}},
+{["wake_rva"]=21585280,["name"]="deployment_picker_grid",["hex"]="4883ec2880b9008127000074104881c170290d004883c428e9b3454800",["mask"]="ffffffffffffffffffffffff00ffffffffffffffffffffffff00000000",["anchor"]="4883ec2880b9008127000074",["anchor_offset"]=0,["optional"]=true,["extracts"]={}}
 }
 
 end)()
 local CatalogCompat = (function()
 -- Current source-qualified startup instruction facts; historical source source SHA256 dc1dc351a8522bde303836afe5d46230151632445b62e407353fc822d60ce94d
 return {
-{["wake_rva"]=19912752,["name"]="loadout_state",["hex"]="4489b74828000088873e280000664489b73c2800004489b7f8392700c687d439270001664489b7d83927000f1f4400008bd3488bcee896abf2ffffc383fb067cef488bcfe8870600004c8b0d983d9e014c8b8740280000418bc6418b9184000000",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffff00ffffffff00000000ffffff00000000ffffffffffffffffffffffffffffffffff",["anchor"]="4489b74828000088873e280000664489b73c2800004489b7f8392700c687d439270001664489b7d83927000f1f4400008bd3488bcee8",["anchor_offset"]=0,["optional"]=true,["extracts"]={{["offset"]=76,["size"]=4,["end"]=80,["adjust"]=0,["symbol"]="players"}}},
-{["wake_rva"]=8924480,["name"]="extra_booster_host",["hex"]="48895c240848896c241056574154415641574883ec30488b05cb545b02488bd9418be8488bfa488b88a8b30000488b8098b300004885c97409483bc80f8529010000483bc70f8420010000e8f0f7ffff440fb6e084c00f84ad0000004c8b1d75e845024533c08b0d38c35b02418bd0458b93840000004585d2741b4d8d8bc8020000493b390f84c4000000ffc24983c138413bd272ec8bc13b051ec35b0274693bc1744e448b8b40090000448b9b48090000440fafd8458d79ff4585c97433488bb338090000448bb3440900000f1f00418bcf438d14184823d18b0cd64c8d14d6413bce747b3bc8747b41ffc0453bc172deb8ffffffff8bc848c1e10689ac19940a0000e837ea2f004584e4c744242001000000b815000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8b69e3700e9890100008bc2498b94c3e80000008b4208e937ffffff3bc8758d418b4204eb8c4c8b1d66e74502418bb38800000085f6740d498b83e80000004883c008eb07488d0513c25b028b003b050bc25b020f8439010000448b8b400900004533c08bbb480900000faff8458d61ff4585c90f84190100004c8bb338090000448bbb440900000f1f00418bcc418d14384823d1418b0cd64d8d14d6413bcf74113bc8741541ffc0453bc172dde9e00000003bc80f85d8000000418b4a04b8ffffffff3bc80f84c70000004c8d0ccd500900008bd1498b0c19f64114010f84af00000083fd15757e488b0deb515b0283b9944200000e0f859600000048c1e2064c8d15b33243028b8c1a940a0000486bd13885f67409458b8bb4030000eb03448bc8488b0dc1515b024c8b81b00000004180b848280000007558418bc9458b8c8818280000443bc87448428b14124981c0282106004969c918ee01004903c8e8d620e900eb2c48c1e2064c8d83940a00004c03c24139287414418928ba49bd123b498b04198b4810e8cd685e00e868e82f00488b5c2460488b6c24684883c430415f",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffff00000000ffffffffff00000000ff00000000ffffffffffffffff00000000ffffff00000000ffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ffffffffffffffffffff00ffffffff00000000ff00ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffff00000000ffffff00ffffffffff00ffffff00000000ffffffffffffffffffff00ffffffffffffffffffffffff00ffffff00000000ffffffff00000000ffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ff00000000ffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffff00000000ffffffff00ffffff00000000ffffffffffffffffff00000000ffffffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffff00ffffffffffff00000000ffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffff00000000ff00ffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffff",["anchor"]="4584e4c744242001000000b815000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8",["anchor_offset"]=265,["extracts"]={{["offset"]=95,["size"]=4,["end"]=99,["adjust"]=0,["symbol"]="players"},{["offset"]=366,["size"]=4,["end"]=370,["adjust"]=0,["symbol"]="players"}}},
-{["wake_rva"]=19955406,["name"]="gear_payload",["hex"]="418b44240441398634010000741d458b86340100008bd7488b0dbc979d01e84fb257ff41c685d939270001418b44240841398638010000741d458b86380100008bd7488b0d91979d01e814b457ff41c685d939270001418b44240c4139863c010000741d458b863c0100008bd7488b0d66979d01e8d9b557ff41c685d939270001",["mask"]="ffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ff00000000ffffffffffffffff",["anchor"]="41c685d939270001418b4424084139863801000074",["anchor_offset"]=35,["optional"]=true,["extracts"]={{["offset"]=26,["size"]=4,["end"]=30,["adjust"]=0,["symbol"]="armor_catalog"},{["offset"]=69,["size"]=4,["end"]=73,["adjust"]=0,["symbol"]="armor_catalog"},{["offset"]=112,["size"]=4,["end"]=116,["adjust"]=0,["symbol"]="armor_catalog"}}},
-{["wake_rva"]=25098010,["name"]="gear_catalog_categories",["hex"]="4c8b1d871f4f014869c8b8000000458b4b088b8431ec1c00004585c90f843e0100004d8b1390448bc24b8b0cc23901740cffc2413bd172eee9230100004885c90f841a0100008b492885c9742683e901741583f9010f85050100004c8d3de49f9600e9f90000004c8d3de09f9600e9ed0000004c8d3dc49f9600",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffff00ff00000000ffffffffff00000000ffffffffffff00ffffffff00ffffffffff00000000ffffff00000000ff00000000ffffff00000000ff00000000ffffff00000000",["anchor"]="4869c8b8000000458b4b088b8431ec1c00004585c90f84",["anchor_offset"]=7,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="armor_catalog"}}},
-{["wake_rva"]=18898480,["name"]="progression_owned_layout",["hex"]="4053554883ec28458bc8488bda488be94585c0742c448b91e01c000033c04585d2741e4c8d81e49c0b00660f1f44000045394804741bffc04983c018413bc272efc7025d6e03d6488bc34883c4285d5bc3418b004869d0b80000004c897424504c8b359923c3014903d68b8af81c000083f90176428d41fea9fdffffff751e80ba981d00000075154c8b742450488bc3c703e97eb12b",["mask"]="ffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffff00ffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffff00ffffffffffffffffff00ffffffffffffffff00ffffffffffffffffffffffffffff",["anchor"]="c7025d6e03d6488bc34883c4285d5bc3418b004869d0b80000004c897424504c8b35",["anchor_offset"]=65,["extracts"]={{["offset"]=99,["size"]=4,["end"]=103,["adjust"]=0,["symbol"]="progression"}}},
-{["wake_rva"]=23021440,["name"]="extra_localized_text",["hex"]="40534883ec20488b053bcd6e018bd9488b4810488b81e80300008bcbffd04885c074058038007555488b1501296e014c8d05167cb901488d0d837bb901448bcb488d420e493bc04c8d058a88b900480f42caba0e00000048890dd2286e01e83d13f0fe",["mask"]="ffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffff00ffffffff00ffffff00000000ffffff00000000ffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffffffffff00000000ff00000000",["anchor"]="8bd9488b4810488b81e80300008bcbffd04885c074",["anchor_offset"]=13,["optional"]=true,["extracts"]={{["offset"]=9,["size"]=4,["end"]=13,["adjust"]=0,["symbol"]="engine_root"}}}
+{["wake_rva"]=21533088,["name"]="loadout_state",["hex"]="4489b72829000088871f290000664489b71c2900004488b71e2900004489b728812700c6870481270001664489b7088127008bd3488bcee81483f2ffffc383fb067cef488bcfe8a50600004c8b0da6b6a3014c8b8720290000418bc6418b9184000000",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffff00ffffffff00000000ffffff00000000ffffffffffffffffffffffffffffffffff",["anchor"]="4489b72829000088871f290000664489b71c2900004488b71e2900004489b728812700c6870481270001664489b7088127008bd3488bcee8",["anchor_offset"]=0,["optional"]=true,["extracts"]={{["offset"]=78,["size"]=4,["end"]=82,["adjust"]=0,["symbol"]="players"}}},
+{["wake_rva"]=9197504,["name"]="extra_booster_host",["hex"]="48895c240848896c241056574154415641574883ec30488b05b3697502488bd9418be8488bfa488b88a8b30000488b8098b300004885c97409483bc80f8529010000483bc70f8420010000e8f0f7ffff440fb6e084c00f84ad0000004c8b1d75f05f024533c08b0d10d87502418bd0458b93840000004585d2741b4d8d8bc8020000493b390f84c4000000ffc24983c138413bd272ec8bc13b05f6d7750274693bc1744e448b8b40090000448b9b48090000440fafd8458d79ff4585c97433488bb338090000448bb3440900000f1f00418bcf438d14184823d18b0cd64c8d14d6413bce747b3bc8747b41ffc0453bc172deb8ffffffff8bc848c1e10689ac19940a0000e8d76631004584e4c744242001000000b818000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8266f3900e9890100008bc2498b94c3e80000008b4208e937ffffff3bc8758d418b4204eb8c4c8b1d66ef5f02418bb38800000085f6740d498b83e80000004883c008eb07488d05ebd675028b003b05e3d675020f8439010000448b8b400900004533c08bbb480900000faff8458d61ff4585c90f84190100004c8bb338090000448bbb440900000f1f00418bcc418d14384823d1418b0cd64d8d14d6413bcf74113bc8741541ffc0453bc172dde9e00000003bc80f85d8000000418b4a04b8ffffffff3bc80f84c70000004c8d0ccd500900008bd1498b0c19f64114010f84af00000083fd18757e488b0dcb66750283b90c0801000f0f859600000048c1e2064c8d1533095d028b8c1a940a0000486bd13885f67409458b8bb4030000eb03448bc8488b0da16675024c8b81b00000004180b828290000007558418bc9458b8c88f8280000443bc87448428b14124981c0082206004969c918ee01004903c8e8d6c30001eb2c48c1e2064c8d83940a00004c03c24139287414418928ba49bd123b498b04198b4810e81d5a6600e808653100488b5c2460488b6c24684883c430415f",["mask"]="ffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffff00000000ffffffffff00000000ff00000000ffffffffffffffff00000000ffffff00000000ffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ffffffffffffffffffff00ffffffff00000000ff00ffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffff00000000ffffff00ffffffffff00ffffff00000000ffffffffffffffffffff00ffffffffffffffffffffffff00ffffff00000000ffffffff00000000ffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffff00ffffffffffffff00ff00000000ffffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffff00000000ffffffff00ffffff00000000ffffffffffffffffff00000000ffffffffffffff00000000ffffffffffffffffffffffffffff00ffffffffffffffff00ffffffffffff00000000ffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffff00000000ff00ffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffff",["anchor"]="4584e4c744242001000000b818000000c7442424040000000f45c54c8d4424208944247841b901000000488d442478488bd7b9c561c0714889442428e8",["anchor_offset"]=265,["extracts"]={{["offset"]=95,["size"]=4,["end"]=99,["adjust"]=0,["symbol"]="players"},{["offset"]=366,["size"]=4,["end"]=370,["adjust"]=0,["symbol"]="players"}}},
+{["wake_rva"]=21575918,["name"]="gear_payload",["hex"]="418b44240441398634010000741d458b86340100008bd7488b0d2410a301e8af2243ff41c6850981270001418b44240841398638010000741d458b86380100008bd7488b0df90fa301e8742443ff41c6850981270001418b44240c4139863c010000741d458b863c0100008bd7488b0dce0fa301e8392643ff41c6850981270001",["mask"]="ffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ff00000000ffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffff00000000ff00000000ffffffffffffffff",["anchor"]="41c6850981270001418b4424084139863801000074",["anchor_offset"]=35,["optional"]=true,["extracts"]={{["offset"]=26,["size"]=4,["end"]=30,["adjust"]=0,["symbol"]="armor_catalog"},{["offset"]=69,["size"]=4,["end"]=73,["adjust"]=0,["symbol"]="armor_catalog"},{["offset"]=112,["size"]=4,["end"]=116,["adjust"]=0,["symbol"]="armor_catalog"}}},
+{["wake_rva"]=26927622,["name"]="gear_catalog_categories",["hex"]="4c8b1d236751014869c8b8000000458b4b088b8431ec1c00004585c90f84420100004d8b130f1f440000448bc24b8b0cc23901740cffc2413bd172eee9230100004885c90f841a0100008b492885c9742683e901741583f9010f85050100004c8d35e0019500e9f90000004c8d352c029500e9ed0000004c8d35d0019500",["mask"]="ffffff00000000ffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffff00ffffffffffff00ff00000000ffffffffff00000000ffffffffffff00ffffffff00ffffffffff00000000ffffff00000000ff00000000ffffff00000000ff00000000ffffff00000000",["anchor"]="4869c8b8000000458b4b088b8431ec1c00004585c90f84",["anchor_offset"]=7,["extracts"]={{["offset"]=3,["size"]=4,["end"]=7,["adjust"]=0,["symbol"]="armor_catalog"}}},
+{["wake_rva"]=20505072,["name"]="progression_owned_layout",["hex"]="4053554883ec28458bc8488bda488be94585c0742c448b91e01c000033c04585d2741e4c8d81e49c0b00660f1f44000045394804741bffc04983c018413bc272efc7025d6e03d6488bc34883c4285d5bc3418b004869d0b80000004c897424504c8b3541dfc8014903d68b8af81c000083f90176428d41fea9fdffffff751e80ba981d00000075154c8b742450488bc3c703e97eb12b",["mask"]="ffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffff00ffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffff00ffffffffffffffffff00ffffffffffffffff00ffffffffffffffffffffffffffff",["anchor"]="c7025d6e03d6488bc34883c4285d5bc3418b004869d0b80000004c897424504c8b35",["anchor_offset"]=65,["extracts"]={{["offset"]=99,["size"]=4,["end"]=103,["adjust"]=0,["symbol"]="progression"}}},
+{["wake_rva"]=24775632,["name"]="extra_localized_text",["hex"]="40534883ec20488b05033b72018bd9488b4810488b81d80300008bcbffd04885c074058038007555488b15919071014c8d05d6c5bc01488d0d43c5bc01448bcb488d420e493bc04c8d051a33b900480f42caba0e00000048890d62907101e83daed7fe",["mask"]="ffffffffffffffffff00000000ffffffffffffffffffffffffffffffffffffffffff00ffffffff00ffffff00000000ffffff00000000ffffff00000000ffffffffffffffffffffffffff00000000ffffffffffffffffffffffff00000000ff00000000",["anchor"]="8bd9488b4810488b81d80300008bcbffd04885c074",["anchor_offset"]=13,["optional"]=true,["extracts"]={{["offset"]=9,["size"]=4,["end"]=13,["adjust"]=0,["symbol"]="engine_root"}}}
 }
 
 end)()

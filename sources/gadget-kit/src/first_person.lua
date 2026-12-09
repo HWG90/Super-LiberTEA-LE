@@ -77,6 +77,33 @@ function M.changed(...)
     if spec and spec.on_change then spec.on_change(...)end
 end
 function M.attach(value)handle=value end
+-- The menu framework copies every control when the kit registers, and draws its copies. The first-person
+-- menu keeps changing its own originals (status text, which controls are greyed out), so without this the
+-- page showed whatever was true at registration for ever: "Idle; manual start required" and the per-weapon
+-- clipping controls greyed out with first person running (live). Carry label and disabled state across.
+local synced_record,synced_spec,synced_map,synced_labels
+function M.sync(record)
+    local native=facade and facade.mods[NATIVE]
+    if type(record)~='table'or type(native)~='table'then return false end
+    if synced_record~=record or synced_spec~=spec then
+        synced_map,synced_labels={},{}
+        for _,page in ipairs(record.pages or {})do for _,control in ipairs(page.controls or {})do
+            if type(control.id)=='string'then synced_map[control.id]=control end
+        end end
+        synced_record,synced_spec=record,spec
+    end
+    for _,page in ipairs(native.pages or {})do for _,source in ipairs(page.controls or {})do
+        local target=source.id and synced_map[source.id]
+        if target then
+            if source.type=='text'and synced_labels[source.id]~=source.label then
+                synced_labels[source.id]=source.label;target.label=source.label
+            end
+            local disabled=source.disabled==true
+            if target.base_disabled~=disabled then target.base_disabled,target.disabled=disabled,disabled end
+        end
+    end end
+    return true
+end
 function M.revision()return revision end
 function M.status()
     if last_error then return 'Unavailable: '..last_error end
@@ -112,6 +139,9 @@ function M.update()
         mod.log('First person stopped: '..last_error)
     end
     if not active then M.poll_cleanup()end
+    -- The pages are drawn from the kit's own registration: keep its copies current (see M.sync).
+    local record=provider and type(provider.mods)=='table'and provider.mods[KIT]
+    if record then pcall(M.sync,record)end
 end
 local function shutdown(method)
     active=false

@@ -552,7 +552,7 @@ end)()
 if rawget(_G, 'ArcThrowerRevampedInstalled') then return end
 rawset(_G, 'ArcThrowerRevampedInstalled', true)
 
-local module = {revision = 'v1.7.1-26568081'}
+local module = {revision = 'v1.7.4-26926980'}
 
 local ffi = require('ffi')
 local bit = require('bit')
@@ -565,9 +565,9 @@ local kernel
 -- Build 26088801 anchors (megapack-port/ArcThrowerRevamped/MAP.json). The charge manager holds one 40-byte entry per
 -- weapon; entry + 4 is the charge, + 8 its full-charge time, + 12 the flag the
 -- engine's charge updater advances while set.
-local CHARGE_MANAGER = 0x2ce1de8
-local TRIGGER_MANAGER = 0x2ce1810
-local FIRE_MODE_SETTER = 0x761700
+local CHARGE_MANAGER = 0x2ec5088
+local TRIGGER_MANAGER = 0x2ec4a90
+local FIRE_MODE_SETTER = 0x79ad50
 local FIRE_MODE_SIGNATURE = '\x48\x89\x4c\x24\x08\x53\x55\x56\x57\x41\x57\x48\x83\xec\x20'
 local ARC_FINGERPRINT = '\x0f\xd7\xd6\x1a\x96\xfb\xa2\x29\xa9\x31\xee\x67\x0e\x04\x95\x41'
 local ARC_RESOURCE = '\xe6\x06\x73\x0f\xd5\x9c\xde\x96'
@@ -576,6 +576,10 @@ local ENTRY_SIZE = 40
 local POINTER_SIZE = 8
 local RECOVERY_WINDOW = 0.25
 local TRIGGER_BATCH, TRIGGER_LIMIT = 64, 4096
+-- 1.7.4: the engine's fire command for an Arc Thrower can be set and cleared
+-- again within 0.1 s, so discovery runs on every update for the first
+-- PRESS_FRAMES updates of a press (0.5 s at 60 FPS), then ten times a second.
+local PRESS_FRAMES = 30
 local MEM_COMMIT, MEM_PRIVATE, PAGE_READONLY, PAGE_READWRITE = 0x1000, 0x20000, 0x02, 0x04
 -- Frames are counted, never timed. Every POLL_FRAMES updates (1 s at 60 FPS)
 -- a poll frame reads whether a mission runs (2 reads) and revalidates the
@@ -588,7 +592,7 @@ local CHECK_FRAMES, POLL_FRAMES = 15, 60
 -- The mission record (the loader frame-state definition, read by other mods
 -- too): a pointer at game.dll + MISSION_RECORD to 68 bytes; a mission runs
 -- while word +8 is set and word +0x40 is a mission type, 1 to 7.
-local MISSION_RECORD = 0x2ce1850
+local MISSION_RECORD = 0x2ec4ad0
 
 local state = {armed = false, patched = false, record = nil, scans = 0,
                checked = false, supported = false, resolved = nil,
@@ -691,33 +695,95 @@ local function note(message)
     if log then log:write(message .. '\n'); log:flush() end
 end
 
--- The game build gate, before anything else touches the game or Windows: the
--- SHA-256 of helldivers2.exe and game.dll must be build 26088801's. Each file
--- is hashed once per session for every mod that asks (bingus_memory.lua, the
--- runtime's read side, vendored byte-identical; scripts/entry.py embeds it).
--- On any other build the addon logs why and does nothing more: no binding,
--- read, write, page query or update hook. The game.dll signature check in
--- ready() still runs after this gate.
-local EXE_SHA256 = 'B434F6F326B7759978265F5863EF72E3C5EDD4AA5315CC1EF4B640D204EAE0BB'
-local GAME_SHA256 = '08B756F535CDB9BDD1B4953FBA53C3DFACD25730A155EA6593E5DE63211ACF5F'
+-- Byte proof instead of a build gate (1.7.3): every game.dll address and large
+-- offset this addon uses is trusted only once the game code that refers to it
+-- has been read in the running game and matches bytes recorded from build
+-- 26926980 (a label: no stamp, hash, size or build id is compared). PROOF is
+-- the shared classifier (byte_proof.lua, verbatim); PROOF_ROWS come from
+-- maps/megapack/proofs.json (proof_rows.py on the 26926980 image). Checked in
+-- ready() after binding, behind the fire-mode setter's signature: code not
+-- read yet is never a pass (the addon waits and checks again 60 updates
+-- later); a value whose rows were all read and none matches turns the addon
+-- off for the session, with one log line naming it and its game.dll offset.
+local PROOF = (function()
+-- Byte proof: compare recorded game bytes with the running game. Lua 5.1 and LuaJIT; no FFI, no globals.
+-- read(address, count) returns a string of exactly count bytes, or nil when any of them is unreadable.
+-- rows = { { rva, bytes }, ... }. An unread row is never a pass.
+local P = {}
 
--- True, or false and why.
-local function verified_build()
-    local ran, verified, why = pcall(function()
-        local memory = bingus_memory.new(runtime)
-        return memory.verify_build({exe_sha256 = EXE_SHA256, game_sha256 = GAME_SHA256})
-    end)
-    if not ran then return false, tostring(verified) end
-    if verified then return true end
-    if why == 'unsupported game build' then return false, 'unsupported game build (needs Steam build 26568081)' end
-    return false, tostring(why)
+-- 'proven' when one row matches; 'differs', rva when every row was read and none matches; else 'waiting'.
+function P.value(read, base, rows)
+    local unread = #rows == 0
+    for i = 1, #rows do
+        local got = read(base + rows[i][1], #rows[i][2])
+        if type(got) ~= 'string' or #got ~= #rows[i][2] then unread = true
+        elseif got == rows[i][2] then return 'proven' end
+    end
+    if unread then return 'waiting' end
+    return 'differs', rows[1][1]
 end
 
-local build_verified, build_problem = verified_build()
-if not build_verified then
-    note('Disabled: ' .. build_problem .. '; the addon does nothing this session.')
-    return
+-- values = { { name, base, rows }, ... }.
+-- 'ready' | 'off', name, rva (a value differs) | 'waiting', name (first value still unread).
+function P.feature(read, values)
+    local waiting
+    for i = 1, #values do
+        local state, rva = P.value(read, values[i][2], values[i][3])
+        if state == 'differs' then return 'off', values[i][1], rva end
+        if state == 'waiting' then waiting = waiting or values[i][1] end
+    end
+    if waiting then return 'waiting', waiting end
+    return 'ready'
 end
+
+return P
+end)()
+local PROOF_ROWS = {
+    {'avatars', {{0xA10DA0, "\076\139\061\217\067\075\002\139\216\069\139\197\069\139\151\000\001\000\000"},
+            {0xA118F5, "\072\139\045\132\056\075\002\069\139\206\068\139\149\000\001\000\000"},
+            {0xAB4A38, "\076\139\013\065\007\065\002\059\197\116\087\069\139\145\000\001\000\000"},
+            {0x3C2DFA, "\072\139\005\127\035\176\002\131\120\108\000\116\018\072\139\128\016\001\000\000"}}},
+    {'charge', {{0x533942, "\076\139\029\063\023\153\002\069\051\192\072\137\092\036\048\072\137\108\036\056"},
+            {0x56B6AA, "\072\139\029\215\153\149\002\072\139\249\068\139\067\012\068\059\067\040"},
+            {0x59A057, "\072\137\005\042\176\146\002\072\141\131\112\232\130\000\072\137\005\172\167\146\002"},
+            {0x7808DB, "\072\139\029\166\071\116\002\117\007\184\255\255\255\255\235\075"}}},
+    {'holders', {{0xA104EA, "\072\139\013\063\077\075\002\072\199\068\036\096\000\000\000\000"},
+            {0xA11354, "\072\139\013\213\062\075\002\068\139\198\072\199\132\036\192\000\000\000\000\000\000\000"},
+            {0xC6ADF, "\076\139\029\074\231\223\002\051\210\072\137\108\036\064\069\139\075\040"},
+            {0x4D0BCB, "\072\139\005\094\070\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024"}}},
+    {'input_block', {{0xAB4C08, "\071\056\180\057\184\028\000\000\015\132\201\002\000\000\069\139\068\036\008"},
+            {0xAB7BB3, "\065\128\188\025\184\028\000\000\000\116\083\072\139\207\072\131\196\040"},
+            {0xAC2050, "\067\128\188\057\184\028\000\000\000\015\132\124\251\255\255\139\195"},
+            {0xACBF1C, "\071\056\188\010\184\028\000\000\116\013\243\067\015\016\188\010\188\028\000\000"}}},
+    {'input_stride', {{0xAB4B19, "\076\105\250\236\122\010\000\077\003\249\059\197\116\086\069\139\145\000\001\000\000"},
+            {0x5B929A, "\072\105\193\236\122\010\000\072\005\080\001\000\000\073\003\194"},
+            {0x86EB0C, "\076\105\225\236\122\010\000\059\061\015\069\123\002\117\015\139\195"},
+            {0x903F87, "\076\105\224\236\122\010\000\072\185\000\000\000\000\075\000\000\000"}}},
+    {'mission', {{0x39CA3B, "\072\139\005\142\128\178\002\072\139\217\131\120\008\000\015\132\144\000\000\000"},
+            {0x4DAF84, "\072\139\013\069\155\158\002\232\128\233\070\000\133\192\117\007"},
+            {0x4DB03A, "\072\139\005\143\154\158\002\131\120\008\000\118\006\131\120\064\004"},
+            {0x521542, "\076\139\029\135\053\154\002\069\051\192\072\137\092\036\048\072\137\108\036\056"}}},
+    {'owner_index', {{0x63B8FD, "\072\139\189\136\152\248\000\139\181\148\152\248\000\102\015\031\068\000\000"},
+            {0x81318C, "\072\139\185\136\152\248\000\139\177\148\152\248\000\015\031\128\000\000\000\000"},
+            {0xA8ECA5, "\073\139\186\136\152\248\000\065\139\178\148\152\248\000\015\031\064\000"},
+            {0xF2B355, "\116\056\073\139\187\136\152\248\000\065\139\179\148\152\248\000"}}},
+    {'owner_rows', {{0x63B93B, "\072\141\012\064\072\141\133\224\152\249\000\072\141\004\200\235\007"},
+            {0xF2E3EC, "\066\057\148\193\224\152\249\000\116\037\255\192\137\129\212\152\249\000"},
+            {0xF2F278, "\139\133\224\152\249\000\059\005\088\071\015\002\015\132\138\001\000\000"}}},
+    {'owners', {{0xBDAE3, "\072\139\013\142\153\224\002\139\080\008\072\131\196\032\091\233\169\011\231\000"},
+            {0x16ED1F, "\072\139\001\072\139\013\079\135\213\002\139\080\008\233\111\249\219\000"},
+            {0x1AB948, "\072\139\013\041\187\209\002\139\080\008\232\073\045\216\000\235\017"},
+            {0x27D48F, "\072\139\001\072\139\013\223\159\196\002\139\080\008\233\255\017\203\000"}}},
+    {'players', {{0xA1082C, "\072\139\005\101\064\075\002\068\057\168\136\000\000\000\116\021"},
+            {0x3C509E, "\072\139\005\243\247\175\002\072\141\084\036\072\072\139\136\232\000\000\000"},
+            {0x4DB00E, "\121\245\072\139\005\129\152\158\002\139\128\132\000\000\000\195"},
+            {0x4EF30F, "\076\139\029\130\085\157\002\069\139\147\132\000\000\000\255\197"}}},
+    {'trigger', {{0x4E613D, "\076\139\029\076\233\157\002\069\139\067\048\069\139\075\056\068\015\175\203"},
+            {0x56FBDA, "\072\139\029\175\078\149\002\072\139\249\068\139\067\020\068\059\067\048"},
+            {0x59A199, "\072\137\005\240\168\146\002\072\141\131\232\161\240\000\072\137\005\130\167\146\002"},
+            {0x5E0291, "\072\139\013\248\071\142\002\068\139\065\048\068\139\073\056\068\015\175\200"}}},
+}
+local PROOF_RETRY = 60 -- updates between two checks while a row is unread
 
 local function log_line(message)
     if not rawget(_G, 'ArcThrowerDiagnostics') then return end
@@ -891,7 +957,7 @@ local AVATAR_TYPE_LOW, AVATAR_TYPE_HIGH = u32(AVATAR_TYPE, 0), u32(AVATAR_TYPE, 
 -- The local player's avatar record (24 bytes, in AVATAR) and the avatar
 -- manager, or nil.
 local function local_avatar()
-    local pm,owner,am=pointer(state.game+0x2ce1618),pointer(state.game+0x2ce41b8),pointer(state.game+0x2ce1ee0)
+    local pm,owner,am=pointer(state.game+0x2ec4898),pointer(state.game+0x2ec7478),pointer(state.game+0x2ec5180)
     if not pm or pm==0 or not owner or owner==0 or not am or am==0 then return nil end
     local counts,unit=read_into(pm+0x84,8,PLAYER_COUNTS),read_into(pm+0x3a8,4,PLAYER_UNIT)
     if not counts or not unit or PLAYER_COUNTS[0]<1 or PLAYER_COUNTS[0]>4
@@ -900,9 +966,9 @@ local function local_avatar()
     if not player or player==0 or not read_into(player,24,PLAYER_RECORD) or not owned_bit(PLAYER_RECORD) then
         return nil
     end
-    local ei=lookup(owner+0xf24990,PLAYER_UNIT[0],1048576)
+    local ei=lookup(owner+0xf89888,PLAYER_UNIT[0],1048576)
     if not ei or ei>=262144 then return nil end
-    if not read_into(owner+0xf349e0+ei*24,24,AVATAR) or AVATAR[0]~=AVATAR_TYPE_LOW or AVATAR[1]~=AVATAR_TYPE_HIGH
+    if not read_into(owner+0xf998d8+ei*24,24,AVATAR) or AVATAR[0]~=AVATAR_TYPE_LOW or AVATAR[1]~=AVATAR_TYPE_HIGH
         or not owned_bit(AVATAR) then return nil end
     return AVATAR,am
 end
@@ -946,7 +1012,7 @@ end
 -- read again on every check frame.
 local function kept_slot()
     if not kept.slot then return nil end
-    if pointer(state.game+0x2ce1ee0)~=kept.am then return nil end
+    if pointer(state.game+0x2ec5180)~=kept.am then return nil end
     local entity=pointer(kept.am+0x110+kept.ai*8)
     if entity~=kept.entity or not read_into(entity,24,ENTITY_RECORD) or not same_record(ENTITY_RECORD,KEPT_AVATAR) then
         return nil
@@ -1000,7 +1066,7 @@ local holder = {manager = nil, rows = nil, index = nil, weapon = nil, avatar = n
 -- read too so a reallocated array is never read through its old address. Any
 -- mismatch, and every check frame, runs the full lookup.
 local function local_weapon(weapon, avatar, cached)
-    local manager=pointer(state.game+0x2ce1f88)
+    local manager=pointer(state.game+0x2ec5230)
     if not manager or manager==0 then return nil end
     if cached and holder.index and holder.manager==manager and holder.weapon==weapon and holder.avatar==avatar
         and pointer(manager+64)==holder.rows and read_into(holder.rows+holder.index*48+4,4,HOLDER)
@@ -1043,12 +1109,35 @@ end
 
 local function supported_build()
     if state.checked then return state.supported end
+    if state.proof_retry then -- a proof row was unread: wait PROOF_RETRY updates
+        state.proof_retry = state.proof_retry - 1
+        if state.proof_retry > 0 then return false end
+        state.proof_retry = nil
+    end
     local game = kernel.atr1_GetModuleHandleA('game.dll')
     if game == nil then state.checked = true; return false end
-    local code = read(tonumber(ffi.cast('uint64_t', game)) + FIRE_MODE_SETTER, #FIRE_MODE_SIGNATURE)
+    local base = tonumber(ffi.cast('uint64_t', game))
+    local code = read(base + FIRE_MODE_SETTER, #FIRE_MODE_SIGNATURE)
     if code == nil then state.signature_pending = true; return false end -- port: no-access code page, retry
-    state.checked, state.signature_pending = true, nil
-    state.supported = code == FIRE_MODE_SIGNATURE
+    if code ~= FIRE_MODE_SIGNATURE then
+        state.checked, state.signature_pending, state.supported = true, nil, false
+        state.proof_failure = string.format('fire_mode_setter (game.dll+0x%X)', FIRE_MODE_SETTER)
+        return false
+    end
+    local values = {}
+    for i = 1, #PROOF_ROWS do values[i] = {PROOF_ROWS[i][1], base, PROOF_ROWS[i][2]} end
+    local verdict, name, rva = PROOF.feature(read, values)
+    if verdict == 'waiting' then
+        state.signature_pending, state.proof_retry = true, PROOF_RETRY
+        if state.proof_waiting ~= name then
+            state.proof_waiting = name
+            note('Game code for ' .. name .. ' is not readable yet; checking again in ' .. PROOF_RETRY .. ' updates.')
+        end
+        return false
+    end
+    state.checked, state.signature_pending, state.proof_waiting = true, nil, nil
+    state.supported = verdict == 'ready'
+    if not state.supported then state.proof_failure = string.format('%s (game.dll+0x%X)', name, rva) end
     return state.supported
 end
 
@@ -1229,8 +1318,9 @@ local function arc_record(entity, avatar)
 end
 
 -- The first flagged entry from index first on that holds the local player's
--- Arc Thrower, as {entity, identity}, or nil. At most TRIGGER_BATCH flagged
--- entries are inspected; the next discovery continues after the last one.
+-- Arc Thrower, as {entity, identity}, or nil and how many flagged entries
+-- were inspected. At most TRIGGER_BATCH flagged entries are inspected; the
+-- next discovery continues after the last one.
 local function flagged_arc(avatar, count, entities, flags, first)
     local examined = 0
     for offset = 0, count - 1 do
@@ -1242,21 +1332,24 @@ local function flagged_arc(avatar, count, entities, flags, first)
             examined=examined+1
             if examined>=TRIGGER_BATCH then
                 state.discovery_index=(index+1)%count
-                return nil
+                return nil, examined
             end
         end
     end
-    return nil
+    return nil, examined
 end
 
 -- Inspect the small fire-command table first. Ordinary weapons never trigger
 -- a walk of every charged weapon. Charge-table lookup is needed only to arm
 -- an Arc Thrower that the engine is actually firing.
+-- 1.7.4: nil and why on a miss, each kind of miss with its own reason; a
+-- commanded Arc Thrower whose charge entry is not listed yet comes back as
+-- the third value, so the press can keep it pending.
 local function active_arc(avatar)
     local manager = pointer(state.game + TRIGGER_MANAGER)
-    if not manager or manager == 0 then return nil end
+    if not manager or manager == 0 then return nil,'trigger table unavailable' end
     local header = read(manager + 24, 72)
-    if not header then return nil end
+    if not header then return nil,'trigger table unreadable' end
     local count, entities, held = u32(header, 0), u64(header, 40), u64(header, 64)
     state.trigger_count=count
     if count < 1 or count > TRIGGER_LIMIT or entities == 0 or held == 0 then
@@ -1271,12 +1364,31 @@ local function active_arc(avatar)
     end
     local first=state.discovery_index or 0
     local flags=read(held,count)
-    if not flags then return nil end
+    if not flags then return nil,'trigger commands unreadable' end
     state.discovery_index=0
-    local chosen=flagged_arc(avatar,count,entities,flags,first)
-    if not chosen then return nil end
+    local chosen,examined=flagged_arc(avatar,count,entities,flags,first)
+    if not chosen then
+        if examined==0 then return nil,'waiting for the engine fire command (none set)' end
+        return nil,'waiting for the engine fire command (set only for other weapons)'
+    end
     chosen.entry=charge_entry(chosen)
     if chosen.entry then return chosen end
+    return nil,'Arc Thrower fired; waiting for its charge entry',chosen
+end
+
+-- 1.7.4: the Arc Thrower the engine commanded earlier in this press, once its
+-- charge entry is listed (the command itself may be gone by then); nil and
+-- why while it is not. Dropped when its identity or holder changed.
+local function pending_arc(avatar)
+    local chosen=state.pending
+    if not read_into(chosen.entity,24,ENTITY_RECORD) or not same_record(ENTITY_RECORD,chosen.identity)
+        or local_weapon(chosen.identity[2],avatar[2])~=true then
+        state.pending=nil
+        return nil
+    end
+    chosen.entry=charge_entry(chosen)
+    if chosen.entry then state.pending=nil;return chosen end
+    return nil,'Arc Thrower fired; waiting for its charge entry'
 end
 
 local failure_logged = false
@@ -1284,7 +1396,7 @@ local resolved = nil
 
 local function clear_hold(reason)
     state.armed=false;resolved=nil;state.previous=nil
-    state.next_discovery=nil;state.discovery_index=0
+    state.next_discovery=nil;state.discovery_index=0;state.pending=nil;state.press_frames=0
     state.suspended_since=nil;state.held_time=nil
     state.progress_time=nil;state.drove_since=nil;state.drove_peak=0
     if #state.shots>0 then state.shots={} end -- an empty list is kept, not replaced
@@ -1395,8 +1507,9 @@ local function prepare()
     if not supported_build() then
         if not failure_logged and not state.signature_pending then -- port: unreadable is not a refusal
             failure_logged = true
-            first_failure = first_failure or 'unsupported game build'
-            note('Unsupported game build; the addon is disabled.')
+            first_failure = first_failure or ('game code differs: ' .. tostring(state.proof_failure))
+            note('Game code differs from the code this addon was checked against: '
+                 .. tostring(state.proof_failure) .. '; the addon is disabled.')
         end
         return false
     end
@@ -1463,12 +1576,20 @@ local function revalidate(now, avatar, check)
 end
 
 -- Only assist after the engine issued a fire command for an arc thrower, so
--- holding the button for another weapon stays untouched. Discovery runs at most
--- ten times a second. False while waiting for that command.
+-- holding the button for another weapon stays untouched. Discovery runs on
+-- every update for the first PRESS_FRAMES updates of a press (1.7.4: the
+-- command can come and go between two samples 0.1 s apart), then at most ten
+-- times a second. False while waiting for that command.
 local function arm(now, avatar)
-    if now < (state.next_discovery or 0) then return false end
+    state.press_frames = (state.press_frames or 0) + 1
+    if state.press_frames > PRESS_FRAMES and now < (state.next_discovery or 0) then return false end
     state.next_discovery = now + 0.1
-    local chosen,reason = active_arc(avatar)
+    local chosen,reason,commanded
+    if state.pending then chosen,reason = pending_arc(avatar) end
+    if not chosen and not reason then
+        chosen,reason,commanded = active_arc(avatar)
+        state.pending = commanded
+    end
     if not chosen then
         state.reason = reason or 'waiting for the engine fire command'
         return false
@@ -1734,6 +1855,6 @@ if jit and jit.off then
     jit.off(true, true) -- this chunk and every function in it
 end
 
-note('Arc Thrower Revamped ' .. module.revision .. ' initialised on game build 26568081 (loader API ' ..
+note('Arc Thrower Revamped ' .. module.revision .. ' initialised (checked on game build 26926980; loader API ' ..
      tostring(loader and loader.api or '?') .. ')')
 end)(runtime, bingus_memory)

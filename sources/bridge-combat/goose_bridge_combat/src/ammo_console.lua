@@ -19,7 +19,7 @@ function M.new(options)
     local function u(at)return word(r(at,4))end
     local function module()
         local g,_,gs=io.module('game.dll');local e,_,es=io.module('helldivers2.exe')
-        assert(g and e and gs==0x6AF322C1 and es==0x6AF2D5E6,'Unsupported ammo console build');return g,e
+        assert(g and e and gs==0x6B071448 and es==0x6B06E80F,'Unsupported ammo console build');return g,e
     end
     local function bank()
         local b=rawget(globals,BANK)
@@ -38,27 +38,27 @@ function M.new(options)
         if type(m)~='table'or type(m.is_open)~='function'or m.is_open()~=false or type(m.menu_binding_status)~='function'then return false end
         local status=m.menu_binding_status()
         if type(status)~='table'or status.focused~=true or status.editing~=false then return false end
-        local b=view.base;local g=b.game;local menu=p(g+0x2e38160);local chat=p(g+0x2e28788)
-        local chat_open=r(chat+0x27E50,1):byte();if chat_open~=0 or p(g+0x2e28788)~=chat then return false end
-        return u(menu+0x4294)==0 and u(menu+0x42B0)==0
+        local b=view.base;local g=b.game;local menu=p(g+0x301c0c0);local chat=p(g+0x300bdd0)
+        local chat_open=r(chat+0x27E58,1):byte();if chat_open~=0 or p(g+0x300bdd0)~=chat then return false end
+        return u(menu+0x1080c)==0 and u(menu+0x10820)==0
     end
     local function gate(view)
         if not input_gate(view)then return false end
         if options.gate then return true end
-        local b=view.base;local g=b.game;local state=p(g+0x2ce1508)
+        local b=view.base;local g=b.game;local state=p(g+0x2ec4730)
         local descriptor=r(b.ep,24)
-        return u(state+0xac29c)==3 and p(g+0x2ce41b8)==b.world and p(g+0x2ce1ee0)==b.pm
+        return u(state+0xae30c)==3 and p(g+0x2ec7478)==b.world and p(g+0x2ec5180)==b.pm
             and u(b.pm+0x70)==1 and p(b.pm+0x110)==b.ep
             and word(descriptor,8)==b.avatar and word(descriptor,12)==view.render and descriptor:byte(21)%2==1
             and r(b.ep,24)==descriptor
     end
     local function position(view)
         if options.position then return options.position(view)end
-        local manager=p(view.base.game+0x2ce16b8);local row=io.hashmap(manager+0x40,view.base.avatar)
+        local manager=p(view.base.game+0x2ec4940);local row=io.hashmap(manager+0x40,view.base.avatar)
         assert(row and row<1048576,'Console player transform unavailable')
         local rows=p(manager+0x68);local at=rows+row*0x308+0x2E0;local raw=r(at,12)
         ffi=ffi or require('ffi');local v=ffi.new('float[3]');ffi.copy(v,raw,12)
-        assert(p(view.base.game+0x2ce16b8)==manager and p(manager+0x68)==rows and io.hashmap(manager+0x40,view.base.avatar)==row and r(at,12)==raw,'Console player transform changed')
+        assert(p(view.base.game+0x2ec4940)==manager and p(manager+0x68)==rows and io.hashmap(manager+0x40,view.base.avatar)==row and r(at,12)==raw,'Console player transform changed')
         return tonumber(v[0]),tonumber(v[1]),tonumber(v[2])
     end
     local function near(view)
@@ -68,27 +68,27 @@ function M.new(options)
     end
     local function read_use(view)
         if options.read_use then return options.read_use(view)end
-        local owner=p(view.base.game+0x2e38250);local value=r(owner+0x1CC8,1):byte()
-        assert(p(view.base.game+0x2e38250)==owner,'Console input owner changed')
+        local owner=p(view.base.game+0x300bd88);local value=r(owner+0x1CC8,1):byte()
+        assert(p(view.base.game+0x300bd88)==owner,'Console input owner changed')
         -- Native consumers test this entire evaluated action byte against zero.
         return value~=0,owner
     end
     local function prepare_refill(view)
         if options.refill then return function()return options.refill(view)end end
         local game=module();local b=view.base;assert(game==b.game,'Console refill process changed')
-        local inventory=p(game+0x2ce18e8);local row=io.hashmap(inventory+0x28,b.avatar)
+        local inventory=p(game+0x2ec4b68);local row=io.hashmap(inventory+0x28,b.avatar)
         assert(row and row<1048576,'Console local inventory unavailable')
         local descriptors,rows=p(inventory+0x40),p(inventory+0x50);local descriptor=p(descriptors+row*8)
-        local identity=r(descriptor,24);local equipment=r(rows+row*48,48)
+        local identity=r(descriptor,24);local equipment=r(rows+row*56,56)
         assert(identity:sub(1,16)==r(b.ep,16)and word(identity,8)==b.avatar and word(identity,12)==view.render
             and identity:byte(21)%2==1,'Console inventory is not the live local actor')
         ffi=ffi or require('ffi')
-        refill_fn=refill_fn or assert(io.native(game+0x9bf000,
+        refill_fn=refill_fn or assert(io.native(game+0xa11ea0,
             'void (*)(void *, uint32_t, uint32_t, float, const float *)',
-            '4883ec483b15c60048024c8b15d72832020f297424200f28','AMMO_CONSOLE_REFILL'))
-        assert(p(game+0x2ce18e8)==inventory and io.hashmap(inventory+0x28,b.avatar)==row
+            '4883ec483b157e1161024c8b15b72c4b020f297424200f28','AMMO_CONSOLE_REFILL'))
+        assert(p(game+0x2ec4b68)==inventory and io.hashmap(inventory+0x28,b.avatar)==row
             and p(inventory+0x40)==descriptors and p(inventory+0x50)==rows and p(descriptors+row*8)==descriptor
-            and r(descriptor,24)==identity and r(rows+row*48,48)==equipment,'Console inventory changed before refill')
+            and r(descriptor,24)==identity and r(rows+row*56,56)==equipment,'Console inventory changed before refill')
         return function()
             -- R8/source is overwritten before use in 9AD3B0. NULL per-slot
             -- overrides select the normal scalar for every carried weapon.

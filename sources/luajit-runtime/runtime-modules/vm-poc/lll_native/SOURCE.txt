@@ -2,3 +2,5 @@ Copied unchanged from the LLL repo, branch indev/lll-26568081, commit 1cd9948
 (~/Worktrees/linux-hd2/lll-26568081/native/). SHA256SUMS pins them; build_runtime_26568081_inproc.sh checks it.
 steam_pointer.c and steam_keyboard.c are the external service's own files (unchanged since claude/lll-26251122 b80048d).
 To update: copy the three files from a newer LLL commit, rewrite SHA256SUMS, and name the commit here.
+
+26926980: steam_inproc.c, steam_pointer.c, steam_keyboard.c copied from ~/Worktrees/linux-hd2/lll-26926980/native/ (branch indev/lll-26926980, commit e44a94c) by builds/26926980/runtime/hand_fixes.py; built by build_runtime_26926980_inproc.sh

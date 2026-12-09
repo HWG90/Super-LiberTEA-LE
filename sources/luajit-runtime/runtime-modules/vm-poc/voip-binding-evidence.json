@@ -1,93 +1,93 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
-  "newer_capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "newer_capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
+  "newer_capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "newer_capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "status": "partial views only; SteamVoip boot stage remains incomplete",
   "registrar": {
-    "entry": "0x7f3e50",
-    "end": "0x7f46fe",
+    "entry": "0x7f7a30",
+    "end": "0x7f82de",
     "services": [
-      "0x2860600",
-      "0x28605f8"
+      "0x28697c0",
+      "0x28697b8"
     ],
     "null_behavior": "both stores and module registration are unconditional"
   },
   "bindings": [
     {
       "name": "room_members",
-      "entry": "0x7f2710",
+      "entry": "0x7f62b0",
       "end": "0x7f2d3e",
       "sha256": "f25880003d062d1069960bedbab1e6aad647d094eb1aa3d7b620e409e8ef6cf8"
     },
     {
       "name": "broken_members",
-      "entry": "0x7f2fe0",
-      "end": "0x7f35b6",
+      "entry": "0x7f6b90",
+      "end": "0x7f7176",
       "sha256": "b3ec158a14096758a144d8c397b9a8bf981bd3131b6b9f3e7871d77704953d8a"
     },
     {
       "name": "room_id",
-      "entry": "0x7f35c0",
-      "end": "0x7f3637",
+      "entry": "0x7f7180",
+      "end": "0x7f71f7",
       "sha256": "2a559400c82b6495d0b3b96476cfbe46c634ee37ba4d4c21661cf0f27d26b4e9"
     },
     {
       "name": "client_members",
-      "entry": "0x7f3640",
-      "end": "0x7f3bce",
+      "entry": "0x7f7200",
+      "end": "0x7f77ae",
       "sha256": "2aee2403302912a9c794cc30c8306d6b46a907bbd5782d14940fb48eac50a352"
     },
     {
       "name": "select_out",
-      "entry": "0x7f3bd0",
-      "end": "0x7f3cdf",
+      "entry": "0x7f77b0",
+      "end": "0x7f78bf",
       "sha256": "576ffba13b70a78ca30cd8ac7e06d7e683ca53d28946b5d4bf7e4bc08af4c99f"
     },
     {
       "name": "select_in",
-      "entry": "0x7f3ce0",
-      "end": "0x7f3def",
+      "entry": "0x7f78c0",
+      "end": "0x7f79cf",
       "sha256": "38d7d6da5b3e5e0b138aa8cf00858fff4dd761024ae9e9524a4ef67e915cabc6"
     },
     {
       "name": "broken_host",
-      "entry": "0x7f3df0",
-      "end": "0x7f3e4a",
+      "entry": "0x7f79d0",
+      "end": "0x7f7a2a",
       "sha256": "d01b85c0dd3aa1d843e158701847cddca04367a45d0165c7e82a0046d8b88533"
     }
   ],
   "native_selection_helpers": [
     {
       "name": "native_select_out_all",
-      "entry": "0x7d1ec0",
-      "end": "0x7d1f2c",
+      "entry": "0x7d5a30",
+      "end": "0x7d5a9c",
       "captured": true,
       "sha256": "bfefeed130178aae7ea4770055aee4bbd317a5478ac49eb667cd5c4e4f05eb55"
     },
     {
       "name": "native_select_out_one",
-      "entry": "0x7d1f30",
-      "end": "0x7d1fa9",
+      "entry": "0x7d5aa0",
+      "end": "0x7d5b19",
       "captured": true,
       "sha256": "dc10dd7331d10f719b9a148c675c642b85d32ae7b03e787c5d7e268471b52323"
     },
     {
       "name": "native_select_in_all",
-      "entry": "0x7d1fb0",
+      "entry": "0x7d5b20",
       "end": "0x7d201c",
       "captured": false,
       "sha256": null
     },
     {
       "name": "native_select_in_one",
-      "entry": "0x7d2020",
+      "entry": "0x7d5b90",
       "end": "0x7d2099",
       "captured": false,
       "sha256": null
     }
   ],
-  "uncaptured_note": "26568081: native_select_in_all/one are on exe page 0x7d2000, absent from every capture; addresses from the select_in caller, no byte witness",
+  "uncaptured_note": "26926980: native_select_in_all/one are on exe page 0x7d2000, absent from every capture; addresses from the select_in caller, no byte witness",
   "missing_helpers": [
     {
       "name": "create_room",
@@ -147,7 +147,7 @@
     },
     {
       "name": "member_hash_lookup",
-      "rva": "0x7d3d10",
+      "rva": "0x7d7880",
       "early_prefix": "0000000000000000000000000000000000000000000000000000000000000000",
       "newer_prefix": "0000000000000000000000000000000000000000000000000000000000000000",
       "early_zero": true,
@@ -170,7 +170,7 @@
     "member arrays preserve physical live-slot order",
     "empty members returns one empty table; empty broken_members returns zero values",
     "select uses Lua truthiness; a third argument selects the native single-member helper even when nil (nil rejected as invalid ID)",
-    "native single-member helper calls 0x7d3d10; this lookup still has no verified body",
+    "native single-member helper calls 0x7d7880; this lookup still has no verified body",
     "no automatic native release or pointer invalidation is introduced"
   ],
   "limits": "at most 1048576 room/member slots; host stabilizes all native lifetimes and data for the full call",

@@ -1,5 +1,5 @@
 -- HD2-Addon: mods/cowboybingus/hover_pack_cancel
-local runtime=(function()
+local PROOF = assert(loadstring("\045\045\032\066\121\116\101\032\112\114\111\111\102\058\032\099\111\109\112\097\114\101\032\114\101\099\111\114\100\101\100\032\103\097\109\101\032\098\121\116\101\115\032\119\105\116\104\032\116\104\101\032\114\117\110\110\105\110\103\032\103\097\109\101\046\032\076\117\097\032\053\046\049\032\097\110\100\032\076\117\097\074\073\084\059\032\110\111\032\070\070\073\044\032\110\111\032\103\108\111\098\097\108\115\046\010\045\045\032\114\101\097\100\040\097\100\100\114\101\115\115\044\032\099\111\117\110\116\041\032\114\101\116\117\114\110\115\032\097\032\115\116\114\105\110\103\032\111\102\032\101\120\097\099\116\108\121\032\099\111\117\110\116\032\098\121\116\101\115\044\032\111\114\032\110\105\108\032\119\104\101\110\032\097\110\121\032\111\102\032\116\104\101\109\032\105\115\032\117\110\114\101\097\100\097\098\108\101\046\010\045\045\032\114\111\119\115\032\061\032\123\032\123\032\114\118\097\044\032\098\121\116\101\115\032\125\044\032\046\046\046\032\125\046\032\065\110\032\117\110\114\101\097\100\032\114\111\119\032\105\115\032\110\101\118\101\114\032\097\032\112\097\115\115\046\010\108\111\099\097\108\032\080\032\061\032\123\125\010\010\045\045\032\039\112\114\111\118\101\110\039\032\119\104\101\110\032\111\110\101\032\114\111\119\032\109\097\116\099\104\101\115\059\032\039\100\105\102\102\101\114\115\039\044\032\114\118\097\032\119\104\101\110\032\101\118\101\114\121\032\114\111\119\032\119\097\115\032\114\101\097\100\032\097\110\100\032\110\111\110\101\032\109\097\116\099\104\101\115\059\032\101\108\115\101\032\039\119\097\105\116\105\110\103\039\046\010\102\117\110\099\116\105\111\110\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\098\097\115\101\044\032\114\111\119\115\041\010\032\032\032\032\108\111\099\097\108\032\117\110\114\101\097\100\032\061\032\035\114\111\119\115\032\061\061\032\048\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\114\111\119\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\103\111\116\032\061\032\114\101\097\100\040\098\097\115\101\032\043\032\114\111\119\115\091\105\093\091\049\093\044\032\035\114\111\119\115\091\105\093\091\050\093\041\010\032\032\032\032\032\032\032\032\105\102\032\116\121\112\101\040\103\111\116\041\032\126\061\032\039\115\116\114\105\110\103\039\032\111\114\032\035\103\111\116\032\126\061\032\035\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\117\110\114\101\097\100\032\061\032\116\114\117\101\010\032\032\032\032\032\032\032\032\101\108\115\101\105\102\032\103\111\116\032\061\061\032\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\114\101\116\117\114\110\032\039\112\114\111\118\101\110\039\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\117\110\114\101\097\100\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\100\105\102\102\101\114\115\039\044\032\114\111\119\115\091\049\093\091\049\093\010\101\110\100\010\010\045\045\032\118\097\108\117\101\115\032\061\032\123\032\123\032\110\097\109\101\044\032\098\097\115\101\044\032\114\111\119\115\032\125\044\032\046\046\046\032\125\046\010\045\045\032\039\114\101\097\100\121\039\032\124\032\039\111\102\102\039\044\032\110\097\109\101\044\032\114\118\097\032\040\097\032\118\097\108\117\101\032\100\105\102\102\101\114\115\041\032\124\032\039\119\097\105\116\105\110\103\039\044\032\110\097\109\101\032\040\102\105\114\115\116\032\118\097\108\117\101\032\115\116\105\108\108\032\117\110\114\101\097\100\041\046\010\102\117\110\099\116\105\111\110\032\080\046\102\101\097\116\117\114\101\040\114\101\097\100\044\032\118\097\108\117\101\115\041\010\032\032\032\032\108\111\099\097\108\032\119\097\105\116\105\110\103\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\118\097\108\117\101\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\115\116\097\116\101\044\032\114\118\097\032\061\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\118\097\108\117\101\115\091\105\093\091\050\093\044\032\118\097\108\117\101\115\091\105\093\091\051\093\041\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\100\105\102\102\101\114\115\039\032\116\104\101\110\032\114\101\116\117\114\110\032\039\111\102\102\039\044\032\118\097\108\117\101\115\091\105\093\091\049\093\044\032\114\118\097\032\101\110\100\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\119\097\105\116\105\110\103\039\032\116\104\101\110\032\119\097\105\116\105\110\103\032\061\032\119\097\105\116\105\110\103\032\111\114\032\118\097\108\117\101\115\091\105\093\091\049\093\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\119\097\105\116\105\110\103\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\044\032\119\097\105\116\105\110\103\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\114\101\097\100\121\039\010\101\110\100\010\010\114\101\116\117\114\110\032\080\010", '=byte_proof.lua'))(); local PROOF_VALUES = {{'hover_attachment_rva', 'game', {{0xC6ADF, "\076\139\029\074\231\223\002\051\210\072\137\108\036\064\069\139\075\040"}, {0x4D0BCB, "\072\139\005\094\070\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024"}, {0x4E1135, "\072\139\029\244\064\158\002\069\139\209\072\137\124\036\080\076\137\124\036\032"}}}; {'hover_avatar_manager_rva', 'game', {{0x3C2DFA, "\072\139\005\127\035\176\002\131\120\108\000\116\018\072\139\128\016\001\000\000"}, {0x4DB7BF, "\072\139\013\186\153\158\002\051\255\015\041\116\036\032\072\139\242"}, {0x4DF239, "\072\139\029\064\095\158\002\072\137\124\036\040\076\137\052\036"}}}; {'hover_entities_rva', 'game', {{0xBDAE3, "\072\139\013\142\153\224\002\139\080\008\072\131\196\032\091\233\169\011\231\000"}, {0x16ED1F, "\072\139\001\072\139\013\079\135\213\002\139\080\008\233\111\249\219\000"}, {0x1AB948, "\072\139\013\041\187\209\002\139\080\008\232\073\045\216\000\235\017"}}}; {'hover_equipment_rva', 'game', {{0x3CA2B0, "\076\139\005\177\168\175\002\051\219\139\203\069\139\072\048\069\139\080\056"}, {0x4475CB, "\072\139\013\150\213\167\002\065\185\003\000\000\000\243\015\089\232"}, {0x4DD474, "\076\139\029\237\118\158\002\059\194\116\061\069\139\075\048\069\139\083\056"}}}; {'hover_jump_pack_rva', 'game', {{0x53B1D2, "\076\139\029\055\158\152\002\069\051\192\072\137\092\036\048\072\137\108\036\056"}, {0x5757EA, "\072\139\029\031\248\148\002\072\139\249\068\139\067\012\068\059\067\040"}, {0x59A321, "\072\137\005\232\172\146\002\072\141\131\072\010\242\000\072\137\005\154\172\146\002"}}}; {'hover_mission_rva', 'game', {{0x39CA3B, "\072\139\005\142\128\178\002\072\139\217\131\120\008\000\015\132\144\000\000\000"}, {0x4DAF84, "\072\139\013\069\155\158\002\232\128\233\070\000\133\192\117\007"}, {0x4DB03A, "\072\139\005\143\154\158\002\131\120\008\000\118\006\131\120\064\004"}}}; {'hover_player_manager_rva', 'game', {{0x3C509E, "\072\139\005\243\247\175\002\072\141\084\036\072\072\139\136\232\000\000\000"}, {0x4DB00E, "\121\245\072\139\005\129\152\158\002\139\128\132\000\000\000\195"}, {0x4EF30F, "\076\139\029\130\085\157\002\069\139\147\132\000\000\000\255\197"}}}; {'off_0x1278', 'game', {{0x56EB3B, "\072\105\199\120\018\000\000\072\141\158\176\216\083\000\051\210"}}}; {'off_0xf79668', 'game', {{0x53AC9F, "\076\139\144\104\150\247\000\072\184\171\170\170\170\170\170\170\170"}}}; {'off_0xf89888', 'game', {{0x63B8FD, "\072\139\189\136\152\248\000\139\181\148\152\248\000\102\015\031\068\000\000"}}}; {'off_0xf998d8', 'game', {{0x63B93B, "\072\141\012\064\072\141\133\224\152\249\000\072\141\004\200\235\007"}, {0xF2E3EC, "\066\057\148\193\224\152\249\000\116\037\255\192\137\129\212\152\249\000"}, {0xF2F278, "\139\133\224\152\249\000\059\005\088\071\015\002\015\132\138\001\000\000"}}}}; local PROOF_CODE_VALUES = {}; local PROOF_KNOWN; local function PROOF_CHECK(read, bases) if PROOF_KNOWN then return unpack(PROOF_KNOWN, 1, 4) end; local values = {}; for i = 1, #PROOF_VALUES do local v = PROOF_VALUES[i]; values[i] = {v[1], bases[v[2]], v[3]} end; local verdict, name, rva = PROOF.feature(read, values); local module = 'game.dll'; for i = 1, #PROOF_VALUES do if PROOF_VALUES[i][1] == name and PROOF_VALUES[i][2] == 'exe' then module = 'helldivers2.exe' end end; local result = {verdict, name, rva, module}; if verdict ~= 'waiting' then PROOF_KNOWN = result end; return verdict, name, rva, module end; local PROOF_RETRY = 60; local function PROOF_WAIT(env, again) local previous = rawget(env, 'update'); if type(previous) ~= 'function' then return false end; local left, hook = PROOF_RETRY; hook = function(...) if left > 0 then left = left - 1; if left == 0 then if rawget(env, 'update') == hook then rawset(env, 'update', previous) end; again() end end; return previous(...) end; rawset(env, 'update', hook); return true end; local PROOF_CODE_KNOWN = {}; local function PROOF_CODE(read, bases, name) local known = PROOF_CODE_KNOWN[name]; if known then return known[1], known[2], known[3] end; for i = 1, #PROOF_CODE_VALUES do local v = PROOF_CODE_VALUES[i]; if v[1] == name then local state, rva = PROOF.value(read, bases[v[2]], v[3]); local module = v[2] == 'exe' and 'helldivers2.exe' or 'game.dll'; if state ~= 'waiting' then PROOF_CODE_KNOWN[name] = {state, rva or v[3][1][1], module} end; return state, rva or v[3][1][1], module end end; error('PROOF_CODE: no code value ' .. tostring(name), 2) end; local runtime=(function()
 -- bingus_runtime.lua, version 1: the core of Bingus Shared Runtime.
 -- Canonical copy: github.com/CowboyBingus/BingusSharedRuntime, runtime/bingus_runtime.lua.
 --
@@ -524,14 +524,14 @@ function memory.new(runtime)
         return module_hash(runtime, windows, module)
     end
 
-    -- build: {exe_sha256, game_sha256}. true, or false and why.
-    function api.verify_build(build)
+    -- Byte proof (PROOF_CHECK, the option's prelude; no file hash): true; false, why (a value differs, or no
+    function api.verify_build()  -- game modules); nil, why while a row is unreadable: ask again later.
         local exe, game = api.module(nil), api.module('game.dll')
         if not exe or not game then return false, 'game modules unavailable' end
-        if api.module_hash(exe) ~= build.exe_sha256 or api.module_hash(game) ~= build.game_sha256 then
-            return false, 'unsupported game build'
-        end
-        return true
+        local verdict, name, rva, module = PROOF_CHECK(api.read, {exe = exe, game = game})
+        if verdict == 'ready' then return true end
+        if verdict == 'off' then return false, format('game code differs: %s (%s+0x%X)', name, module, rva) end
+        return nil, 'game code not readable yet: ' .. tostring(name)
     end
 
     return api
@@ -662,7 +662,7 @@ return function(runtime, memory)
     local kernel, user = ffi.load('kernel32'), ffi.load('user32')
     local process = windows.GetCurrentProcess()
     local api = {distance = memory.distance, module = memory.module, module_hash = memory.module_hash,
-        time = memory.time}
+        verify_build = memory.verify_build, time = memory.time}
 
     -- Every accepted Windows user address is below 2^47, so a Lua number holds
     -- each byte address exactly.
@@ -771,7 +771,7 @@ local ffi,bit=require('ffi'),require('bit')
 local M={}
 local function u(b,o)local v=ffi.new('uint32_t[1]');ffi.copy(v,b:sub(o+1,o+4),4);return tonumber(v[0])end
 local function word(n)return ffi.string(ffi.new('uint32_t[1]',n),4)end
-local CUTOFF=ffi.string(ffi.new('float[1]',1/1024),4)
+local CUTOFF,DURATION_PROVEN=ffi.string(ffi.new('float[1]',1/1024),4),true -- 26926980: live read C1 2026-12-09 (run 20261209-033911, in hover flight): one reader movss xmm0,[r12+0x9c] at game+0xa1a002, after the getter call at game+0xa19b6f (live-reads.json)
 local function current(api,s)
     for _,g in ipairs(s.guards)do if api.read(g.address,#g.bytes)~=g.bytes then return false end end
     return true
@@ -784,7 +784,7 @@ function M.inspect(api,game,target)
         s.guards[#s.guards+1]={address=a,bytes=b};return b
     end
     local function ptr(b,o)return assert(api.pointer(b,o),'Hover settings pointer unavailable')end
-    if api.pointer(read(game+0x2ce1d78,8))~=target.manager then return nil end
+    if api.pointer(read(game+0x2ec5010,8))~=target.manager then return nil end
     local jm=target.manager
     local function slot(offset,key)
         local h=read(jm+offset,20);local cap,empty,mult=u(h,8),u(h,12),u(h,16)
@@ -823,8 +823,8 @@ function M.inspect(api,game,target)
         s.count_address=jm+152;s.count_bytes=word(n)
         -- Same six-entry resource table as game.dll+508c60. Copy the current
         -- resource, including other archive mods; never write shared settings.
-        local owner=ptr(read(game+0x2ce41b8,8))
-        local resources=ptr(read(owner+0xf14780,8));local headers=read(resources,96)
+        local owner=ptr(read(game+0x2ec7478,8))
+        local resources=ptr(read(owner+0xf79668,8));local headers=read(resources,96)
         for i=0,5 do
             if headers:sub(i*16+1,i*16+8)==target.identity:sub(1,8) then
                 local index=u(headers,i*16+8);assert(index<3,'Invalid hover resource index')
@@ -870,7 +870,7 @@ function M.cancel(api,game,target,state)
         return false
     end
     local original=s.bytes:sub(157,160);local duration=ffi.new('float[1]');ffi.copy(duration,original,4)
-    assert(duration[0]>1/1024 and duration[0]<86400 and s.bytes:byte(154)==1,'Unsupported hover duration mode')
+    assert(duration[0]>1/1024 and duration[0]<86400 and s.bytes:byte(154)==1,'Unsupported hover duration mode');if not DURATION_PROVEN then state.last_settings_error='hover duration field unproven on 26926980';return false end
     if not current(api,s) then return false end
     if s.create then s=create(api,game,target,s,original) end
     if not current(api,s) then return false end
@@ -1016,7 +1016,7 @@ end
 -- Full resolution -------------------------------------------------------------
 -- True, or nil and why.
 local function mission()
-    local mode=read(global(0x2ce1850),0x44)
+    local mode=read(global(0x2ec4ad0),0x44)
     -- +0x40 is a mission type, not a boolean. Native player logic at 602d20
     -- accepts 1..7; Evacuate High-Value Assets uses 2 on the supported build.
     S.mission_type=u(mode+0x40)
@@ -1025,7 +1025,7 @@ local function mission()
 end
 -- The local player's unit, or nil and why.
 local function local_unit()
-    local pm=global(0x2ce1618);local counts=read(pm+0x84,8)
+    local pm=global(0x2ec4898);local counts=read(pm+0x84,8)
     assert(u(counts)<=4 and u(counts+4)<=4,'Unsupported player count')
     if u(counts)==0 or u(counts+4)==0 then return nil,'waiting_for_player'end
     local player=read(pointer(read(pm+0xe8,8)),24)
@@ -1037,11 +1037,11 @@ local function local_unit()
 end
 -- The local avatar's entity record (arena offset), or nil and why.
 local function avatar_record(unit)
-    local owner=global(0x2ce41b8)
-    local ei=lookup(read(owner+0xf24990,20),unit,1048576)
+    local owner=global(0x2ec7478)
+    local ei=lookup(read(owner+0xf89888,20),unit,1048576)
     if not ei then return nil,'waiting_for_avatar'end
     assert(ei<262144,'Unsupported entity index')
-    L.avatar=owner+0xf349e0+ei*24
+    L.avatar=owner+0xf998d8+ei*24
     local avatar=read(L.avatar,24)
     if u(avatar)~=AVATAR_LOW or u(avatar+4)~=AVATAR_HIGH or bit.band(arena[avatar+20],1)==0 then
         return nil,'waiting_for_avatar'
@@ -1050,7 +1050,7 @@ local function avatar_record(unit)
 end
 -- The avatar manager and the avatar's index in it, or nil and why.
 local function avatar_slot(avatar)
-    local am=global(0x2ce1ee0)
+    local am=global(0x2ec5180)
     local ai=lookup(read(am+0xf8,20),u(avatar+8),64)
     if not ai then return nil,'waiting_for_avatar'end
     local count=u(read(am+0x6c,4))
@@ -1063,14 +1063,14 @@ end
 -- The equipped backpack's entity ID, or nil and why. Equipped backpack, then
 -- reverse ownership: never choose the first pack.
 local function backpack(avatar)
-    local equipment=global(0x2ce18e8)
+    local equipment=global(0x2ec4b68)
     local qi=lookup(read(equipment+40,20),u(avatar+8),8192)
     if not qi then return nil,'no_backpack'end
     assert(qi<4096,'Unsupported equipment index')
     local ids=pointer(read(equipment+64,8));local slot=pointer(read(ids+qi*8,8))
     assert(same_record(read(slot,24),avatar),'Equipment identity mismatch')
     local rows=pointer(read(equipment+80,8))
-    L.eq,L.qi,L.eq_ids,L.eq_slot,L.eq_rows,L.pack_at=equipment,qi,ids,slot,rows,rows+qi*48+12;L.stage=2
+    L.eq,L.qi,L.eq_ids,L.eq_slot,L.eq_rows,L.pack_at=equipment,qi,ids,slot,rows,rows+qi*56+12;L.stage=2
     local pack_id=u(read(L.pack_at,4))
     if pack_id==0 or pack_id==0xffffffff then return nil,'no_backpack'end
     return pack_id
@@ -1078,7 +1078,7 @@ end
 -- The jump-pack manager, the pack's registry index and its entity record, or
 -- nil and why.
 local function jump_pack(pack_id)
-    local jm=global(0x2ce1d78)
+    local jm=global(0x2ec5010)
     L.jm,L.pack_id=jm,pack_id
     local ji=lookup(read(jm+32,20),pack_id,128)
     if not ji then L.ji=nil;L.stage=3;return nil,'no_jump_pack'end
@@ -1097,7 +1097,7 @@ end
 -- The pack's row in the attachment registry (arena offset of its owner), or nil
 -- and why.
 local function attached(pack_id,avatar)
-    local attach=global(0x2ce1f88)
+    local attach=global(0x2ec5230)
     local bi=lookup(read(attach+32,20),pack_id,8192)
     if not bi then return nil,'pack_not_attached'end
     assert(bi<4096,'Unsupported attachment index')
@@ -1109,7 +1109,7 @@ end
 -- S.down, S.active and S.flight from the avatar's movement flags, the pack's
 -- five state bytes (states: the registry's state array) and the jump input.
 local function pack_state(am,ai,states,ji)
-    local flags=read(am+0x53d900+ai*0x1240+0xf88,24)
+    local flags=read(am+0x53d900+ai*0x1278+0xfc0,24)
     local ps=read(states+ji*5,5)
     for i=0,4 do assert(arena[ps+i]<=1,'Unsupported pack flags')end
     -- The native input helper maps pair (2,15) to slot 15. +8 is its held time.
@@ -1117,8 +1117,8 @@ local function pack_state(am,ai,states,ji)
     assert(held==held and held>=0 and held<86400,'Invalid jump input')
     S.down=held>0
     S.active=arena[ps]==1
-    S.flight=S.active and arena[ps+1]==0 and arena[ps+4]==1 and bit.band(u(flags+12),4)~=0
-        and bit.band(u(flags+12),0x30)==0 and bit.band(u(flags+8),0x80000000)==0
+    S.flight=S.active and arena[ps+1]==0 and arena[ps+4]==1 and bit.band(u(flags+12),0x10)~=0
+        and bit.band(u(flags+12),0xc0)==0 and bit.band(u(flags+12),2)==0
 end
 -- S.key (avatar record, pack record and manager) and S.identity (the pack
 -- record's first 20 bytes), built again only when those bytes change.
@@ -1357,9 +1357,11 @@ local install=(function()
 -- forgotten, and the work resumes once the updates below have returned on 60
 -- frames in a row (8 such errors stop it). The first failure survives
 -- shutdown, here and in BingusRuntime.statuses.ControllableHoverPack.
-return function(create_api,patch,build,runtime)
-    if rawget(_G,'HoverPackCancel') then return end
-    local state={revision=build.revision,cancellations=0,updates=0,active=false}
+local install
+-- waited = {state, adapter}: the loader runs again after a proof row was unreadable.
+function install(create_api,patch,build,runtime,waited)
+    if rawget(_G,'HoverPackCancel') and not waited then return end
+    local state=waited and waited[1] or {revision=build.revision,cancellations=0,updates=0,active=false}
     rawset(_G,'HoverPackCancel',state)
     local api,last_report
     -- The log file with the status and counters. Defined once, outside report:
@@ -1390,13 +1392,24 @@ return function(create_api,patch,build,runtime)
         local loader=rawget(_G,'CowboyBingusModLoader')
         assert(type(loader)=='table' and type(loader.api)=='number' and loader.api>=1
             and type(loader.version)=='number' and loader.version>=12,'Bingus Shared Loader v11 / API 1 is required')
-        local a=create_api();local g,e=a.module('game.dll'),a.module(nil)
+        local a=waited and waited[2] or create_api();local g,e=a.module('game.dll'),a.module(nil)
         assert(g and e,'Required modules unavailable')
-        assert(a.module_hash(g)==build.game_sha256 and a.module_hash(e)==build.exe_sha256,'Unsupported game build')
+        local proven,why=a.verify_build()
+        if proven==nil then return false,why,a end
+        if not proven then error(tostring(why),0) end
         assert(type(update)=='function','Game update unavailable')
         return a,g,e
     end)
     if not ok then report(tostring(adapter),true);return end
+    if adapter==false then
+        -- A proof row is unreadable (game holds why, exe the adapter): no change, no read until the loader runs
+        -- again 60 updates later. Reported once.
+        report('waiting: '..tostring(game)..'; checking again every 60 updates',not waited)
+        if not PROOF_WAIT(_G,function() install(create_api,patch,build,runtime,{state,exe}) end) then
+            report(tostring(game)..' and no game update to wait in',true)
+        end
+        return
+    end
     api=adapter
     -- restore_logged: the first restore that raised is logged, once per
     -- session. After a stop: retry_pending, a lease is left to restore;
@@ -1498,7 +1511,7 @@ return function(create_api,patch,build,runtime)
     end
     report('waiting_for_mission',true)
 end
-
+return install
 end)()
 patch.policy=policy;patch.settings=settings
-install(function()return create_api(runtime,runtime_write.extend(runtime_memory.new(runtime)))end,patch,{revision='v1.8.1-26568081',game_sha256='08B756F535CDB9BDD1B4953FBA53C3DFACD25730A155EA6593E5DE63211ACF5F',exe_sha256='B434F6F326B7759978265F5863EF72E3C5EDD4AA5315CC1EF4B640D204EAE0BB'},runtime)
+install(function()return create_api(runtime,runtime_write.extend(runtime_memory.new(runtime)))end,patch,{revision='v1.8.3-26926980',game_sha256='CFFB44CBDD24C1EA0681EB81337EA5C15A9DBC19523A5E6711E9ACE3DB2CA46F',exe_sha256='C9F27F28B4BBCD856819930B4EB4DB47B7E4CC812532E8E1D81264D3EB5C24B6'},runtime)

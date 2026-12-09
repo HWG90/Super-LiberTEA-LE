@@ -1,5 +1,5 @@
 {
- "version": "0.1.17-experimental-26568081.1",
+ "version": "0.1.17-experimental-26568081.2",
  "from": "0.1.17-experimental-26251122.12",
  "weapon_menu": {
   "file": "native/BridgeCombatWeaponMenu-2c8fa4e14702.dll",
@@ -33,11 +33,11 @@
  },
  "files": {
   "LICENSE": "b0568f2a9459b2a5b973086fd1d7c8664be9f08b6f4f73c9263070944100915d",
-  "README.md": "09b70953adc23938c98edc315c569c0f301a02851acdd4aabad8d9d675bcdd1c",
+  "README.md": "a76f970a956a75ff356025c5ace317f9252446b7501d425f46e2f17dc89144fa",
   "TERMINAL-ICONS.md": "0162b921e127e87fe4c2539e3e2afdf6c017c107c3d65f63870785215964281c",
   "config/defaults.cfg": "122d429f7eae1e13536927a389e96cdeb63c5c8b12f1533a3b2b40c9fa2a7522",
   "main.lua": "ce9b970da6b9b7e9a4cdd54179248a8090e931cae342473822106190158142d0",
-  "manifest.json": "70bbf6772be9cacddc4fc4564250c6a4e0f127cacfa7f38f12c6ff694d26e016",
+  "manifest.json": "f6b11e629255037fa5b79f7484155e6453ff199101938fbad2036e30c661b3e7",
   "native/BridgeCombatWeaponMenu-2c8fa4e14702.dll": "2c8fa4e14702b36080f1d4c1ac977b6f748b46485683bd01d8c2e2f3684efd32",
   "src/ammo_console.lua": "2bf31a69c3defcf9a6d62bf51f78d240e2f4bb0ef1472f31043c10cebe319f3a",
   "src/ammo_station_anchor.lua": "9224edc7c68b95327ed913e2164cb488bd0fd951cfdc3fd8daddd7b828f9b761",
@@ -60,7 +60,7 @@
   "src/fx_assets_catalog.lua": "726548c6593c4d4553130d1a38940fd96fece7d8b943ad082b90f8a69b992bd2",
   "src/fx_resource_readiness.lua": "f23b801b5110d588c941d68d05e990721ac817b07c610f377a52b373baede24c",
   "src/mcm.lua": "25e7f58e572f0ececbf39c15ba60edf26a75f4892d91bcab084f4bc65669a359",
-  "src/runtime.lua": "25a3245ea29b2913dd9775f0fd4d8c892e6d0914171f06f044cbcb301916d629",
+  "src/runtime.lua": "d6566cabcaeab6bc23e199742118632f7f8a3da8e2860effa40666bd81e62bf0",
   "src/sha256.lua": "795a0d393f65b96773ddc49670d327d48022b848e5b795dd23e4a703518c4985",
   "src/ship_return.lua": "100083e60442405b580259079fe1b75d6ad865188255c56b85a28bb6fa748b3e",
   "src/ship_visibility.lua": "e0786f50c77b51fd5cfc1df617dc4b4a434dfde7d2a431d885f1bb6c735789fd",
@@ -70,7 +70,7 @@
   "src/terminal_input_binary.lua": "e36c8813100b30b272184f1d06432f72676ac1a4bd99057cfa04ceeb5244a5a3",
   "src/terminal_render.lua": "d6c67bc6a3e477cc0ae1efa938a5a433247757170197215d86ba415a374ca5c8",
   "src/terminal_services.lua": "4dab0078fd2dbbcb85ba65d9851e43a8d80502b11d43f374c35fdf40f3eb3ea9",
-  "src/ui_assets.lua": "1abfa4859f97887ce35bed99ce0fd8e7df52613db6dd56c3deb7d0d2050db37a",
+  "src/ui_assets.lua": "7f3e3e72f7835bc14bac046a985246cc3cc58cf2175c55aa8ac13ff835ba03e8",
   "src/ui_assets_catalog.lua": "33ca84eab666a34c24968ddb167847f091f9546227bb26adc6657299f45d6cdf",
   "src/ui_atlas_readiness.lua": "fd903c373a7a67a45cd6f3e58b88981d218b34d7f0cffe731452d21a2b57d884",
   "src/ui_material_readiness.lua": "9b46e2b8b22b1622f6a9bd06ba651af255f0312b6ebe04212fd60f33548379e7",

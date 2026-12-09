@@ -54,7 +54,7 @@ function M.new(backend, log, unreleased)
         end
         restoring = false
         next_poll, next_audit, audit_batch = clock + 0.25, clock + 1, 1
-        status(self.enabled and not stopped and 'Waiting for local host' or 'Off')
+        status(self.enabled and not stopped and 'Waiting for a session' or 'Off')
         return true
     end
     function self:set_enabled(value)
@@ -166,7 +166,7 @@ function M.new(backend, log, unreleased)
         if snapshot then
             -- Guard every application batch and poll an active lease frequently.
             if next_row or clock >= next_poll then
-                local current, why = backend:context()
+                local current, why = backend:account_context()
                 next_poll = clock + 0.25
                 if not current or not same(snapshot.context, current) then
                     request_restore(why or 'Session changed; refreshing')
@@ -199,10 +199,10 @@ function M.new(backend, log, unreleased)
         end
         if clock < next_poll then return end
         next_poll = clock + 0.25
-        local current, why = backend:context()
+        local current, why = backend:account_context()
         if not current then
             stable, last_context = 0, nil
-            status(why or 'Waiting for local host')
+            status(why or 'Waiting for a session')
             return
         end
         stable = last_context and same(last_context, current) and stable + 1 or 1

@@ -7,13 +7,13 @@ local TYPE='931e336d7646cc26'
 local ZERO=string.rep('\0',8)
 local END,EMPTY=0x7FFFFFFF,0xFFFFFFFE
 local routes={
-    query={0x633490,'4053574883ec384c8bd9498bf84881c1e80200004c8bd2e8',
+    query={0x635890,'4053574883ec384c8bd9498bf84881c1e80200004c8bd2e8',
         'uintptr_t (*)(void *, const uint64_t *, const uint64_t *)'},
-    request={0x634a40,'48895c241848896c242056415441564881ecb0000000448b',
+    request={0x636e40,'48895c241848896c242056415441564881ecb0000000448b',
         'void (*)(void *, uint64_t, const uint64_t *, const uint64_t *, void *, uint32_t *)'},
-    finalize={0x638540,'4585c00f84090200005541564883ec3848895c24504c8bf2',
+    finalize={0x63abd0,'4585c00f84090200005541564883ec3848895c24504c8bf2',
         'void (*)(void *, const uint64_t *, uint32_t)'},
-    release={0x6356e0,'48895424105556415441564157488dac24e0feffff4881ec',
+    release={0x637ae0,'48895424105556415441564157488dac24e0feffff4881ec',
         'void (*)(void *, const uint64_t *, const uint64_t *, void *)'},
 }
 local function hex(s)return(s:gsub('.',function(c)return('%02x'):format(c:byte())end))end
@@ -53,7 +53,7 @@ function M.new(injected)
         function ctx:n(at)return u(self:r(at,4),0)end
         function ctx:identity()
             local A=assert(io.addresses());local game=io.game();local exe,_,stamp=io.module('helldivers2.exe')
-            assert(A.base==game and A.stamp==0x6AF322C1 and game==s.game and exe==s.exe and stamp==0x6AF2D5E6,
+            assert(A.base==game and A.stamp==0x6B071448 and game==s.game and exe==s.exe and stamp==0x6B06E80F,
                 'Lease game or executable changed')
             if retirement then
                 assert(type(io.retired)=='function','Lease positive Unit-retirement validator is unavailable')
@@ -66,11 +66,11 @@ function M.new(injected)
             assert(self:p(game+A.GAME_STATE)==s.state and self:n(s.state+A.STATE_VALUE)==3
                 and self:p(game+A.WORLD)==s.world and self:p(game+A.PLAYER)==s.player
                 and self:n(s.player+0x3A8)==s.local_unit,'Lease world or player changed')
-            assert(io.avatar(A)==s.avatar and self:p(game+0x2ce1ee0)==s.pm and io.hashmap(s.pm+0xF8,s.avatar)==s.row
+            assert(io.avatar(A)==s.avatar and self:p(game+0x2ec5180)==s.pm and io.hashmap(s.pm+0xF8,s.avatar)==s.row
                 and self:p(s.pm+0x110+s.row*8)==s.descriptor and self:r(s.descriptor,24)==s.desc,
                 'Lease actor changed')
             assert(u(s.desc,8)==s.avatar and u(s.desc,12)==s.reference and s.desc:byte(21)%2==1,'Lease actor is retired')
-            local registry_bytes=self:r(exe+0x1ab76f8,8);local registry=pointer(registry_bytes,0)
+            local registry_bytes=self:r(exe+0x1ac08b8,8);local registry=pointer(registry_bytes,0)
             local count_bytes=self:r(registry+0x98,4);local count=u(count_bytes,0);local index=s.reference%4194304
             assert(s.reference>0 and s.reference~=0xFFFFFFFF and count>0 and count<=0x1000000 and index<count
                 and registry==s.registry,'Lease Unit registry changed')
@@ -87,7 +87,7 @@ function M.new(injected)
             assert(not self.manager or(self.manager==manager and self.owner==owner),'Lease resource manager changed')
             -- Only the current allocation is read. A coherent relocation under
             -- the same registry/reference/Unit does not retire or retarget it.
-            assert(self:r(exe+0x1ab76f8,8)==registry_bytes and self:r(registry+0x98,4)==count_bytes
+            assert(self:r(exe+0x1ac08b8,8)==registry_bytes and self:r(registry+0x98,4)==count_bytes
                 and self:r(registry+0xA0,8)==generations_bytes and self:r(registry+0x88,8)==units_bytes
                 and self:r(generations+index,1)==generation_byte and self:r(units+index*8,8)==slot
                 and self:r(s.unit+8,4)==unit_reference,'Lease registry changed during ownership proof')
@@ -250,7 +250,7 @@ function M.new(injected)
     local function owner_key(ctx,owner)
         assert(type(owner)=='table' and type(owner.child)=='number' and type(owner.bytes)=='string'
             and #owner.bytes==8 and owner.bytes~=ZERO,'Lease needs a current loaded child diagnostic package name')
-        local app=ctx:p(ctx.exe+0x1ab7808);local loader=ctx:p(app+0x400);local root=ctx:p(loader+0x208)
+        local app=ctx:p(ctx.exe+0x1ac09c8);local loader=ctx:p(app+0x400);local root=ctx:p(loader+0x208)
         local count=ctx:n(root+0x80);assert(count>0 and count<=4096,'Lease group count is invalid')
         local array=ctx:p(root+0x88);local found,matched_group,total,seen_groups=false,nil,0,{}
         for i=0,count-1 do
@@ -312,7 +312,7 @@ function M.new(injected)
     local function diagnostic_owners(ctx,clips)
         local wanted,owners={},{}
         for _,clip in ipairs(clips)do local key=clip_key(clip);assert(not wanted[key],'Lease clip list has duplicate exact hashes');wanted[key]=true end
-        local app=ctx:p(ctx.exe+0x1ab7808);local loader=ctx:p(app+0x400);local root=ctx:p(loader+0x208)
+        local app=ctx:p(ctx.exe+0x1ac09c8);local loader=ctx:p(app+0x400);local root=ctx:p(loader+0x208)
         local count=ctx:n(root+0x80);assert(count>0 and count<=4096,'Lease group count is invalid')
         local array=ctx:p(root+0x88);local total_children,total_pairs,seen_groups=0,0,{}
         local samples={}

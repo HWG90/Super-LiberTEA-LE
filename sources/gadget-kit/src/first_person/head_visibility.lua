@@ -8,6 +8,7 @@ local PASSES={{mask=1,name='default',visible=false},{mask=2,name='shadow_caster'
 local SHADOW_ONLY={{mask=2,name='shadow_caster',visible=false}}
 local HIDDEN_NO_SHADOW={{mask=1,name='default',visible=false},{mask=2,name='shadow_caster',visible=false}}
 local function passes(row)return row.shadow_only and SHADOW_ONLY or row.shadow_suppressed and HIDDEN_NO_SHADOW or PASSES end
+local TORSO_SETTLE=.6
 local RIG_RESOURCE='\237\139\160\060\073\077\207\208'
 local RIG_PADS={{name='g_l_shoulderpad',hash=0x44E19D12,node=57},{name='g_r_shoulderpad',hash=0xCB0E1712,node=58}}
 -- Every owned pass is one bit of an unsigned byte (1 or 2). Avoid the
@@ -109,17 +110,17 @@ function Head.new(backend,log,sr,deps)
         -- closure address is not the game's setter thunk. Qualify the current
         -- executable directly, retain this SDK function's identity, and use
         -- the same bounded high-level call plus native mask readback below.
-        assert(read(exe+0x3f4ca0,8)==hex('488bd1e9a8f8ffff'),'Head mesh visibility binding changed')
-        assert(read(exe+0x51fe80,14)==hex('40574883ec30440fb689dc000000'),'Head mesh pass-mask layout changed')
-        assert(read(exe+0x3f4c23,24)==hex('3b3d970e48027504b101eb363b3d930e48027504b102eb2a')
-            and read(exe+0x51feaa,26)==hex('84d27405450ac8eb0641f6d04522c8488b5908448889dc000000')
-            and u32(exe+0x2875ac0)==0xF2760503 and u32(exe+0x2875ac8)==0x3100C3D2,
+        assert(read(exe+0x3f6110,8)==hex('488bd1e9a8f8ffff'),'Head mesh visibility binding changed')
+        assert(read(exe+0x521df0,14)==hex('40574883ec30440fb689dc000000'),'Head mesh pass-mask layout changed')
+        assert(read(exe+0x3f6093,24)==hex('3b3d638b48027504b101eb363b3d638b48027504b102eb2a')
+            and read(exe+0x521e1a,26)==hex('84d27405450ac8eb0641f6d04522c8488b5908448889dc000000')
+            and u32(exe+0x287ebfc)==0xF2760503 and u32(exe+0x287ec08)==0x3100C3D2,
             'Head camera/shadow visibility contexts changed')
-        assert(read(exe+0xa06d0,22)==hex('48895c24084889742410574883ec20488b351270a101'),'Head Unit registry changed')
+        assert(read(exe+0xa0650,22)==hex('48895c24084889742410574883ec20488b355202a201'),'Head Unit registry changed')
         checked,checked_game=address,s.base;setter=sr.Unit.set_mesh_visibility;observed=nil
     end
     local function registry()
-        local address=ptr(exe+0x1ab76f8);local fields=read(address+0x88,32)
+        local address=ptr(exe+0x1ac08b8);local fields=read(address+0x88,32)
         local capacity=integer(fields,16)
         assert(capacity>0 and capacity<=0x400000,'Head Unit registry capacity changed')
         return {address=address,objects=pointer(fields),capacity=capacity,generations=pointer(fields,24),types={}}
@@ -138,7 +139,7 @@ function Head.new(backend,log,sr,deps)
         local vt=pointer(header)
         if not context.types[vt]then
             local methods=read(vt+0xC8,56)
-            assert(pointer(methods,48)==exe+0x28d3e0 and pointer(methods)==exe+0x293600,'Head renderer type changed')
+            assert(pointer(methods,48)==exe+0x28d560 and pointer(methods)==exe+0x2937a0,'Head renderer type changed')
             context.types[vt]=true
         end
         return object,header
@@ -259,6 +260,8 @@ function Head.new(backend,log,sr,deps)
     function self:render_appearance()
         if observed then return observed.appearance,observed.owner,observed.world end
     end
+    -- SDK handles of the body, the rig and the pieces observed this update. Consumers check them alive.
+    function self:sdk_handles()return handles end
     function self:result()
         local total=count()
         return {phase=self.phase,hidden=total,hidden_head=self.hidden_head,hidden_torso=self.hidden_torso,
@@ -276,10 +279,15 @@ function Head.new(backend,log,sr,deps)
         if PORT51.kind(backend.foreign_camera)~='function'then return false end
         local ok,value=pcall(backend.foreign_camera);return not ok or value~=false
     end
+    local function seated_head()return PORT51.kind(deps.seated_head)=='function'and deps.seated_head()==true end
+    local torso_steady_since
     local function available(s)
         return PORT51.kind(s)=='table' and PORT51.kind(s.player_identity)=='string' and s.player_identity~=''
             and (pinned_ready(s) or (s.camera_kind==4 or s.camera_kind==6) and not s.seated
-                and (s.safe or s.weapon_transition or s.head_camera_transition))
+                and (s.safe or s.weapon_transition or s.head_camera_transition)
+                -- A seated interaction (turning a valve) keeps the head camera, so the head stays hidden;
+                -- first_person() still requires the head camera to be ready and the body on foot.
+                or s.camera_kind==4 and s.seated==true and seated_head())
     end
     local function first_person(s)
         if pinned_ready(s)then return true end
@@ -382,10 +390,23 @@ function Head.new(backend,log,sr,deps)
         local world_native=pointer(header,24)
         local world=sr.Application.main_world();assert(world and memory.world_address(world)==world_native,'Head SDK world changed')
         assert(PORT51.kind(s.avatar_index)=='number' and s.avatar_index>=0 and s.avatar_index<8,'Head avatar index changed')
-        local base=s.avatar_owner+0x546ab0+s.avatar_index*0x1B8
+        local base=s.avatar_owner+0x546c70+s.avatar_index*0x1B8
         local appearance=read(base+0xDC,120)
         local full_body=deps.full_body and deps.full_body()==true or false
         local hide_torso=deps.hide_torso and deps.hide_torso()==true or false
+        -- Menu option: leave the torso meshes drawn in the ordinary (head, torso and shoulders hidden) view.
+        -- Never while the first-person rig is up (native request): its arms do not join the body's torso.
+        -- Nor while something is being drawn or put away: through a swap the camera is held at the rig's eye,
+        -- which sits in the body's neck and back (live: they cut into the view when switching to a stratagem
+        -- ball, grenade or stim). The torso appears once the rig-less state has been steady for SETTLE seconds.
+        local bytes=s.controller_bytes
+        local steady=s.camera_kind==4 and PORT51.kind(bytes)=='string'and #bytes>=6
+            and bytes:byte(1)==0 and bytes:byte(2)==0 and bytes:byte(3)==0 and bytes:byte(4)==0 and bytes:byte(6)==0
+        local now=clock()
+        if not steady then torso_steady_since=nil
+        elseif not torso_steady_since or now<torso_steady_since then torso_steady_since=now end
+        local settled=torso_steady_since~=nil and now-torso_steady_since>=TORSO_SETTLE
+        local show_torso=not full_body and settled and deps.show_torso and deps.show_torso()==true or false
         local models,model_signature
         if not full_body and deps.model_shadows then
             models,model_signature=deps.model_shadows:probe(s,appearance)
@@ -403,13 +424,13 @@ function Head.new(backend,log,sr,deps)
             and previous.world==world_native and previous.sdk_world==world and previous.customization==base
             and previous.pack_identity==pack_identity and previous.appearance==appearance and previous.viewmodel==s.viewmodel and previous.rig_capable==rig_capable
             and previous.full_body==full_body
-            and previous.hide_torso==hide_torso
+            and previous.hide_torso==hide_torso and previous.show_torso==show_torso
             and previous.model_signature==model_signature
         local refs=unchanged and previous.refs or {};local changed=not unchanged or refresh==true
         if not unchanged then
             for layer=0,2 do
                 for _,spec in ipairs(SELECTED)do
-                    if not full_body or spec.part=='head'or hide_torso and spec.part=='torso'then
+                    if not full_body and not(show_torso and spec.part=='torso')or spec.part=='head'or hide_torso and spec.part=='torso'then
                     local offset=layer*40+spec.slot*4;local ref=integer(appearance,offset)
                     if ref~=0 and ref~=4294967295 then
                         assert(ref~=s.body and ref~=s.viewmodel,'Customization reference overlaps player rig')
@@ -514,7 +535,7 @@ function Head.new(backend,log,sr,deps)
         end
         observed={owner=s.player_identity,body=body,body_ref=s.body,world=world_native,sdk_world=world,
             customization=base,appearance=appearance,pack_identity=pack_identity,viewmodel=s.viewmodel,rig_capable=rig_capable,
-            full_body=full_body,hide_torso=hide_torso,refs=refs,kept_layouts=kept_layouts}
+            full_body=full_body,hide_torso=hide_torso,show_torso=show_torso,refs=refs,kept_layouts=kept_layouts}
         observed.model_signature=model_signature
         self.preserved_partial=partial
         return wanted,layouts
@@ -584,9 +605,10 @@ function Head.new(backend,log,sr,deps)
         local saved=assert(steady)
         assert(saved.observed==observed and s.safe==true and s.camera_kind==6 and same_epoch(s)and s.flags==saved.flags
             and observed.owner==s.player_identity and observed.body_ref==s.body and observed.viewmodel==s.viewmodel
-            and observed.customization==s.avatar_owner+0x546ab0+s.avatar_index*0x1B8
+            and observed.customization==s.avatar_owner+0x546c70+s.avatar_index*0x1B8
             and not(deps.full_body and deps.full_body()==true)
             and observed.hide_torso==(deps.hide_torso and deps.hide_torso()==true or false)
+            and observed.show_torso==false -- steady observation is the native view, where the torso is always hidden
             and deps.model_shadows==saved.models,'Head steady owner changed')
         local current_bindings=bindings()
         for i=1,20 do assert(current_bindings[i]==saved.bindings[i],'Head steady SDK binding changed')end

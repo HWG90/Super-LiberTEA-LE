@@ -12,6 +12,12 @@ function M.new(backend, log, monotonic)
     local initial, deadline, started, body_token, body_dispatch_at
     local pose_seen, reacquire_started, reacquire_updates, pose_aiming, pose_rearm
     local enabled, manual, next_manual_entry = false, false, nil
+    -- The game raises its aim guard for a frame when an expendable launcher fires, and destroys
+    -- that launcher about half a second later. Re-entering native first person on it in between
+    -- left the request alive across the destruction and the automatic weapon change: live, the
+    -- weapon drawn next stayed invisible until it was swapped again. After a guard, wait this long.
+    local GUARD_HOLD = 0.75
+    local guard_until = 0
     local manual_ads_return, manual_has_pose
     local placement = {x=0.15,y=0,z=-0.12}
     local summary = { runs = 0, enter_attempts = 0, release_attempts = 0,
@@ -202,6 +208,7 @@ function M.new(backend, log, monotonic)
         self.lease, self.phase = lease, lease and 'running' or 'waiting'
         initial = { identity = current.identity, player_identity = current.player_identity, aiming = current.aiming }
         enabled, manual, next_manual_entry = true, seconds == 0, timestamp + 0.1
+        guard_until = 0
         manual_ads_return, manual_has_pose = nil, lease ~= nil
         started, deadline = timestamp, seconds > 0 and timestamp + seconds or nil
         summary.runs = summary.runs + 1
@@ -380,6 +387,10 @@ function M.new(backend, log, monotonic)
         if self.lease and player.player_identity ~= initial.player_identity then
             return manual_wait('Local player or camera context changed')
         end
+        local control = player.controller_bytes
+        if PORT51.kind(control) == 'string' and #control >= 6 and control:byte(6) ~= 0 then
+            guard_until = timestamp + GUARD_HOLD
+        end
         if player.safe ~= true or (player.camera_kind ~= 4 and player.camera_kind ~= 6) then
             return manual_wait(player.reason or 'Gameplay action or camera owns the view')
         end
@@ -439,7 +450,7 @@ function M.new(backend, log, monotonic)
         end
         self.phase = 'waiting'
         if not manual_player(current) or current.safe ~= true or current.camera_kind ~= 4 or current.aiming or current.controller_active
-            or current.weapon_ready == false or timestamp < next_manual_entry then return true end
+            or current.weapon_ready == false or timestamp < next_manual_entry or timestamp < guard_until then return true end
         -- Limit entry churn without limiting how many genuine swaps or ADS
         -- cycles a manually enabled session may have over its lifetime.
         next_manual_entry = timestamp + 0.25

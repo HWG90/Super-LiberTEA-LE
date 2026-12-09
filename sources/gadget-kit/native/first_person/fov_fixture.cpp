@@ -72,44 +72,44 @@ struct Fixture {
     NADSF_Config c{};uint64_t controller=0,descriptor=0,registry=0,units=0,generations=0,body_object=0,api=0,settings=0;
     Setter invoke=nullptr;
     Fixture() {
-        c.size=sizeof c;c.abi=1;c.game=allocate(0x3382000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x29fe000);
-        fake_image(c.game,0x6af322c1,0x3382000);fake_image(c.exe,0x6af2d5e6,0x29fe000);
+        c.size=sizeof c;c.abi=1;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
+        fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
         // Independent literal read-only capture from live-fov-api.txt.
-        literal(c.exe+0x2dd080,"f30f114934c7415000000000e92f6c1f00");literal(c.exe+0x2dd070,"f30f104134c3");
+        literal(c.exe+0x2dd360,"f30f114934c7415000000000e96f851f00");literal(c.exe+0x2dd350,"f30f104134c3");
         c.context=allocate(0x3000);c.camera=allocate(0x1000);c.avatar_owner=allocate(0x540000);
         c.avatar_index=0;c.avatar=0x333;c.body=0x400003;c.weapon=0x444;
         controller=allocate(0x1000);descriptor=allocate(0x1000);registry=allocate(0x1000);units=allocate(0x1000);
-        generations=allocate(0x1000);body_object=allocate(0x1000);settings=allocate(0xAD000);
-        put<uint64_t>(c.game+0x2e287d0,c.context);put<uint64_t>(c.context,c.camera);
-        put<uint64_t>(c.game+0x2ce1ee0,c.avatar_owner);put<uint64_t>(c.game+0x2e381a8,controller);
+        generations=allocate(0x1000);body_object=allocate(0x1000);settings=allocate(0xAF000);
+        put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.context,c.camera);
+        put<uint64_t>(c.game+0x2ec5180,c.avatar_owner);put<uint64_t>(c.game+0x301c108,controller);
         put<uint32_t>(c.avatar_owner+0x6C,1);put<uint64_t>(c.avatar_owner+0x110,descriptor);
         put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);
-        put<uint64_t>(c.exe+0x1ab76f8,registry);put<uint32_t>(registry+0x98,16);
+        put<uint64_t>(c.exe+0x1ac08b8,registry);put<uint32_t>(registry+0x98,16);
         put<uint64_t>(registry+0x88,units);put<uint64_t>(registry+0xA0,generations);
         put<uint8_t>(generations+3,1);put<uint64_t>(units+3*8,body_object);
-        put<uint64_t>(c.game+0x2ce1508,settings);degrees(90);
+        put<uint64_t>(c.game+0x2ec4730,settings);degrees(90);
         const uint64_t root=allocate(0x1000);api=allocate(0x1000);
-        put<uint64_t>(c.game+0x2ce14c8,root);put<uint64_t>(root+0x20,api);
-        put<uint64_t>(api+0x78,c.exe+0x2dd070);put<uint64_t>(api+0x80,reinterpret_cast<uint64_t>(synthetic_setter));fixture_target=synthetic_setter;
+        put<uint64_t>(c.game+0x2ec46e0,root);put<uint64_t>(root+0x20,api);
+        put<uint64_t>(api+0x78,c.exe+0x2dd350);put<uint64_t>(api+0x80,reinterpret_cast<uint64_t>(synthetic_setter));fixture_target=synthetic_setter;
         // sub rsp,28; mov rdx,API; call [rdx+80]; add rsp,28; ret.
-        const uint64_t site=c.game+0x110bfda;literal(site-14,"4883ec2848ba");put<uint64_t>(site-8,api);
+        const uint64_t site=c.game+0x128ec4a;literal(site-14,"4883ec2848ba");put<uint64_t>(site-8,api);
         literal(site,"ff92800000004883c428c3");CHECK(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(site-14),25));
         // Independent current-build normal4 capture: dispatch, late3C write,
         // first-kind4 input selection and radians/live-TP sensitivity ratio.
-        literal(c.game+0x110b4db,"e8e0fc0000");
-        literal(c.game+0x111e3ce,"f3450f119c24c4000000f3450f115c243c");
-        literal(c.game+0x111ba5e,"f3410f1044243c");
-        literal(c.game+0x111ba70,"448bc14969c0e8000000664283bc300002000004740bffc183e11f3bca75e1eb11");
-        literal(c.game+0x111ba91,"4969c0e8000000f3420f1084303c020000");
-        literal(c.game+0x111baa2,"f30f590506b51201488d55a0488b05535abc01f30f5e8088c40a00f30f59d8f30f59d0f30f59c8");
+        literal(c.game+0x128e14b,"e890fe0000");
+        literal(c.game+0x12a11e5,"f3450f11a424c4000000f3450f1164243c");
+        literal(c.game+0x129e87e,"f3410f1044243c");
+        literal(c.game+0x129e890,"448bc14969c0e8000000664283bc300002000004740bffc183e11f3bca75e1eb11");
+        literal(c.game+0x129e8b1,"4969c0e8000000f3420f1084303c020000");
+        literal(c.game+0x129e8c2,"f30f590536f11401488d55a0488b055b5ec201f30f5e80f8e40a00f30f59d8f30f59d0f30f59c8");
         invoke=reinterpret_cast<Setter>(site-14);normal();
     }
-    void degrees(float f) {put<float>(settings+0xac488,f);}
-    void shoulder(bool held) {put<uint8_t>(c.avatar_owner+0x53e892,held?4:0);put<uint8_t>(c.avatar_owner+0x53e897,held?32:0);}
+    void degrees(float f) {put<float>(settings+0xae4f8,f);}
+    void shoulder(bool held) {put<uint8_t>(c.avatar_owner+0x53e8ca,held?4:0);put<uint8_t>(c.avatar_owner+0x53e8cf,held?32:0);}
     void controls(uint32_t mask=0,bool active=false,bool guard=false) {
         put<uint32_t>(controller,mask);put<uint8_t>(controller+4,active?1:0);put<uint8_t>(controller+5,guard?1:0);
     }
-    void normal() {controls();shoulder(false);put<uint8_t>(c.avatar_owner+0x53e88e,0);put<uint8_t>(c.avatar_owner+0x53e896,0);top(4,1,c.weapon);}
+    void normal() {controls();shoulder(false);put<uint8_t>(c.avatar_owner+0x53e8c6,0);put<uint8_t>(c.avatar_owner+0x53e8ce,0);top(4,1,c.weapon);}
     void top(uint32_t kind,uint32_t tail,uint32_t weapon) {
         put<uint32_t>(c.context+0x1F8,0);put<uint32_t>(c.context+0x1FC,tail);
         c.request=c.context+0x200+((tail+31)%32)*0xE8;
@@ -162,10 +162,10 @@ static void owner_read_failures(Fixture& f) {
     CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==OWNER_MISMATCH && fixture_rpm_failure_remaining==0);
     DWORD discarded=0;CHECK(VirtualProtect(reinterpret_cast<void*>(f.controller),0x1000,PAGE_READWRITE,&discarded));clear_rpm_failure();
     const auto unsafe_queries=fixture_failure_queries;
-    put<uint64_t>(f.c.game+0x2e381a8,1);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==OWNER_MISMATCH);
+    put<uint64_t>(f.c.game+0x301c108,1);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==OWNER_MISMATCH);
     const uint64_t gone=allocate(0x1000);CHECK(VirtualFree(reinterpret_cast<void*>(gone),0,MEM_RELEASE));
-    put<uint64_t>(f.c.game+0x2e381a8,gone);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==OWNER_MISMATCH);
-    put<uint64_t>(f.c.game+0x2e381a8,f.controller);
+    put<uint64_t>(f.c.game+0x301c108,gone);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==OWNER_MISMATCH);
+    put<uint64_t>(f.c.game+0x301c108,f.controller);
     put<uint32_t>(f.c.avatar_owner+0x6C,9);const auto semantic_queries=fixture_failure_queries;
     CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==OWNER_MISMATCH && fixture_failure_queries==semantic_queries);
     put<uint32_t>(f.c.avatar_owner+0x6C,1);CHECK(fixture_failure_queries>=unsafe_queries);
@@ -188,9 +188,9 @@ static void owner_read_failures(Fixture& f) {
     const uint64_t copy=allocate(0x1000);put(copy,f.c);fail_rpm_once(copy);
     CHECK(NADSF_Validate(reinterpret_cast<const NADSF_Config*>(copy))==0 && NADSF_Error()==INVALID_CONFIG);
     CHECK(fixture_rpm_failure_remaining==0 && fixture_failure_queries==nonowner_queries);clear_rpm_failure();
-    fail_rpm_once(f.c.exe+0x2dd080);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==CODE_MISMATCH);
+    fail_rpm_once(f.c.exe+0x2dd360);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==CODE_MISMATCH);
     CHECK(fixture_failure_queries==nonowner_queries);clear_rpm_failure();
-    fail_rpm_once(f.settings+0xac488);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==SOURCE_INVALID);
+    fail_rpm_once(f.settings+0xae4f8);CHECK(NADSF_Validate(&f.c)==0 && NADSF_Error()==SOURCE_INVALID);
     CHECK(fixture_failure_queries==nonowner_queries);clear_rpm_failure();
     CHECK(VirtualFree(reinterpret_cast<void*>(copy),0,MEM_RELEASE));
     f.begin();fail_rpm_once(f.api+0x80);f.sample(.271f);
@@ -211,27 +211,27 @@ static void owner_read_failures(Fixture& f) {
 int main() {
     Fixture f;CHECK(f.stats().installed==0);CHECK(NADSF_Validate(&f.c)==1 && fixture_cas_calls==0);
     CHECK(begin_current(&f.c)==0 && reserved.load()==0);pass("normal4 read-only preflight; Begin requires owned6");
-    fixture_now=0;f.begin();f.shoulder(true);uint8_t legacy=1;CHECK(value(f.c.avatar_owner+0x53e88e,legacy) && legacy==0);
+    fixture_now=0;f.begin();f.shoulder(true);uint8_t legacy=1;CHECK(value(f.c.avatar_owner+0x53e8c6,legacy) && legacy==0);
     f.sample();fixture_now=.06;f.sample();CHECK(approximately(last(),lens(90,1.025)));
     fixture_now=.12;f.sample();CHECK(approximately(last(),lens(90,1.05)) && f.stats().ads_forwarded==0);
     CHECK(end_current()==1);pass("agreeing82/125 with legacy48false produces the complete shoulder zoom");
 
-    fixture_now=0;f.begin();put<uint8_t>(f.c.avatar_owner+0x53e88e,1);const uint64_t legacy_reads=fixture_clock_reads;
+    fixture_now=0;f.begin();put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);const uint64_t legacy_reads=fixture_clock_reads;
     for(double time:{0.0,.06,.12,.24}) {fixture_now=time;f.sample(.321f);CHECK(last()==90*RAD_PER_DEG);}
     CHECK(fixture_clock_reads==legacy_reads && f.stats().ads_forwarded==0 && armed.load()==1 && end_current()==1);
     pass("legacy48 alone neither starts shoulder zoom nor masquerades as full ADS");
 
     for(unsigned selected=0;selected<2;++selected)for(unsigned old=0;old<2;++old) {
-        fixture_now=0;f.begin();put<uint8_t>(f.c.avatar_owner+0x53e88e,static_cast<uint8_t>(old));
-        put<uint8_t>(f.c.avatar_owner+0x53e892,selected==0?4:0);
-        put<uint8_t>(f.c.avatar_owner+0x53e897,selected==1?32:0);
+        fixture_now=0;f.begin();put<uint8_t>(f.c.avatar_owner+0x53e8c6,static_cast<uint8_t>(old));
+        put<uint8_t>(f.c.avatar_owner+0x53e8ca,selected==0?4:0);
+        put<uint8_t>(f.c.avatar_owner+0x53e8cf,selected==1?32:0);
         f.sample();fixture_now=.12;f.sample();CHECK(last()==90*RAD_PER_DEG && f.stats().ads_forwarded==0 && armed.load()==1);
         f.controls(0,true);f.sample(.213f);CHECK(last()==.213f && f.stats().ads_forwarded==1 && end_current()==1);
     }
     pass("mismatched82/125 never acquires shoulder zoom or vetoes native full ADS");
 
     fixture_now=0;f.begin();f.shoulder(true);f.sample();fixture_now=.06;f.sample();const float paired_half=last();
-    put<uint8_t>(f.c.avatar_owner+0x53e88e,1);f.sample();CHECK(last()==paired_half);
+    put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);f.sample();CHECK(last()==paired_half);
     fixture_now=.12;f.sample();CHECK(approximately(last(),lens(90,1.05)));
     f.controls(0,true);f.sample(.271f);CHECK(last()==.271f && f.stats().ads_forwarded==1 && end_current()==1);
     pass("legacy48 changes do not veto the paired shoulder tween; full ADS still wins both flags");
@@ -269,7 +269,7 @@ int main() {
 
     fixture_now=0;f.begin();f.shoulder(true);f.sample();fixture_now=.06;f.sample();
     f.degrees(105);f.sample();CHECK(approximately(last(),lens(105,1.025)));
-    float unchanged_degrees=0;CHECK(value(f.settings+0xac488,unchanged_degrees) && unchanged_degrees==105);
+    float unchanged_degrees=0;CHECK(value(f.settings+0xae4f8,unchanged_degrees) && unchanged_degrees==105);
     fixture_now=.12;f.sample();CHECK(approximately(last(),lens(105,1.05)));
     CHECK(end_current()==1);f.degrees(90);pass("shoulder magnification uses the fresh live TPV setting without changing its source");
 
@@ -308,12 +308,12 @@ int main() {
     uint8_t code_before[64]{};CHECK(read(reinterpret_cast<uint64_t>(synthetic_setter),code_before,64));
     uint64_t start=calls;f.begin();CHECK(calls==start+1 && approximately(last(),1.5707963268f));
     CHECK(f.stats().immediate_applies==1 && armed.load()==1);pass("Begin immediately applies live90 hip FOV through original setter");
-    f.sample();CHECK(approximately(last(),1.5707963268f));float source_value=0;CHECK(value(f.settings+0xac488,source_value) && source_value==90);
+    f.sample();CHECK(approximately(last(),1.5707963268f));float source_value=0;CHECK(value(f.settings+0xae4f8,source_value) && source_value==90);
     CHECK(f.stats().replaced==1 && f.stats().last_native==.785398185f);f.degrees(105);f.sample();CHECK(approximately(last(),105*RAD_PER_DEG));
-    CHECK(value(f.settings+0xac488,source_value) && source_value==105);pass("live105 honored; source settings and native request untouched");
+    CHECK(value(f.settings+0xae4f8,source_value) && source_value==105);pass("live105 honored; source settings and native request untouched");
     for(float valid:{1.0f,179.0f}) {f.degrees(valid);f.sample();CHECK(approximately(last(),valid*RAD_PER_DEG));}
     const uint32_t invalid_bits[]={0,0x43340000,0x7F800000,0x7FC12345};
-    for(uint32_t bits:invalid_bits) {put<uint32_t>(f.settings+0xac488,bits);f.sample(.123f);CHECK(last()==.123f);}
+    for(uint32_t bits:invalid_bits) {put<uint32_t>(f.settings+0xae4f8,bits);f.sample(.123f);CHECK(last()==.123f);}
     f.degrees(90);pass("finite1..179 accepted; invalid source forwards native exactly");
     f.shoulder(true);f.sample(.25f);
     CHECK(approximately(last(),90*RAD_PER_DEG) && f.stats().ads_forwarded==0);
@@ -323,8 +323,8 @@ int main() {
     f.controls();pass("only native controller full ADS forwards native zoom with explicit counter");
     f.controls(2);f.sample();CHECK(approximately(last(),90*RAD_PER_DEG) && armed.load()==1);
     for(uint32_t mask:{1U,3U,4U}) {f.controls(mask);f.sample(.4f);CHECK(last()==.4f && armed.load()==1);}
-    f.controls(2,false,true);f.sample(.41f);CHECK(last()==.41f);f.controls();put<uint8_t>(f.c.avatar_owner+0x53e896,4);f.sample(.42f);CHECK(last()==.42f);
-    put<uint8_t>(f.c.avatar_owner+0x53e896,0);pass("mask2 retains hip FOV; other masks guard and seated states forward");
+    f.controls(2,false,true);f.sample(.41f);CHECK(last()==.41f);f.controls();put<uint8_t>(f.c.avatar_owner+0x53e8ce,4);f.sample(.42f);CHECK(last()==.42f);
+    put<uint8_t>(f.c.avatar_owner+0x53e8ce,0);pass("mask2 retains hip FOV; other masks guard and seated states forward");
     const uint32_t nan_bits=0x7FC12345;float nan=0;std::memcpy(&nan,&nan_bits,4);
     reinterpret_cast<Setter>(callback())(reinterpret_cast<void*>(f.c.camera),nan);CHECK(records[calls-1].bits==nan_bits);
     f.invoke(reinterpret_cast<void*>(f.c.camera+8),nan);CHECK(records[calls-1].camera==reinterpret_cast<void*>(f.c.camera+8) && records[calls-1].bits==nan_bits);
@@ -352,16 +352,16 @@ int main() {
         if(failure==1)put<uint64_t>(f.units+3*8,f.body_object+8);
         if(failure==2)put<uint32_t>(f.descriptor,1);
         if(failure==3)put<uint64_t>(f.c.context,f.c.camera+8);
-        if(failure==4)put<uint64_t>(f.c.game+0x2e287d0,f.c.context+8);
+        if(failure==4)put<uint64_t>(f.c.game+0x300be00,f.c.context+8);
         f.sample(.8f);CHECK(last()==.8f && armed.load()==0);start=calls;CHECK(end_current()==1 && calls==start);
         if(failure==0)put<uint8_t>(f.generations+3,1);
         if(failure==1)put<uint64_t>(f.units+3*8,f.body_object);
         if(failure==2)put<uint32_t>(f.descriptor,0);
         if(failure==3)put<uint64_t>(f.c.context,f.c.camera);
-        if(failure==4)put<uint64_t>(f.c.game+0x2e287d0,f.c.context);
+        if(failure==4)put<uint64_t>(f.c.game+0x300be00,f.c.context);
     }pass("avatar descriptor/body generation/object/current camera lifetime changes disarm and forward");
     f.normal();
-    for(uint64_t address:{f.c.game+0x110bfda,f.c.exe+0x2dd080,f.c.exe+0x2dd070,f.c.exe+0x88}) {
+    for(uint64_t address:{f.c.game+0x128ec4a,f.c.exe+0x2dd360,f.c.exe+0x2dd350,f.c.exe+0x88}) {
         uint8_t old=0;CHECK(value(address,old));put<uint8_t>(address,old^1);fixture_cas_calls=0;
         CHECK(NADSF_Validate(&f.c)==0 && begin_current(&f.c)==0 && fixture_cas_calls==0);put<uint8_t>(address,old);
     }pass("literal callsite getter setter and PE drift refuse before CAS");
@@ -379,7 +379,7 @@ int main() {
     f.begin();start=calls;put<uint64_t>(f.api+0x80,reinterpret_cast<uint64_t>(foreign_setter));CHECK(end_current()==1 && calls==start);
     CHECK(value(f.api+0x80,actual) && actual==reinterpret_cast<uint64_t>(foreign_setter));put<uint64_t>(f.api+0x80,reinterpret_cast<uint64_t>(synthetic_setter));
     pass("End never overwrites a foreign slot owner");
-    f.begin();put<uint32_t>(f.c.avatar_owner+0x53e9c0,0xffffffff);f.controls(2);f.sample();CHECK(approximately(last(),90*RAD_PER_DEG));
+    f.begin();put<uint32_t>(f.c.avatar_owner+0x53e9f8,0xffffffff);f.controls(2);f.sample();CHECK(approximately(last(),90*RAD_PER_DEG));
     CHECK(end_current()==1);pass("no weapon/model generation dependency during pose suspension");
     f.begin();f.sample(.111f);const NADSF_Stats completed=f.stats();f.degrees(105);
     setter_reached=CreateEventW(nullptr,TRUE,FALSE,nullptr);setter_continue=CreateEventW(nullptr,TRUE,FALSE,nullptr);
@@ -440,7 +440,7 @@ int main() {
     CHECK(begin_fird(&f.c,captured)==1 && calls==start+1 && last()==captured && armed.load()==1);
     f.shoulder(true);f.degrees(115);fixture_now=100;f.sample(.111f);CHECK(last()==captured);
     CHECK(approximately(f.stats().source_degrees,72) && f.stats().replaced==1);
-    float untouched_setting=0;CHECK(value(f.settings+0xac488,untouched_setting) && untouched_setting==115);
+    float untouched_setting=0;CHECK(value(f.settings+0xae4f8,untouched_setting) && untouched_setting==115);
     pass("Fird normal4 uses the exact captured projection immediately, without weapon ownership, shoulder scaling or setting edits");
     const uint64_t fird_token=active_generation;f.top(4,3,0);put<uint32_t>(f.c.request+4,f.c.avatar+1);
     f.sample(.222f);CHECK(last()==.222f && armed.load()==1);start=calls;
@@ -478,7 +478,7 @@ int main() {
     CHECK(end_current()==1);CHECK(value(f.api+0x80,actual) && actual==reinterpret_cast<uint64_t>(foreign_setter));
     put<uint64_t>(f.api+0x80,reinterpret_cast<uint64_t>(synthetic_setter));f.c.weapon=saved_weapon;f.degrees(90);
     pass("Fird partial Begin retains cleanup ownership and End preserves foreign pointer replacements without FOV replay");
-    f.normal();const uint64_t normal_input=f.c.request;put<uint8_t>(f.c.avatar_owner+0x53e88e,1);
+    f.normal();const uint64_t normal_input=f.c.request;put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);
     CHECK(begin_fird(&f.c,captured)==1);float input_lens=0;
     CHECK(value(normal_input+0x3C,input_lens) && input_lens==captured);
     for(float zoom_lens:{30*RAD_PER_DEG,12*RAD_PER_DEG,3*RAD_PER_DEG}) {
@@ -562,7 +562,7 @@ int main() {
     f.normal();put<float>(f.c.request+0x3C,NAN);fixture_cas_calls=0;
     CHECK(NADSF_ValidateFird(&f.c)==0 && begin_fird(&f.c,captured)==0 && fixture_cas_calls==0);
     put<float>(f.c.request+0x3C,.7f);
-    for(uint64_t address:{f.c.game+0x110b4db,f.c.game+0x111e3d8,f.c.game+0x111ba5e,f.c.game+0x111ba7a,f.c.game+0x111ba91,f.c.game+0x111bab5}) {
+    for(uint64_t address:{f.c.game+0x128e14b,f.c.game+0x12a11ef,f.c.game+0x129e87e,f.c.game+0x129e89a,f.c.game+0x129e8b1,f.c.game+0x129e8d5}) {
         uint8_t old=0;CHECK(value(address,old));put<uint8_t>(address,old^1);fixture_cas_calls=0;
         CHECK(NADSF_ValidateFird(&f.c)==0 && begin_fird(&f.c,captured)==0 && fixture_cas_calls==0);
         put<uint8_t>(address,old);

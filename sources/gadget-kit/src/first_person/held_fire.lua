@@ -5,6 +5,8 @@ local P=mod.require('src/first_person/compat51.lua')
 local Host=mod
 local M,Adapter={},{}
 Adapter.__index=Adapter
+-- Game code the native helper's Begin checks byte for byte (native_held_fire.cpp candidate witnesses).
+local COLD_WITNESSES={0x87d3ff,0x87d812,0x87d900,0xac2eb1}
 local CONFIG={'game','exe','context','camera','avatar_owner','request','registry','units','generations',
  'body_object','instance','graph','native_world','avatar_index','avatar','body','ttl_ms'}
 local STATS={'generation','deadline_ms','now_ms','seen','forwarded','suppressed_start','suppressed_end','rejected',
@@ -118,7 +120,7 @@ end
 local function normal(s)
  return P.kind(s)=='table'and s.safe==true and s.camera_kind==4 and not s.controller_active and not s.weapon_transition
   and not s.aiming and not s.shoulder_aim and not s.reloading and P.kind(s.flags)=='string'and #s.flags==24
-  and not(flag(s,7,0)or flag(s,11,2)or flag(s,16,5)or flag(s,16,1)or flag(s,10,2))
+  and not(flag(s,7,1)or flag(s,11,3)or flag(s,16,7)or flag(s,16,3)or flag(s,10,3))
 end
 function M.new(b,options)
  options=options or{}
@@ -249,6 +251,14 @@ function M.new(b,options)
   if not loaded then self:pause();return log(h)end
   local done,why
   if not self.handle then
+   -- 26926980 keeps game.dll code pages encrypted until the game first runs them (the 2026-12-08 ship read found
+   -- +0xAC2EB1 unreadable). The helper's Begin would refuse such a page as changed code, so wait instead: no Begin,
+   -- and a later Update tries again (the kit's code warm-up decrypts +0xAC2000; a mission runs the rest).
+   for _,at in ipairs(COLD_WITNESSES)do
+    if not pcall(b._read,b,c.game+at,1)then
+     self:pause();return log(('waiting for game code +0x%X (page not decrypted yet)'):format(at))
+    end
+   end
    done,why=invoke(h,'begin',c)
    self.handle=done==true and why or invoke(h,'owned_handle')
   else done,why=invoke(h,'publish',self.handle,c)end

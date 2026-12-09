@@ -25,12 +25,12 @@ InputFixtureNativeCycle:
  movq %r9,%r13
  movl 0x260(%rsp),%ebx
  movss 0x268(%rsp),%xmm0
- movss %xmm0,0xa0(%rsp)
- movq $0,0x48(%rsp)
+ movss %xmm0,0x90(%rsp)
+ movq $0,0x50(%rsp)
  movq 0x90(%r13),%rax
  movl 12(%r15),%ecx
  xorl %edx,%edx
- leaq 0x111863c(%r14),%r12
+ leaq 0x129b42c(%r14),%r12
  jmp *%r12
 .globl InputFixtureAfter90
 InputFixtureAfter90:
@@ -41,7 +41,7 @@ InputFixtureAfter90:
  movq 0(%r13),%r8
  movl %ebx,%ecx
  movl $50,%edx
- leaq 0x1119a81(%r14),%r12
+ leaq 0x129c881(%r14),%r12
  jmp *%r12
 .globl InputFixtureAfter00
 InputFixtureAfter00:

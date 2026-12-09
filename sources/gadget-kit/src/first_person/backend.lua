@@ -28,7 +28,6 @@ end
 function Backend.new(log, io, alignment, pose)
     return setmetatable({log=log or function() end,io=io,alignment=alignment or (io and io.alignment),
         pose=pose or (io and io.pose),frame_epoch=0,frame_active=false,
-        hold_transition=false,hold_limit=600,holds=0,
         frame_executable_checks={},frame_executable_bases={},frame_game_checks={}}, Backend)
 end
 -- Share only immutable image/code validation within one host update. Epochs
@@ -116,7 +115,7 @@ function Backend:_module(scope)
         if readable then assert(actual==bytes,'Native ADS fingerprint mismatch: '..tostring(check.name))end
     end
     if scope=='entry'then
-        assert(self:_read(base+0x110FCC2,11)==unpack_hex('0f57d2488bcbe8a3860000'),
+        assert(self:_read(base+0x1292AA2,11)==unpack_hex('0f57d2488bcbe8b3860000'),
             'Native ADS warm entry evaluator call changed')
     end
     if self.frame_active then
@@ -150,8 +149,8 @@ function Backend:_map(at,id,limit)
     error('Entity lookup bound reached')
 end
 function Backend:_descriptor(world,id)
-    local index=self:_map(world+0xf1c978,id,1048576)
-    local d=self:_read(world+0xf349e0+index*24,24)
+    local index=self:_map(world+0xf81870,id,1048576)
+    local d=self:_read(world+0xf998d8+index*24,24)
     assert(uint(d,8)==id and d:byte(21)%2==1,'Entity generation unavailable')
     return d
 end
@@ -175,8 +174,8 @@ function Backend:_snapshot(player_only,retiring,pin_player)
     local player=self:_ptr(s.base+g.player)
     assert(self:_u32(player+0x88)>0,'Local player unavailable')
     local light=self:_u32(player+0x3a8)
-    local index=self:_map(s.world+0xf24990,light,1048576)
-    local d=self:_read(s.world+0xf349e0+index*24,24)
+    local index=self:_map(s.world+0xf89888,light,1048576)
+    local d=self:_read(s.world+0xf998d8+index*24,24)
     assert(uint(d,16)==light and d:byte(21)%2==1,'Local player generation unavailable')
     s.avatar=uint(d,8);s.avatar_descriptor=d:sub(1,20)
     assert(valid_id(s.avatar),'Local avatar unavailable')
@@ -190,23 +189,24 @@ function Backend:_snapshot(player_only,retiring,pin_player)
     assert(self:_read(ep,20)==d:sub(1,20),'Avatar descriptor changed')
     s.body=self:_u32(ep+0xc)
     assert(valid_id(s.body),'First-person body unavailable')
-    s.flags_address=owner+0x53e888+ai*0x1240
+    s.flags_address=owner+0x53e8c0+ai*0x1278
     s.flags=self:_read(s.flags_address,24)
     -- Only the optional alignment preparation resolves this UnitRef through
     -- the executable registry; baseline snapshots do not depend on that API.
-    s.viewmodel=self:_u32(owner+0x53e9c0+ai*0x1240)
-    -- Bit 48 is tested by the game's native first-person controller at 12B28AD.
-    s.aiming=s.flags:byte(7)%2==1
-    -- Labelled current-build normal aim sets both82/125 while48 stays clear.
+    s.viewmodel=self:_u32(owner+0x53e9f8+ai*0x1278)
+    -- Role bits (26926980 numbering; Bridge NOTES-core.md shift table: bits >=38 +1 up to ~92, +2 above):
+    -- bit 49 (was 48) is tested by the game's native first-person controller at 12C7B9D.
+    s.aiming=math.floor(s.flags:byte(7)/2)%2==1
+    -- Labelled normal aim (26568081 bits 82/125, now 83/127) while 49 stays clear.
     -- Keep this presentation signal separate from the legacy lifecycle bit;
     -- disagreeing transitions are conservative, and full native ADS wins.
     local bit=PORT51.bit 
-    s.shoulder_aim=not s.controller_active and bit.band(s.flags:byte(11),4)~=0
-        and bit.band(s.flags:byte(16),32)~=0
-    s.seated=bit.band(s.flags:byte(15),4)~=0
+    s.shoulder_aim=not s.controller_active and bit.band(s.flags:byte(11),8)~=0
+        and bit.band(s.flags:byte(16),128)~=0
+    s.seated=bit.band(s.flags:byte(15),16)~=0
     -- The same 24 bytes are mirrored at player-state row+8 (pm+547870, stride
     -- 0x78), where the M1000 reticle reads reload as row byte23 bit1.
-    s.reloading=bit.band(s.flags:byte(16),2)~=0
+    s.reloading=bit.band(s.flags:byte(16),8)~=0
     local player_identity={}
     for _,value in ipairs({s.base,s.context,s.camera,s.world,s.controller,player,light,
         s.avatar_owner,s.avatar_index,s.avatar,s.body,ep}) do
@@ -301,7 +301,7 @@ end
 -- Resolve its live entity descriptor; never discover packs by world proximity.
 function Backend:backpack(s)
     assert(s and s.player_identity and self:_module()==s.base,'Backpack player unavailable')
-    local inventory=self:_ptr(s.base+0x2ce18e8)
+    local inventory=self:_ptr(s.base+0x2ec4b68)
     local index=self:_map(inventory+40,s.avatar)
     local owner=self:_ptr(self:_ptr(inventory+64)+index*8)
     assert(self:_read(owner,20)==s.avatar_descriptor,'Backpack inventory owner changed')
@@ -361,12 +361,12 @@ function Backend:on_foot(s,action)
         assert(PORT51.kind(s.avatar_owner)=='number' and PORT51.kind(s.avatar_index)=='number'
             and s.avatar_index>=0 and s.avatar_index<8 and s.avatar_index==math.floor(s.avatar_index),
             'Bridge control owner unavailable')
-        local flags=s.avatar_owner+0x53e888+s.avatar_index*0x1240
+        local flags=s.avatar_owner+0x53e8c0+s.avatar_index*0x1278
         assert(s.flags_address==flags and self:_read(flags,4)==s.flags:sub(1,4),'Bridge combat controls changed')
-        local state=self:_ptr(s.base+0x2ce1508)
-        local scene=self:_u32(state+0xac29c)
+        local state=self:_ptr(s.base+0x2ec4730)
+        local scene=self:_u32(state+0xae30c)
         if scene~=3 and scene~=4 then return false end
-        assert(self:_u32(state+0xac29c)==scene and self:_ptr(s.base+0x2ce1508)==state
+        assert(self:_u32(state+0xae30c)==scene and self:_ptr(s.base+0x2ec4730)==state
             and self:_read(flags,4)==s.flags:sub(1,4),'Bridge scene or combat controls changed')
         return true
     end)
@@ -528,27 +528,27 @@ function Backend:_invoke_presentation(expected,enabled)
     local game=self:_module();assert(game==current.base,'Presentation game module changed')
     local exe=self:_alignment_executable(Profile.pose)
     for _,check in ipairs({
-        {game,0x833440,'405641564881ec88000000488b05be1bc8014833c448894424683b1570bc60028bf24c8b1577ea4a02450fb6f04488742430'},
-        {game,0x833513,'4869d0401200004869c0b8010000498dbab06a54004c896c24784903d24c897c24704889542458'},
-        {game,0x833540,'4c8daac0e95300498b84ca10010000418bd68b480c488b056cdf4a0244887770894c2434418b4d004c8b481841ff9158060000'},
-        {game,0x833763,'41ff90f8000000488b0557dd4a02488d4c24344084f68bd3490f45cd4533ff4c8b50084533c944897c2420448b01488b0d200a4b02488b0941ff92d0000000'},
-        {game,0x110fffe,'488b0ddb1ebd0141b101450fb6c18bd70f10000f1144247ce8253472ff'},
-        {game,0x11109eb,'418b560441b1014889b424600200'},
-        {game,0x1110a43,'e8f82972ff'},
-        {exe,0x1fb540,'48895c24084889742410574883ec20410fb6f08bfa8bd9e87451eaff4c8b5018b8'},
-        {exe,0x1fb574,'43c78411880001001500000043899c1138000100488b5c24304388b41144000100488b7424384389bc1140000100'},
+        {game,0x8743a0,'405641564881eca8000000488b055efcdf014833c448898424800000003b1565ec7a028bf24c8b15b40d6502450fb6f0448874243089542450'},
+        {game,0x874469,'8bc84c89a424a00000004c69d8781200004869c0b8010000498dba706c54004c89ac24980000004d03da4c89bc2490000000418bd64c895c24604533c04803f8498b84ca1001000048897c24388b480c498d83f8e9530044887770'},
+        {game,0x8744c4,'4889442458488b0510026502894c2440418b8bf8e953004c8b481841ff9158060000'},
+        {game,0x874740,'45397cfe047552418b1cfe85db744a488b058aff6402488b4818488b81200700008bcbffd084c07430488b0570ff6402448bcd488b0dfe2c65024183f10141b8030576f2c6442420008bd34c8b5008488b0941ff9210060000'},
+        {game,0x1292dde,'488b0d9b23c30141b101450fb6c18bd70f10000f1144247ce8a5155eff'},
+        {game,0x12937cb,'418b560441b1014889b424600200'},
+        {game,0x1293823,'e8780b5eff'},
+        {exe,0x1fb490,'48895c24084889742410574883ec20410fb6f08bfa8bd9e8a451eaff4c8b5018b8'},
+        {exe,0x1fb4c4,'43c78411880001001500000043899c1138000100488b5c24304388b41144000100488b7424384389bc1140000100'},
     })do
         local wanted=unpack_hex(check[3]);assert(self:_read(check[1]+check[2],#wanted)==wanted,
             'FP presentation function contract changed')
     end
-    local mode=current.avatar_owner+0x546B20+current.avatar_index*0x1B8
+    local mode=current.avatar_owner+0x546CE0+current.avatar_index*0x1B8
     local before=self:_u8(mode);assert(before==0 or before==1,'Presentation mode is unavailable')
     -- Match native entry/exit callers: owner, avatar ID, enabled, marker1.
     if self.io then
         assert(PORT51.kind(self.io.invoke_presentation)=='function','Presentation fixture invocation unavailable')
         self.io.invoke_presentation(current,enabled)
     else
-        local w=self:_windows();local address=game+0x833440;local r=w.region
+        local w=self:_windows();local address=game+0x8743a0;local r=w.region
         assert(PORT51.number(w.k.NativeADS_Query(w.ffi.cast('const void *',address),r,w.ffi.sizeof(r)))==w.ffi.sizeof(r)
             and r.state==0x1000 and(r.kind==0x1000000 or(r.kind==0x40000 and w.wine
                 and PORT51.number(r.allocation)==game))
@@ -738,17 +738,17 @@ function Backend:renderer_dof_value(getter,setter,setting)
         if not address then local util=PORT51.jit_util ;address=function(fn)return util.funcinfo(fn).addr end end
         local get,set=address(getter),address(setter)
         local base=self:_alignment_executable(Profile.pose)
-        assert(get==base+0x3d43d0 and set==base+0x3d3ff0,'Renderer setting bindings changed')
+        assert(get==base+0x3d5800 and set==base+0x3d5420,'Renderer setting bindings changed')
         local contract=self.renderer_dof_contract
         if not contract or contract.base~=base or contract.get~=getter or contract.set~=setter then
             assert(self:_read(get,8)=='\072\139\209\233\008\253\255\255'
-                and self:_read(set,8)=='\072\139\209\233\136\250\255\255'
-                and self:_read(base+0x3d419a,7)=='\072\139\013\031\055\110\001'
-                and self:_read(base+0x3d420e,9)=='\131\248\004\117\026\065\056\113\008',
+                and self:_read(set,8)=='\072\139\209\233\120\250\255\255'
+                and self:_read(base+0x3d55ca,7)=='\072\139\013\175\180\110\001'
+                and self:_read(base+0x3d563e,9)=='\131\248\004\117\026\065\056\113\008',
                 'Renderer setting observer contract changed')
             contract={base=base,get=getter,set=setter};self.renderer_dof_contract=contract
         end
-        local table_pointer=self:_ptr(base+0x1ab78c0)
+        local table_pointer=self:_ptr(base+0x1ac0a80)
         local header=self:_read(table_pointer,16);local count=uint(header)
         local rows=uint(header,8)+uint(header,12)*U32
         assert(count>0 and count<=4096 and rows>=LOW and rows+count*24<HIGH,'Renderer setting table unavailable')
@@ -770,7 +770,7 @@ function Backend:renderer_dof_value(getter,setter,setting)
             'Renderer Boolean row changed')
         local boolean=row:byte(9);assert(boolean==0 or boolean==1,'Renderer DoF Boolean unavailable')
         assert(self:_read(rows+index*24,24)==row and self:_read(table_pointer,16)==header
-            and self:_ptr(base+0x1ab78c0)==table_pointer,'Renderer DoF table changed during observation')
+            and self:_ptr(base+0x1ac0a80)==table_pointer,'Renderer DoF table changed during observation')
         -- Cache only the lookup location. Every value, key, type and table
         -- identity is reread before and after each observation.
         contract.table_pointer,contract.header,contract.indices[key]=table_pointer,header,index
@@ -1332,6 +1332,69 @@ function Backend:release_body_pose(lease,token)
     return true,'Paired exit body event dispatched'
 end
 
+-- Releasing aim makes the game's aim controller exit the native camera request, and the kit needed two
+-- frames to bring it back (the third-person body and weapon showed in between). That exit only runs while
+-- the controller's "active" byte (controller+4) is set. The runtime calls this once, on the frame the aim
+-- button goes up: the byte is cleared, the game finds nothing to exit a frame later, and the owned native
+-- request simply stays. Only called while the first-person lease is running; otherwise the game's own
+-- aim view would never be left.
+function Backend:keep_aim_view(s)
+    if (Profile.camera or {}).keep_aim_view~=true then return false end
+    if PORT51.kind(s)~='table' or s.safe~=true or s.camera_kind~=6 or s.controller_active~=true or s.seated
+        or PORT51.kind(s.controller)~='number' or PORT51.kind(s.controller_bytes)~='string' or #s.controller_bytes~=6
+        or uint(s.controller_bytes)~=0 or s.controller_bytes:byte(6)~=0 then return false end
+    if self:_read(s.controller,6)~=s.controller_bytes then return false end
+    if self.io then
+        if PORT51.kind(self.io.write_byte)~='function' then return false end
+        self.io.write_byte(s.controller+4,0)
+    else
+        local w=self:_windows();w.ffi.cast('uint8_t *',s.controller)[4]=0
+    end
+    -- The game's own exit would also clear the sight distance it set on aim entry (camera request +0x98,
+    -- a float). Left behind, the pose helper refuses its scope-distance correction (reason 4) and a scoped
+    -- weapon stays where ADS put it: arms 37 cm further forward, gun small and far (live 2026-11-13:
+    -- 0.534 after a kept release, 0 fresh; zeroing it once brought the correction back and it stayed).
+    if PORT51.kind(s.record)=='number'and s.request_local==true then
+        if self.io then
+            if PORT51.kind(self.io.write_bytes)=='function'then self.io.write_bytes(s.record+0x98,'\0\0\0\0')end
+        else
+            local w=self:_windows();w.ffi.cast('uint32_t *',s.record+0x98)[0]=0
+        end
+    end
+    self.aim_view_keeps=(self.aim_view_keeps or 0)+1
+    return true
+end
+
+-- A seated interaction (turning a valve) replaces the native camera request without the game's exit, so
+-- the camera stays linked to the first-person rig and every later camera position lands in the rig's
+-- space. The game's exit detaches it with UnitAPI+0xF0(world = context+0x180, camera unit = context+8)
+-- (game+0x129371e); this makes that one call. The runtime calls it once, when the seated state begins.
+-- Live: the camera's parent went from the rig to none on the same frame.
+function Backend:detach_seated_camera()
+    if (Profile.camera or {}).seated_head~=true then return false end
+    local s=self:player_snapshot()
+    if PORT51.kind(s)~='table'or s.camera_kind~=4 or s.seated~=true or s.request_local~=true
+        or PORT51.kind(s.context)~='number'or PORT51.kind(s.camera)~='number'then return false end
+    local object=self:_ptr(s.camera+0x18)-0x60
+    if self:_read(object+0x1D0,8)==string.rep('\0',8)then return false end
+    local api=self:_ptr(self:_ptr(s.base+0x2ec46e0)+8)
+    local address=self:_ptr(api+0xF0)
+    local world,unit=self:_ptr(s.context+0x180),self:_u32(s.context+8)
+    if self.io then
+        if PORT51.kind(self.io.detach_camera)~='function'then return false end
+        self.io.detach_camera(address,world,unit)
+    else
+        local w=self:_windows();local r=w.region
+        assert(PORT51.number(w.k.NativeADS_Query(w.ffi.cast('const void *',address),r,w.ffi.sizeof(r)))==w.ffi.sizeof(r)
+            and r.state==0x1000 and(r.protect==0x20 or r.protect==0x40 or r.protect==0x80),
+            'Camera detach function is not in an executable page')
+        w.ffi.cast('void (*)(void *,uint32_t)',address)(w.ffi.cast('void *',world),unit)
+    end
+    self.seated_detaches=(self.seated_detaches or 0)+1
+    return true
+end
+
+local ORPHAN_POLLS=4
 function Backend:release(lease)
     if PORT51.kind(lease)=='table'and lease.bootstrap then return self:warm_finish(lease)end
     if PORT51.kind(lease)~='table' or PORT51.kind(lease.origin)~='table' then return false,'Invalid camera lease' end
@@ -1350,26 +1413,44 @@ function Backend:release(lease)
         or (lease.request and top.record~=lease.request) then
         lease.done=true;return true,'Native camera request was replaced'
     end
-    -- Experimental, off unless the runtime enables it. The game keeps our
-    -- kind-6 request alive for the whole weapon put-away/draw inhibit mask, so
-    -- leaving it there keeps the first-person view up instead of cutting to
-    -- the head camera. The pose helper is already disarmed above; the normal
-    -- exit below runs on the first poll after the mask changes. The poll
-    -- bound keeps a stuck mask from holding a retired lease forever.
-    if self.hold_transition==true and (lease.hold_polls or 0)<self.hold_limit then
-        local read,bytes=pcall(function() return self:_read(self:_ptr(top.base+Profile.globals.controller),6) end)
-        if read and uint(bytes)==2 and bytes:byte(5)==0 and bytes:byte(6)==0 then
-            if not lease.hold_polls then self.holds=self.holds+1 end
-            lease.hold_polls=(lease.hold_polls or 0)+1
-            return false,'Holding the first-person view through a weapon transition'
-        end
-    end
     local s,why=self:snapshot()
     if not s then
         local verified,value=pcall(self._snapshot,self,false,origin)
         if verified then s=value else why=value end
     end
-    if not s then return false,'Waiting for owned native request to retire: '..tostring(why) end
+    if not s then
+        -- The request's weapon no longer exists (an expendable launcher is destroyed
+        -- a moment after it fires), so neither snapshot can be taken and nothing else
+        -- retires our request: live, the view then showed empty hands for over five
+        -- seconds. The top request was proven to be exactly ours above, and the
+        -- game's exit looks the weapon up and skips it when it is gone. After the
+        -- same proof on ORPHAN_POLLS consecutive polls (twenty left 0.2 s of empty hands
+        -- live, visibly) with the player unchanged and
+        -- not aiming, exit it.
+        local player=self:player_snapshot()
+        if PORT51.kind(player)=='table'and player.player_identity==origin.player_identity and player.base==origin.base
+            and player.context==origin.context and player.camera_kind==6 and not player.controller_active
+            -- Not during a stim (action mask 64): it also makes the snapshot unavailable, and its native
+            -- view must stay (forcing the exit showed the whole stim in third person, live). Every other
+            -- mask still exits: dropping a support weapon removes the weapon under some other mask, and
+            -- requiring mask 0 left the next weapon invisible (live).
+            and PORT51.kind(player.controller_bytes)=='string'and #player.controller_bytes>=4 and uint(player.controller_bytes)~=64 then
+            lease.orphan_polls=(lease.orphan_polls or 0)+1
+            if lease.orphan_polls>=ORPHAN_POLLS then
+                local called,err=pcall(self._invoke,self,'exit',{base=player.base,context=player.context})
+                if not called then return false,'Native exit pending: '..tostring(err) end
+                local read_ok,after=pcall(function() return self:_top(self:_module()) end)
+                if not read_ok then return false,'Native exit readback pending' end
+                if after.context==player.context and after.camera_kind==6 and after.request_avatar==origin.avatar
+                    and after.request_weapon==origin.weapon then return false,'Native ADS request still present' end
+                lease.done=true
+                self.log('Owned native camera exit acknowledged after its weapon was destroyed')
+                return true,'Native camera exited'
+            end
+        else lease.orphan_polls=nil end
+        return false,'Waiting for owned native request to retire: '..tostring(why)
+    end
+    lease.orphan_polls=nil
     if s.identity~=origin.identity or (lease.request and s.record~=lease.request) then
         return false,'Owner changed; waiting for native request retirement'
     end

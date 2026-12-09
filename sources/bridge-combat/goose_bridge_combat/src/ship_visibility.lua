@@ -3,22 +3,22 @@
 -- Run update/restore on the ordinary game Lua thread. Logical visibility and
 -- animation state remain under game control; normal layout consumes alpha.
 local M = {}
-local STAMP, SETTER = 0x6af322c1, 0x12e0940
+local STAMP, SETTER = 0x6b071448, 0x146bbf0
 local FP = '40574883ec20f30f104144488bf90f2ec17a237521f70100'
 local ABI = 'void (*)(void *, float)'
-local UI, GUI, GAME_STATE = 0x2e28788, 0x2e381c8, 0x2ce1508
-local SHIP, SHIP_INIT, UI_INIT = 0x46d480, 0x4f6bf8, 0x24E334
+local UI, GUI, GAME_STATE = 0x300bdd0, 0x301c128, 0x2ec4730
+local SHIP, SHIP_INIT, UI_INIT = 0x4beb28, 0x5482b0, 0x29B96C
 local ROOTS = {
     -- S+8 is the native ship action/emote wheel, not ship-only chrome.
     -- Its normal tick already owns input and drawing; leave its alpha untouched.
-    {0x76040,0x820}, {0x78470,0xA40},
-    {0x1D00,0x930}, {0x7BE8,0x930}, {0xD170,0x930},
-    {0x7CAF8,0xA40}, {0x7D830,0xA40}, {0x7E568,0x820},
-    {0x7EDD0,0x820}, {0x81950,0x820}, {0x83510,0x820},
-    {0x86660,0x930},
+    {0x76050,0x820}, {0x78480,0xA40},
+    {0x1D00,0x930}, {0x7BF8,0x930}, {0xD180,0x930},
+    {0x7CB08,0xA40}, {0x7D840,0xA40}, {0x7E578,0x820},
+    {0x7EDE0,0x820}, {0x81960,0x820}, {0x83520,0x820},
+    {0x86670,0x930},
     -- Native social update uses 27E68 for the ship name/XP profile.
     -- Chat messages are its sibling at 14498; keep both shared parents visible.
-    {0x27E68-SHIP,0xC60,11},
+    {0x27E70-SHIP,0xC60,11},
 }
 local EXPECTED = FP:gsub('..',function(pair)return string.char(tonumber(pair,16))end)
 local ZERO = string.rep('\0',4)
@@ -68,7 +68,7 @@ function M.new(backend,io)
         assert(integer(game,2^47-1) and game>=65536 and stamp==STAMP,'Unsupported Ship alpha game build')
         if lease and game~=lease.game then retire('Ship alpha module replaced')end
         local state=pointer(game+GAME_STATE)
-        if word(state+0xac29c)~=3 then retire('Waiting for the ship bridge');return nil end
+        if word(state+0xae30c)~=3 then retire('Waiting for the ship bridge');return nil end
         local ui=pointer(game+UI,true)
         if lease and ui~=lease.ui then retire('Ship UI replaced')end
         if ui==0 then retire('Waiting for the Ship UI');return nil end
@@ -161,8 +161,8 @@ function M.new(backend,io)
         return perform(function()
             local s=current()
             if not s then return true end
-            local menu=pointer(s.game+0x2e38160)
-            if word(menu+0x4294)~=0 or word(menu+0x4298)~=0 then
+            local menu=pointer(s.game+0x301c0c0)
+            if word(menu+0x1080c)~=0 or word(menu+0x10810)~=0 then
                 active=false;message='Waiting for normal bridge gameplay';return true
             end
             -- Acknowledged alpha is a one-time lease. Provider changes and

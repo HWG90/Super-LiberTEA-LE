@@ -1,5 +1,5 @@
 -- HD2-Addon: mods/cowboybingus/sentry_aim_retention
-local runtime = (function()
+local PROOF = assert(loadstring("\045\045\032\066\121\116\101\032\112\114\111\111\102\058\032\099\111\109\112\097\114\101\032\114\101\099\111\114\100\101\100\032\103\097\109\101\032\098\121\116\101\115\032\119\105\116\104\032\116\104\101\032\114\117\110\110\105\110\103\032\103\097\109\101\046\032\076\117\097\032\053\046\049\032\097\110\100\032\076\117\097\074\073\084\059\032\110\111\032\070\070\073\044\032\110\111\032\103\108\111\098\097\108\115\046\010\045\045\032\114\101\097\100\040\097\100\100\114\101\115\115\044\032\099\111\117\110\116\041\032\114\101\116\117\114\110\115\032\097\032\115\116\114\105\110\103\032\111\102\032\101\120\097\099\116\108\121\032\099\111\117\110\116\032\098\121\116\101\115\044\032\111\114\032\110\105\108\032\119\104\101\110\032\097\110\121\032\111\102\032\116\104\101\109\032\105\115\032\117\110\114\101\097\100\097\098\108\101\046\010\045\045\032\114\111\119\115\032\061\032\123\032\123\032\114\118\097\044\032\098\121\116\101\115\032\125\044\032\046\046\046\032\125\046\032\065\110\032\117\110\114\101\097\100\032\114\111\119\032\105\115\032\110\101\118\101\114\032\097\032\112\097\115\115\046\010\108\111\099\097\108\032\080\032\061\032\123\125\010\010\045\045\032\039\112\114\111\118\101\110\039\032\119\104\101\110\032\111\110\101\032\114\111\119\032\109\097\116\099\104\101\115\059\032\039\100\105\102\102\101\114\115\039\044\032\114\118\097\032\119\104\101\110\032\101\118\101\114\121\032\114\111\119\032\119\097\115\032\114\101\097\100\032\097\110\100\032\110\111\110\101\032\109\097\116\099\104\101\115\059\032\101\108\115\101\032\039\119\097\105\116\105\110\103\039\046\010\102\117\110\099\116\105\111\110\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\098\097\115\101\044\032\114\111\119\115\041\010\032\032\032\032\108\111\099\097\108\032\117\110\114\101\097\100\032\061\032\035\114\111\119\115\032\061\061\032\048\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\114\111\119\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\103\111\116\032\061\032\114\101\097\100\040\098\097\115\101\032\043\032\114\111\119\115\091\105\093\091\049\093\044\032\035\114\111\119\115\091\105\093\091\050\093\041\010\032\032\032\032\032\032\032\032\105\102\032\116\121\112\101\040\103\111\116\041\032\126\061\032\039\115\116\114\105\110\103\039\032\111\114\032\035\103\111\116\032\126\061\032\035\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\117\110\114\101\097\100\032\061\032\116\114\117\101\010\032\032\032\032\032\032\032\032\101\108\115\101\105\102\032\103\111\116\032\061\061\032\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\114\101\116\117\114\110\032\039\112\114\111\118\101\110\039\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\117\110\114\101\097\100\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\100\105\102\102\101\114\115\039\044\032\114\111\119\115\091\049\093\091\049\093\010\101\110\100\010\010\045\045\032\118\097\108\117\101\115\032\061\032\123\032\123\032\110\097\109\101\044\032\098\097\115\101\044\032\114\111\119\115\032\125\044\032\046\046\046\032\125\046\010\045\045\032\039\114\101\097\100\121\039\032\124\032\039\111\102\102\039\044\032\110\097\109\101\044\032\114\118\097\032\040\097\032\118\097\108\117\101\032\100\105\102\102\101\114\115\041\032\124\032\039\119\097\105\116\105\110\103\039\044\032\110\097\109\101\032\040\102\105\114\115\116\032\118\097\108\117\101\032\115\116\105\108\108\032\117\110\114\101\097\100\041\046\010\102\117\110\099\116\105\111\110\032\080\046\102\101\097\116\117\114\101\040\114\101\097\100\044\032\118\097\108\117\101\115\041\010\032\032\032\032\108\111\099\097\108\032\119\097\105\116\105\110\103\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\118\097\108\117\101\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\115\116\097\116\101\044\032\114\118\097\032\061\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\118\097\108\117\101\115\091\105\093\091\050\093\044\032\118\097\108\117\101\115\091\105\093\091\051\093\041\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\100\105\102\102\101\114\115\039\032\116\104\101\110\032\114\101\116\117\114\110\032\039\111\102\102\039\044\032\118\097\108\117\101\115\091\105\093\091\049\093\044\032\114\118\097\032\101\110\100\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\119\097\105\116\105\110\103\039\032\116\104\101\110\032\119\097\105\116\105\110\103\032\061\032\119\097\105\116\105\110\103\032\111\114\032\118\097\108\117\101\115\091\105\093\091\049\093\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\119\097\105\116\105\110\103\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\044\032\119\097\105\116\105\110\103\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\114\101\097\100\121\039\010\101\110\100\010\010\114\101\116\117\114\110\032\080\010", '=byte_proof.lua'))(); local PROOF_VALUES = {{'emulation_sentinel', 'game', {{0x18F4FD, "\139\005\037\059\233\002\137\065\016\072\139\070\008\068\137\096\088"}, {0x1AB89F, "\072\139\079\008\139\005\127\119\231\002\137\065\016\233\185\000\000\000"}, {0x4D0F84, "\059\021\158\032\181\002\117\015\184\255\255\255\255\059\192\015\149\192"}}}; {'exe_actor_pools', 'exe', {{0x811F2E, "\072\141\005\139\132\192\001\076\141\004\074\065\139\201\073\193\224\006"}, {0x814B4E, "\072\139\021\107\088\192\001\073\139\205\137\061\034\231\191\001"}, {0x8202D4, "\072\141\013\229\160\191\001\072\141\020\128\073\141\004\080\072\193\224\006"}}}; {'exe_filter_properties', 'exe', {{0x8088D4, "\072\139\005\101\221\006\002\072\133\192\116\013\072\139\128\000\001\000\000"}, {0x810F6F, "\076\139\005\202\086\006\002\015\022\218\065\015\040\208\015\041\093\080"}, {0x811283, "\076\139\029\182\083\006\002\072\141\077\224\073\139\254\076\141\085\224"}}}; {'exe_units', 'exe', {{0x8871A, "\072\137\005\151\129\163\001\072\141\149\216\001\000\000\065\184\088\001\000\000"}, {0x896AE, "\072\139\061\003\114\163\001\076\139\053\060\116\163\001\072\133\255"}, {0xA065F, "\072\139\053\082\002\162\001\139\217\072\141\142\208\000\000\000"}}}; {'exe_world_slots', 'exe', {{0x80885B, "\072\141\005\238\039\006\002\072\139\012\001\072\139\001\072\131\196\032"}, {0x82238B, "\072\141\005\190\140\004\002\072\139\012\001\072\139\001\255\080\112"}, {0x82456A, "\072\141\013\223\106\004\002\072\139\012\010\072\133\192\116\033"}}}; {'extra_2861d70', 'exe', {{0x8088BB, "\072\141\005\110\039\006\002\072\139\012\001\072\139\065\032\072\131\193\032"}, {0x81A470, "\072\141\005\185\011\005\002\072\139\012\001\072\139\065\032\072\131\193\032"}, {0x8224D3, "\076\141\045\086\139\004\002\068\139\191\100\001\000\000\051\246"}}}; {'game_behavior', 'game', {{0xC629C, "\072\139\013\205\232\223\002\198\068\036\040\000\139\080\008\243\015\017\092\036\032"}, {0x187C7E, "\072\139\013\235\206\211\002\065\184\248\148\046\013\139\080\008"}, {0x18F8AB, "\072\139\013\190\082\211\002\065\184\248\148\046\013\139\080\008"}}}; {'game_clock', 'game', {{0xBC62A, "\072\139\005\007\129\224\002\072\059\072\024\119\006\184\001\000\000\000"}, {0xC50CA, "\072\139\005\103\246\223\002\072\139\087\008\072\139\072\024\072\137\138\144\000\000\000"}, {0xD70FC, "\072\139\005\053\214\222\002\072\129\193\064\075\076\000\072\059\072\024"}}}; {'game_mode', 'game', {{0x39CA3B, "\072\139\005\142\128\178\002\072\139\217\131\120\008\000\015\132\144\000\000\000"}, {0x4DAF84, "\072\139\013\069\155\158\002\232\128\233\070\000\133\192\117\007"}, {0x4DB03A, "\072\139\005\143\154\158\002\131\120\008\000\118\006\131\120\064\004"}}}; {'game_physics_world', 'game', {{0x4F1652, "\072\139\013\095\142\177\002\072\193\239\032\255\210\051\210\072\141\140\036\208\000\000\000"}, {0x554857, "\072\139\013\090\092\171\002\255\208\072\139\087\080\072\139\200"}, {0x55D05C, "\072\139\013\085\212\170\002\076\139\064\008\065\255\080\096\255\198"}}}; {'game_scheduler', 'game', {{0xB26451, "\072\137\021\096\094\079\002\065\139\205\015\031\068\000\000\068\137\056"}, {0xB2D555, "\076\137\037\092\237\078\002\072\139\206\068\137\167\000\222\171\003"}, {0x177C416, "\072\139\061\155\254\137\001\065\059\113\004\015\131\178\000\000\000"}}}; {'game_target_faction', 'game', {{0x196AA7, "\076\139\053\106\230\210\002\051\210\069\139\142\088\032\001\000"}, {0x4D0F9B, "\072\139\005\118\065\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024"}, {0x4DA4EE, "\072\139\013\035\172\158\002\065\139\208\068\139\145\088\032\001\000"}}}; {'game_targeting', 'game', {{0x4D485B, "\072\139\005\046\009\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024"}, {0x4DD3BC, "\072\139\045\205\125\158\002\139\064\008\137\068\036\072\072\139\006"}, {0x4EB178, "\076\139\005\017\160\157\002\051\201\072\137\116\036\056\069\139\136\088\001\000\000"}}}; {'game_trigger', 'game', {{0x4E613D, "\076\139\029\076\233\157\002\069\139\067\048\069\139\075\056\068\015\175\203"}, {0x56FBDA, "\072\139\029\175\078\149\002\072\139\249\068\139\067\020\068\059\067\048"}, {0x59A199, "\072\137\005\240\168\146\002\072\141\131\232\161\240\000\072\137\005\130\167\146\002"}}}; {'game_turret', 'game', {{0x12A533, "\072\139\005\150\172\217\002\065\139\215\068\139\072\048\068\139\080\056"}, {0x4D4F1B, "\072\139\005\174\002\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024"}, {0x4DB733, "\072\139\021\150\154\158\002\051\201\072\137\116\036\056\068\139\074\048"}}}; {'game_weapon', 'game', {{0x1CE715, "\072\139\013\036\106\207\002\069\139\199\068\139\073\056\068\139\081\064"}, {0x339CFC, "\072\139\021\061\180\184\002\069\051\192\068\139\074\056\068\139\082\064"}, {0x33FD7C, "\072\139\021\189\083\184\002\069\051\192\068\139\074\056\068\139\082\064"}}}}; local PROOF_CODE_VALUES = {{'extra_1f3020', 'exe', {{0x1F2F60, "\064\083\072\131\236\032\072\099\218\232\226\214\234\255\072\139\200"}}}; {'extra_6c9a50', 'game', {{0x700810, "\064\087\065\087\072\131\236\040\059\021\010\040\146\002\069\015\182\249"}}}; {'extra_761700', 'game', {{0x79AD50, "\072\137\076\036\008\083\085\086\087\065\087\072\131\236\032\076\137\100\036\088"}}}; {'extra_826bc0', 'exe', {{0x82AB10, "\051\192\076\141\005\247\007\004\002\015\031\128\000\000\000\000"}}}; {'extra_87bb20', 'exe', {{0x8806F0, "\072\139\196\243\015\017\088\032\137\072\008\085\083\086\087\065\084"}}}; {'extra_87bb80', 'exe', {{0x880750, "\072\141\021\185\168\254\001\065\129\228\000\128\000\000\051\246"}}}; {'extra_e69780', 'game', {{0xF2B4B0, "\072\137\108\036\024\086\065\086\065\087\072\131\236\048\072\139\005\179\191\249\001"}}}; {'witness_0x1f2f60', 'exe', {{0x1F2F60, "\064\083\072\131\236\032\072\099\218\232\226\214\234\255\072\139\200"}}}; {'witness_0x700810', 'game', {{0x700810, "\064\087\065\087\072\131\236\040\059\021\010\040\146\002\069\015\182\249"}}}; {'witness_0x82ab10', 'exe', {{0x82AB10, "\051\192\076\141\005\247\007\004\002\015\031\128\000\000\000\000"}}}; {'witness_0x880750', 'exe', {{0x880750, "\072\141\021\185\168\254\001\065\129\228\000\128\000\000\051\246"}}}; {'witness_0xf2b4b0', 'game', {{0xF2B4B0, "\072\137\108\036\024\086\065\086\065\087\072\131\236\048\072\139\005\179\191\249\001"}}}}; local PROOF_KNOWN; local function PROOF_CHECK(read, bases) if PROOF_KNOWN then return unpack(PROOF_KNOWN, 1, 4) end; local values = {}; for i = 1, #PROOF_VALUES do local v = PROOF_VALUES[i]; values[i] = {v[1], bases[v[2]], v[3]} end; local verdict, name, rva = PROOF.feature(read, values); local module = 'game.dll'; for i = 1, #PROOF_VALUES do if PROOF_VALUES[i][1] == name and PROOF_VALUES[i][2] == 'exe' then module = 'helldivers2.exe' end end; local result = {verdict, name, rva, module}; if verdict ~= 'waiting' then PROOF_KNOWN = result end; return verdict, name, rva, module end; local PROOF_RETRY = 60; local function PROOF_WAIT(env, again) local previous = rawget(env, 'update'); if type(previous) ~= 'function' then return false end; local left, hook = PROOF_RETRY; hook = function(...) if left > 0 then left = left - 1; if left == 0 then if rawget(env, 'update') == hook then rawset(env, 'update', previous) end; again() end end; return previous(...) end; rawset(env, 'update', hook); return true end; local PROOF_CODE_KNOWN = {}; local function PROOF_CODE(read, bases, name) local known = PROOF_CODE_KNOWN[name]; if known then return known[1], known[2], known[3] end; for i = 1, #PROOF_CODE_VALUES do local v = PROOF_CODE_VALUES[i]; if v[1] == name then local state, rva = PROOF.value(read, bases[v[2]], v[3]); local module = v[2] == 'exe' and 'helldivers2.exe' or 'game.dll'; if state ~= 'waiting' then PROOF_CODE_KNOWN[name] = {state, rva or v[3][1][1], module} end; return state, rva or v[3][1][1], module end end; error('PROOF_CODE: no code value ' .. tostring(name), 2) end; local runtime = (function()
 -- bingus_runtime.lua, version 1: the core of Bingus Shared Runtime.
 -- Canonical copy: github.com/CowboyBingus/BingusSharedRuntime, runtime/bingus_runtime.lua.
 --
@@ -524,14 +524,14 @@ function memory.new(runtime)
         return module_hash(runtime, windows, module)
     end
 
-    -- build: {exe_sha256, game_sha256}. true, or false and why.
-    function api.verify_build(build)
+    -- Byte proof (PROOF_CHECK, the option's prelude; no file hash): true; false, why (a value differs, or no
+    function api.verify_build()  -- game modules); nil, why while a row is unreadable: ask again later.
         local exe, game = api.module(nil), api.module('game.dll')
         if not exe or not game then return false, 'game modules unavailable' end
-        if api.module_hash(exe) ~= build.exe_sha256 or api.module_hash(game) ~= build.game_sha256 then
-            return false, 'unsupported game build'
-        end
-        return true
+        local verdict, name, rva, module = PROOF_CHECK(api.read, {exe = exe, game = game})
+        if verdict == 'ready' then return true end
+        if verdict == 'off' then return false, format('game code differs: %s (%s+0x%X)', name, module, rva) end
+        return nil, 'game code not readable yet: ' .. tostring(name)
     end
 
     return api
@@ -777,7 +777,7 @@ return function(runtime, memory)
     -- handle resolves to this unit.
     local function actor_entry(exe,actor,unit)
         local world_index=math.floor(actor/0x40000000)
-        local pool=exe+0x2411200+64*(math.floor(actor/0x10000000)%4+10*world_index)
+        local pool=exe+0x241a3c0+64*(math.floor(actor/0x10000000)%4+10*world_index)
         local h=api.read(pool,56);if not h then return nil end
         local layout=word_at(h,28);local stride=layout%65536
         local identity=math.floor(layout/65536)%256;local offset=math.floor(layout/0x1000000)
@@ -793,9 +793,9 @@ return function(runtime, memory)
     end
     -- The actor's physics body, checked against the actor and the unit.
     local function actor_body(exe,e,actor,unit)
-        local world_slot=exe+0x2861d88+176*e.world_index;local world=read_pointer(world_slot)
+        local world_slot=exe+0x286b050+192*e.world_index;local world=read_pointer(world_slot)
         if not world then return false end
-        local bodies=read_pointer(world+24);local body_index=bit.band(word_at(e.record,20),0xffffff)
+        local bodies=read_pointer(world+24);local body_index=bit.band(word_at(e.record,24),0xffffff)
         if not bodies or body_index>=262144 then return false end
         local address=bodies+160*body_index;local body=api.read(address,160)
         if not body or word_at(body,144)~=actor or word_at(body,148)~=unit then return false end
@@ -805,7 +805,7 @@ return function(runtime, memory)
     -- The body's collision filter: true and its name word, or nil without a
     -- valid property table.
     local function filter_name(exe,e)
-        local properties=read_pointer(exe+0x286d338);if not properties then return nil end
+        local properties=read_pointer(exe+0x2876640);if not properties then return nil end
         local count=word_at(api.read(properties+248,4),0);local names=read_pointer(properties+256)
         local filter=bit.band(word_at(e.body,108),127)
         if not count or count>128 or filter>=count or not names then return nil end
@@ -818,7 +818,7 @@ return function(runtime, memory)
         return api.read(e.pool,56)==e.h and api.read(e.entry+e.identity,4)==e.key
             and api.read(e.entry+e.offset,40)==e.record and read_pointer(e.world_slot)==e.world
             and read_pointer(e.world+24)==e.bodies and api.read(e.address,160)==e.body
-            and read_pointer(exe+0x286d338)==e.properties and read_pointer(e.properties+256)==e.names
+            and read_pointer(exe+0x2876640)==e.properties and read_pointer(e.properties+256)==e.names
             and word_at(api.read(e.properties+248,4),0)==e.count and api.read(e.names+4*e.filter,4)==name
     end
     function api.actor_filter(exe,actor,unit)
@@ -831,11 +831,11 @@ return function(runtime, memory)
     -- Once per session: aim_data keeps the bound natives (across a pause too).
     function api.bind(game,exe)
         -- Signatures and entity/record identity are checked before each call.
-        local flag = ffi.cast('sentry_aim_retention_fn',game+0x6c9a50)
-        local replicate = ffi.cast('sentry_aim_replicate_fn',game+0xe698e0)
-        local mode = ffi.cast('sentry_aim_fire_mode_fn',game+0x761700)
-        local world_id = ffi.cast('sentry_aim_world_id_fn',exe+0x826d60)
-        local raycast = ffi.cast('sentry_aim_raycast_fn',exe+0x87bcc0)
+        local flag = ffi.cast('sentry_aim_retention_fn',game+0x700810)
+        local replicate = ffi.cast('sentry_aim_replicate_fn',game+0xf2b4b0)
+        local mode = ffi.cast('sentry_aim_fire_mode_fn',game+0x79ad50)
+        local world_id = ffi.cast('sentry_aim_world_id_fn',exe+0x82ab10)
+        local raycast = ffi.cast('sentry_aim_raycast_fn',exe+0x8806f0)
         local function ptr(address)
             return assert(api.pointer(api.read(address,8)),'Pose pointer unavailable')
         end
@@ -873,8 +873,8 @@ return function(runtime, memory)
         local function set_speed(entity,speed,offset,hash)
             local id=word_at(api.read(entity+8,4),0)
             assert(id,'Turret entity unavailable')
-            if id==word_at(api.read(game+0x2e3f0d0,4),0) then return end
-            local manager=read_pointer(game+0x2ce1f30)
+            if id==word_at(api.read(game+0x3023028,4),0) then return end
+            local manager=read_pointer(game+0x2ec51d0)
             local h=manager and api.read(manager+0x28,20)
             local count=manager and word_at(api.read(manager+0x14,4),0)
             assert(h and count,'Turret registry unavailable')
@@ -912,8 +912,8 @@ return function(runtime, memory)
             terrain_path=function(unit,origin,target,target_unit)
                 -- The native ray workers use this scheduler. Query only after
                 -- consumption, using private inputs/output; never enqueue work.
-                local scheduler=api.pointer(api.read(game+0x2e38988,8))
-                local world=api.pointer(api.read(game+0x2e271f8,8))
+                local scheduler=api.pointer(api.read(game+0x301c2b8,8))
+                local world=api.pointer(api.read(game+0x300a4b8,8))
                 if not scheduler or not world or uint(scheduler)~=0 then return nil end
                 if not api.read_into(scheduler+0x40008,288,jobs) then return nil end
                 for i=0,23 do if jobs[3*i+2]~=1 then return nil end end
@@ -921,7 +921,7 @@ return function(runtime, memory)
                 -- (exe+0x2861d70, 0xb0 apart) without a check; the slot can be
                 -- empty while the world is listed (crash 2026-10-30 23:11).
                 local id=tonumber(world_id(world))
-                if id<4 and not api.pointer(api.read(exe+0x2861d70+0xb0*id,8)) then return nil end
+                if id<4 and not (api.pointer(api.read(exe+0x286b030+0xc0*id,8)) and api.pointer(api.read(exe+0x286b038+0xc0*id,8))) then return nil end
                 return api.cast_terrain(raycast,id,unit,origin,target,target_unit,
                     function(actor,owner)return api.actor_filter(exe,actor,owner)end)
             end,
@@ -931,7 +931,7 @@ return function(runtime, memory)
                 -- The path to the unit's object is kept per unit while the unit
                 -- table, the unit's generation, its slot and the object's unit
                 -- id stay the same.
-                local units=ptr(exe+0x1ab76f8)
+                local units=ptr(exe+0x1ac08b8)
                 local p=poses[unit]
                 if not (p and p.units==units and api.read(p.generations+p.index,1)==p.generation
                     and ptr(p.slot)==p.object and uint(p.object+8)==unit) then
@@ -985,25 +985,25 @@ local function nonzero(b) return f(b,0)~=0 or f(b,4)~=0 or f(b,8)~=0 end
 local function fromhex(h) return (h:gsub('..',function(p)return string.char(tonumber(p,16))end)) end
 -- Resource identity and BehaviorComponent defaults from this build's data.
 local profiles={
-    [fromhex('701de358cfd685ef')]={name='Gatling',behavior=214,fire_gate={pause=16,resume=4}},
-    [fromhex('bb26ba7638e4cd37')]={name='Machine gun',behavior=313,fire_gate={pause=14,resume=3}},
-    [fromhex('a8a8ffcf360f0756')]={name='Laser cannon',behavior=309},
-    [fromhex('c6e986dc68950737')]={name='Rocket',behavior=611},
-    [fromhex('582896febac30c82')]={name='Flamethrower',behavior=208},
-    [fromhex('742dce3b2e81a051')]={name='Mortar',behavior=320},
-    [fromhex('8b2f0938183a05b2')]={name='EMS mortar',behavior=324},
+    [fromhex('701de358cfd685ef')]={name='Gatling',behavior=222,fire_gate={pause=16,resume=4}},
+    [fromhex('bb26ba7638e4cd37')]={name='Machine gun',behavior=321,fire_gate={pause=14,resume=3}},
+    [fromhex('a8a8ffcf360f0756')]={name='Laser cannon',behavior=317},
+    [fromhex('c6e986dc68950737')]={name='Rocket',behavior=634},
+    [fromhex('582896febac30c82')]={name='Flamethrower',behavior=216},
+    [fromhex('742dce3b2e81a051')]={name='Mortar',behavior=328},
+    [fromhex('8b2f0938183a05b2')]={name='EMS mortar',behavior=332},
 }
 -- EMS mortar uses the same mechanism, with its own resource/profile identity.
 M.profiles=profiles
 local signatures={
-    {0x6c9a50,'405741574883ec283b1572567702450fb6f94c8b15878461'},
+    {0x700810,'405741574883ec283b150a289202450fb6f94c8b1567497c'},
     -- Build 26088801 never runs its two turret speed setters (0x105cf00,
     -- 0x105cff0) in play: their code pages stay unreadable, so their bytes can
     -- never be checked. api.bind does their work itself and calls only the
     -- routine they end with, which queues the field for replication; it is
     -- checked here in full (221 bytes, through its ret).
-    {0xe698e0,'48896c241856415641574883ec30488b05c3a8e7014d8bf0448bfa8be9488b700880be1d300000000f85a000000048897c2458488b7e1081f9ff7f00000f84860000004c8b0d9e7be70148895c2450498b4140488b9868010000498b4138ff5008488bc88bd5ffd385c07e588b074803c0896c242044897c24244c897424280f104424200f1144c7088b07ffc0890780be1c3000000074073d000800007525488b1e488b05177ce701488bcbff5070488bd7e8294c0000488b05027ce701488bcbff5078488b5c2450488b7c2458488b6c24604883c430415f415e5ec3'},
-    {0x761700,'48894c24085355565741574883ec20'},
+    {0xf2b4b0,'48896c241856415641574883ec30488b05b3bff9014d8bf0448bfa8be9488b700880be1d300000000f85a000000048897c2458488b7e1081f9ff7f00000f84860000004c8b0de691f90148895c2450498b4140488b9868010000498b4138ff5008488bc88bd5ffd385c07e588b074803c0896c242044897c24244c897424280f104424200f1144c7088b07ffc0890780be1c3000000074073d000800007525488b1e488b057792f901488bcbff5070488bd7e8e94c0000488b056292f901488bcbff5078488b5c2450488b7c2458488b6c24604883c430415f415e5ec3'},
+    {0x79ad50,'48894c24085355565741574883ec20'},
 }
 M.signatures=signatures
 -- The field decoders, for the tests.
@@ -1128,7 +1128,7 @@ end
 -- entity's identity bytes. The authority byte is checked on every check.
 local function entity_guards(api,game,reg,e)
     local guards={}
-    for _,g in ipairs({{game+0x2ce1ef0,reg.tmb},{game+0x2ce18f0,reg.bmb},{game+0x2ce1f30,reg.rmb},
+    for _,g in ipairs({{game+0x2ec5190,reg.tmb},{game+0x2ec4b70,reg.bmb},{game+0x2ec51d0,reg.rmb},
         {reg.tm+360,reg.th:sub(53,60)},{reg.tm+376,reg.th:sub(69,76)},{reg.tm+384,reg.th:sub(77,84)},
         {reg.ep+8*e.index,e.pointer},{e.address,e.key}}) do
         guard(api,guards,g[1],g[2])
@@ -1140,7 +1140,7 @@ end
 -- restoring a sentry, so it stays apart from the sentry's guards.
 local function locate_target(api,game,id)
     local scratch={}
-    local fm=need_pointer(api,need(api,game+0x2ce1e78,8))
+    local fm=need_pointer(api,need(api,game+0x2ec5118,8))
     local fi=lookup(api,fm,73808,id,131072,scratch)
     if not fi or fi==0xffffffff then return nil end
     assert(fi<16384,'Target faction index out of range')
@@ -1153,9 +1153,9 @@ end
 -- The firing layout of a Gatling or machine gun: weapon and trigger slots, the
 -- fire nodes, the native selection clock and their guards.
 local function locate_fire(api,game,e)
-    local clock_root=need(api,game+0x2ce14f8,8)
-    local selection_guards={};guard(api,selection_guards,game+0x2ce14f8,clock_root)
-    local wm=need_pointer(api,need(api,game+0x2ce1ea0,8))
+    local clock_root=need(api,game+0x2ec4738,8)
+    local selection_guards={};guard(api,selection_guards,game+0x2ec4738,clock_root)
+    local wm=need_pointer(api,need(api,game+0x2ec5140,8))
     local guards={}
     local wi=lookup(api,wm,48,e.id,32768,guards)
     assert(wi and wi~=0xffffffff and wi<16384,'Weapon data unavailable')
@@ -1167,14 +1167,14 @@ local function locate_fire(api,game,e)
     assert(count>0 and count<=24,'Invalid sentry fire nodes')
     local nodes={}
     for i=0,count-1 do nodes[i]=u(record,120+4*i) end
-    guard(api,guards,game+0x2ce1ea0,need(api,game+0x2ce1ea0,8))
-    local cmb=need(api,game+0x2ce1810,8);local cm=need_pointer(api,cmb)
-    guard(api,guards,game+0x2ce1810,cmb)
+    guard(api,guards,game+0x2ec5140,need(api,game+0x2ec5140,8))
+    local cmb=need(api,game+0x2ec4a90,8);local cm=need_pointer(api,cmb)
+    guard(api,guards,game+0x2ec4a90,cmb)
     local ci=lookup(api,cm,40,e.id,32768,guards)
     assert(ci and ci~=0xffffffff and ci<16384,'Weapon trigger unavailable')
     -- The trigger array and its manager are guards too: the trigger's address is kept.
     local triggers=need(api,cm+88,8);guard(api,guards,cm+88,triggers)
-    return {wm=wm,cm=cm,wm_header=wm+48,cm_header=cm+40,clock_root_address=game+0x2ce14f8,
+    return {wm=wm,cm=cm,wm_header=wm+48,cm_header=cm+40,clock_root_address=game+0x2ec4738,
         guards=guards,selection_guards=selection_guards,clock_root=clock_root,
         clock_address=need_pointer(api,clock_root)+24,node_address=wr+216,nodes=nodes,count=count,
         mode_address=mode_address,trigger_address=need_pointer(api,triggers)+ci,
@@ -1198,7 +1198,7 @@ local function locate(api,game,reg,e)
     local ca=component(api,reg.rm,88,ri,16,16,guards)
     local i=e.index
     local L={index=i,pointer=e.pointer,address=e.address,key=e.key,guards=guards,profile=e.profile,
-        behavior_address=ba,control_address=ca,runtime_address=reg.rt+208*i,network_address=reg.nt+24*i,
+        behavior_address=ba,control_address=ca,runtime_address=reg.rt+220*i,network_address=reg.nt+24*i,
         behavior=ffi.new('uint32_t[40]'),control=ffi.new('uint32_t[4]'),runtime=ffi.new('uint32_t[8]'),
         network=ffi.new('uint32_t[6]')}
     L.bytes={behavior=ffi.cast('uint8_t *',L.behavior),control=ffi.cast('uint8_t *',L.control),
@@ -1327,7 +1327,7 @@ end
 local function roots(c,game)
     if c.game~=game then
         c.game=game
-        c.at={tm=game+0x2ce1ef0,bm=game+0x2ce18f0,rm=game+0x2ce1f30}
+        c.at={tm=game+0x2ec5190,bm=game+0x2ec4b70,rm=game+0x2ec51d0}
     end
     return c.at
 end
@@ -1455,7 +1455,7 @@ end
 local MISSION_EVERY=2*RESCAN
 local function in_mission(api,game,c)
     local b,k=c.buf,c.kept
-    if c.mode_game~=game then c.mode_game,c.mode_global=game,game+0x2ce1850 end
+    if c.mode_game~=game then c.mode_game,c.mode_global=game,game+0x2ec4ad0 end
     if not api.read_into(c.mode_global,8,b.mode_at) then return nil end
     local lo,hi=b.mode_at[0],b.mode_at[1]
     if lo==0 and hi==0 then return false end
@@ -2053,13 +2053,13 @@ local function bind_natives(api,game,exe)
         ready=native_code(api,game+s[1],fromhex(s[2]),'Unsupported native sentry setter') and ready
     end
     if not ready then return nil end
-    local pose_signature=fromhex('40534883ec204863dae8e2d5eaff488bc84c8b0041ff90e8')
+    local pose_signature=fromhex('40534883ec204863dae8e2d6eaff488bc84c8b0041ff90e8')
     assert(exe,'Unsupported engine pose getter')
-    ready=native_code(api,exe+0x1f30e0,pose_signature,'Unsupported engine pose getter')
+    ready=native_code(api,exe+0x1f2f60,pose_signature,'Unsupported engine pose getter')
     for _,s in ipairs({
-        {0x826d60,'33c04c8d05a7b203020f1f800000000049390cc0740cffc083f80475f3'},
-        {0x87bcc0,'488bc4f30f11582089480855535657415441554156415748'},
-        {0x87bd20,'488d152960fe014181e40080000033f644896424680fae5c24508b4c24500fbae90f894c24500fae54245083ff047205448bfeeb0c4869cfb00000004c8b7c1120'},
+        {0x82ab10,'33c04c8d05f70704020f1f800000000049390cc0740cffc083f80475f3'},
+        {0x8806f0,'488bc4f30f11582089480855535657415441554156415748'},
+        {0x880750,'488d15b9a8fe014181e40080000033f644896424400fae5c24608b4c24600fbae90f894c24600fae54246083ff047205448beeeb0d488d0c7f48c1e1064c8b6c11'},
     }) do
         ready=native_code(api,exe+s[1],fromhex(s[2]),'Unsupported terrain query') and ready
     end
@@ -2171,13 +2171,15 @@ return M
 
 end)()
 local install_loader = (function()
-return function(create_api,patch,build,runtime)
-    if rawget(_G,'SentryAimRetention') then return end
-    local state={revision=build.revision,active=false,updates=0,polls=0,
+local install_loader
+-- waited: {state, api} of a start that waits for the byte proof (PROOF_WAIT calls this again).
+install_loader=function(create_api,patch,build,runtime,waited)
+    if rawget(_G,'SentryAimRetention')~=(waited and waited.state) then return end
+    local state=waited and waited.state or {revision=build.revision,active=false,updates=0,polls=0,
         observed=0,holding=0,holds=0,releases=0,late_aim=0,records={},
         fire_paused=0,fire_pauses=0,fire_resumes=0,fire_records={},reselections=0,selections=0,engaged=false}
     rawset(_G,'SentryAimRetention',state)
-    local api,game,exe,last_log,guard
+    local api,game,exe,last_log,guard,proof_why
     -- The last clearance query of a fire record.
     local function log_query(file,r)
         local q=r.query
@@ -2313,8 +2315,10 @@ return function(create_api,patch,build,runtime)
         -- The runtime's build check hashes each module file at most once per
         -- session for every mod on the runtime: 'game modules unavailable' or
         -- 'unsupported game build'.
-        api=create_api()
-        assert(api.verify_build(build))
+        api=waited and waited.api or create_api()
+        local verified,reason=api.verify_build(build)
+        if verified==nil then proof_why=reason;return 'waiting' end
+        if not verified then error(reason,0) end
         game,exe=api.module('game.dll'),api.module(nil)
         assert(type(update)=='function','Game update unavailable')
         -- The previous update runs outside pcall, so its errors reach the game
@@ -2323,8 +2327,17 @@ return function(create_api,patch,build,runtime)
         guard.install()
     end)
     if not ok then report(tostring(why),false,true);return end
+    if why=='waiting' then
+        local status='waiting: '..tostring(proof_why)..'; checking again every 60 updates'
+        if waited then state.status=status else report(status,false,true) end
+        local proof=waited or {state=state,api=api}
+        if not PROOF_WAIT(_G,function() install_loader(create_api,patch,build,runtime,proof) end) then
+            report(tostring(proof_why)..' and no game update to wait in',false,true)
+        end
+        return
+    end
     report('waiting_for_sentries',false,true)
 end
-
+return install_loader
 end)()
-install_loader(function() return create_api(runtime, runtime_write.extend(runtime_memory.new(runtime))) end, patch, {revision = 'data-v8.7-26568081', exe_sha256 = 'B434F6F326B7759978265F5863EF72E3C5EDD4AA5315CC1EF4B640D204EAE0BB', game_sha256 = '08B756F535CDB9BDD1B4953FBA53C3DFACD25730A155EA6593E5DE63211ACF5F'}, runtime)
+install_loader(function() return create_api(runtime, runtime_write.extend(runtime_memory.new(runtime))) end, patch, {revision = 'data-v8.7.1-26926980', exe_sha256 = 'C9F27F28B4BBCD856819930B4EB4DB47B7E4CC812532E8E1D81264D3EB5C24B6', game_sha256 = 'CFFB44CBDD24C1EA0681EB81337EA5C15A9DBC19523A5E6711E9ACE3DB2CA46F'}, runtime)

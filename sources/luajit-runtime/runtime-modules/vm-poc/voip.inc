@@ -31,7 +31,7 @@ static uintptr_t voip_client(lua_State *L){
 }
 static uintptr_t voip_room(lua_State *L){
     uint64_t id=voip_hex(L,1);HD2Environment *e=environment(L);
-    uintptr_t manager=voip_pointer(L,e->voip_host.image_base+0x28605f8);uint32_t count;
+    uintptr_t manager=voip_pointer(L,e->voip_host.image_base+0x28697b8);uint32_t count;
     voip_read(L,voip_offset(L,manager,0x88),&count,4);
     if(count>1048576)luaL_error(L,"SteamVoip room count exceeds limit");
     if(count){
@@ -75,11 +75,11 @@ static int voip_broken_host(lua_State *L){
 static int voip_select(lua_State *L,int input){
     uintptr_t client=voip_client(L);int selected=lua_toboolean(L,2),one=lua_gettop(L)>2;
     uint64_t id=one?voip_hex(L,3):0;HD2Environment *e=environment(L);
-    uintptr_t fn=e->voip_host.image_base+(input?(one?0x7d2020:0x7d1fb0):(one?0x7d1f30:0x7d1ec0));
+    uintptr_t fn=e->voip_host.image_base+(input?(one?0x7d5b90:0x7d5b20):(one?0x7d5aa0:0x7d5a30));
     if(e->voip_host.callable(e->voip_host.context,fn)!=1)
         return luaL_error(L,"SteamVoip selection function is not callable");
     if(one){
-        if(e->voip_host.callable(e->voip_host.context,e->voip_host.image_base+0x7d3d10)!=1)
+        if(e->voip_host.callable(e->voip_host.context,e->voip_host.image_base+0x7d7880)!=1)
             return luaL_error(L,"SteamVoip native member lookup is unavailable");
         ((void(HD2_NATIVE_ABI *)(void *,unsigned char,uint64_t))fn)((void *)client,(unsigned char)selected,id);
     }else ((void(HD2_NATIVE_ABI *)(void *,unsigned char))fn)((void *)client,(unsigned char)selected);
@@ -98,7 +98,7 @@ static void voip_module(lua_State *L,const char *name){
 }
 static int voip_views_registration(lua_State *L,HD2Environment *e){
     const HD2VoipHost *h=&e->voip_pending;
-    if(h->write(h->context,h->image_base+0x28605f8,&e->voip_manager,8)!=1)
+    if(h->write(h->context,h->image_base+0x28697b8,&e->voip_manager,8)!=1)
         return luaL_error(L,"SteamVoip native manager store refused");
     e->voip_host=*h;e->voip_ready=1;
     voip_module(L,"SteamVoipRoom");callback(L,"members",voip_room_members);callback(L,"broken_members",voip_broken_members);lua_pop(L,1);

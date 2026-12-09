@@ -21,15 +21,15 @@ print('Action placement profiles: 13 passed')
 
 local function decode(s)return(s:gsub('%x%x',function(h)return string.char(tonumber(h,16))end))end
 local cases={
- {15,4,'0a0200000000040000200000000000000000000000000000','crouch'},
- {16,4,'0a0200000000040000200000000000000000000000000000','crouch'},
- {47,60,'0a0200000000040000400000000000000000000000000000','prone'},
- {48,56,'0a0200000000040000400000000000000000000000000000','prone'},
- {16,4,'0a0200000000040001200200000000000000000000000000','slide'},
- {16,4,'0a0200000000040000200200000000000000000000000000','slide'},
- {45,37,'0a0200000000040001400000200000000000000000000000','dive'},
- {48,56,'0a0200000000040000400000200000000000000000000000','dive'},
- {59,67,'0a0200000000040000000000000000000000000000000000','idle'}}
+ {15,4,'0a0200000000080000400000000000000000000000000000','crouch'},
+ {16,4,'0a0200000000080000400000000000000000000000000000','crouch'},
+ {47,60,'0a0200000000080000800000000000000000000000000000','prone'},
+ {48,56,'0a0200000000080000800000000000000000000000000000','prone'},
+ {16,4,'0a0200000000080002400400000000000000000000000000','slide'},
+ {16,4,'0a0200000000080000400400000000000000000000000000','slide'},
+ {45,37,'0a0200000000080002800000800000000000000000000000','dive'},
+ {48,56,'0a0200000000080000800000800000000000000000000000','dive'},
+ {59,67,'0a0200000000080000000000000000000000000000000000','idle'}}
 for _,c in ipairs(cases)do
  local s={l1=c[1],l3=c[2],stance_flags=decode(c[3]),action_resource='4D1C334D294DFA97',action_verified=true}
  assert(A.select(s)==c[4],c[4]);s.action_resource='foreign';assert(A.select(s)=='idle')
@@ -49,14 +49,14 @@ assert(not A.valid({x=0,y=0,z=0,yaw=90.1}))
 
 -- Live 2026-10-19: moving/transitioning crouch used these bridge variants.
 for _,pair in ipairs({{16,3},{20,3},{25,5},{16,4},{15,4}})do
- local f=string.rep('\0',9)..string.char(0x20)..string.rep('\0',14)
+ local f=string.rep('\0',9)..string.char(0x40)..string.rep('\0',14)
  local sample={l1=pair[1],l3=pair[2],stance_flags=f,action_resource='4D1C334D294DFA97',action_verified=true}
  assert(A.select(sample)=='crouch');sample.action_verified=false;assert(A.select(sample)=='idle')
 end
 print('Bridge crouch blends and unverified-resource rejection: 10 passed')
 
 for _,pair in ipairs({{47,33},{47,22},{48,22},{48,50}})do
- local flags=string.rep('\0',9)..string.char(0x40)..'\0\0'..string.char(0x20)..string.rep('\0',11)
+ local flags=string.rep('\0',9)..string.char(0x80)..'\0\0'..string.char(0x80)..string.rep('\0',11) -- 26926980 role bits
  assert(#flags==24)
  local sample={l1=pair[1],l3=pair[2],stance_flags=flags,action_resource='4D1C334D294DFA97',action_verified=true}
  assert(A.select(sample)=='dive');sample.stance_flags=flags:sub(1,12)..'\0'..flags:sub(14);assert(A.select(sample)=='prone')

@@ -17,7 +17,7 @@ static std::atomic<uint64_t> seen{0},forwarded{0},replaced{0},immediate_applies{
 static uint64_t slot=0,slot_image=0,generation_counter=0,owned_generation=0,retired_generation=0;
 static std::atomic<uint64_t> return_address{0};
 static bool possible=false;
-static constexpr uint32_t SETTER=0x2df740,CALL=0xe9ac4b;
+static constexpr uint32_t SETTER=0x2dfab0,CALL=0xf5c7cb;
 enum Error:uint32_t { OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4,
     CODE_MISMATCH=5,API_MISMATCH=6,OWNER_MISMATCH=7,UNIT_MISMATCH=8,PIN_FAILED=9,
     SLOT_NOT_WRITABLE=10,CAS_MISMATCH=11,CAS_FAULT=12,CLEANUP_PENDING=13,
@@ -134,13 +134,13 @@ static bool owner(Policy& p,bool capture) {
     const auto& c=p.c;uint64_t ctx=0,camera=0,avatar_owner=0,controller=0,descriptor=0,registry=0,units=0,generations=0,object=0;
     uint32_t count=0,capacity=0;uint8_t d[20]{},flags[24]{},controls[6]{},generation=0,confirmed=0;uint64_t confirmed_object=0;
     const uint32_t index=c.body&0x3fffff;
-    if(!pointer(c.game+0x2e287d0,ctx) || ctx!=c.context || !pointer(ctx,camera) || camera!=c.camera
-        || !pointer(c.game+0x2ce1ee0,avatar_owner) || avatar_owner!=c.avatar_owner
-        || !pointer(c.game+0x2e381a8,controller) || !read(controller,controls,6)
+    if(!pointer(c.game+0x300be00,ctx) || ctx!=c.context || !pointer(ctx,camera) || camera!=c.camera
+        || !pointer(c.game+0x2ec5180,avatar_owner) || avatar_owner!=c.avatar_owner
+        || !pointer(c.game+0x301c108,controller) || !read(controller,controls,6)
         || !value(avatar_owner+0x6C,count) || count==0 || count>8 || c.avatar_index>=count
         || !pointer(avatar_owner+0x110+static_cast<uint64_t>(c.avatar_index)*8,descriptor) || !read(descriptor,d,20)
-        || !read(avatar_owner+0x53e888+static_cast<uint64_t>(c.avatar_index)*0x1240,flags,24)
-        || !pointer(c.exe+0x1ab76f8,registry) || !value(registry+0x98,capacity) || capacity==0 || capacity>0x400000 || index>=capacity
+        || !read(avatar_owner+0x53e8c0+static_cast<uint64_t>(c.avatar_index)*0x1278,flags,24)
+        || !pointer(c.exe+0x1ac08b8,registry) || !value(registry+0x98,capacity) || capacity==0 || capacity>0x400000 || index>=capacity
         || !pointer(registry+0xA0,generations) || !value(generations+index,generation) || generation!=static_cast<uint8_t>(c.body>>22)
         || !pointer(registry+0x88,units) || !pointer(units+static_cast<uint64_t>(index)*8,object)
         || !value(generations+index,confirmed) || confirmed!=generation
@@ -180,7 +180,7 @@ static bool provider(const NADSB_Config&,uint64_t&,uint64_t&,uint64_t&);
 // verified native ADS constructor. No engine query or property getter is called.
 static int weapon_parameters(Policy& p,bool capture,uint32_t* indices) {
     uint64_t pool=0,buckets=0,descriptors=0,rows=0,d=0;uint32_t cap=0,empty=0,mult=0,index=0;
-    if(!pointer(p.c.game+0x2ce1bf8,pool) || !pointer(pool+0x278,buckets)
+    if(!pointer(p.c.game+0x2ec4e90,pool) || !pointer(pool+0x278,buckets)
         || !value(pool+0x280,cap) || !value(pool+0x284,empty) || !value(pool+0x288,mult)
         || !cap || cap>1048576 || (cap&(cap-1)) || empty==p.c.weapon
         || !pointer(pool+0x290,descriptors) || !pointer(pool+0x298,rows))return -1;
@@ -302,27 +302,27 @@ static bool cas(uint64_t expected,uint64_t desired,uint64_t& observed) {
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool binary_contract(const NADSB_Config& c) {
-    if(!image(c.game,0x6af322c1,0x3382000) || !image(c.exe,0x6af2d5e6,0x29fe000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
     if(!bytes(c.game+CALL,"41ff13")
         || !bytes(c.exe+SETTER,"48895c24084889742410574883ec404c8b11498bd94c8bca418bf8448bc249c1e920488d542460488bf141ff5238")
-        || !bytes(c.exe+0x2df6b0,"418bc048c1e0208bca480bc1c3")
-        || !bytes(c.exe+0x66a170,"405383b9a8000000004c8bda48897c2418488bd9c744241000000000")
-        || !bytes(c.exe+0x2df830,"e94b9c3800")
-        || !bytes(c.exe+0x669480,"48895c2408574883ec200fb60133ff488bd984c0743e3c2e752f8bd34533c02bd1e89abcfaff48c1e82069c895e9d15b"))return reject(CODE_MISMATCH)!=0;
+        || !bytes(c.exe+0x2dfa20,"418bc048c1e0208bca480bc1c3")
+        || !bytes(c.exe+0x66ce30,"405383b9a8000000004c8bda48897c2418488bd9c744241000000000")
+        || !bytes(c.exe+0x2dfba0,"e99bc53800")
+        || !bytes(c.exe+0x66c140,"48895c2408574883ec200fb60133ff488bd984c0743e3c2e752f8bd34533c02bd1e89ab6faff48c1e82069c895e9d15b"))return reject(CODE_MISMATCH)!=0;
     return true;
 }
 static bool provider(const NADSB_Config& c,uint64_t& system,uint64_t& object,uint64_t& table) {
     uint64_t root=0,vt=0,lookup=0,apply=0,query=0,pack=0,getter=0,apis=0,hash_api=0,hash=0;
-    return pointer(c.game+0x2ce1618,root) && pointer(root+0x18,system)
-        && pointer(system+0xDC8,object) && pointer(object,vt) && vt==c.exe+0x1715c40
-        && pointer(vt+0x38,lookup) && lookup==c.exe+0x66a170
-        && pointer(vt+0x28,apply) && apply==c.exe+0x2ad330
-        && pointer(system+0xDD8,query) && query==c.exe+0x2873ac0
-        && pointer(query+0x28,pack) && pack==c.exe+0x2df6b0
-        && pointer(system+0xDE8,table) && table==c.exe+0x2873b18
-        && pointer(table+8,getter) && getter==c.exe+0x2df7b0
-        && pointer(c.game+0x2ce14c8,apis) && pointer(apis+0xC0,hash_api)
-        && pointer(hash_api+0x28,hash) && hash==c.exe+0x2df830;
+    return pointer(c.game+0x2ec4898,root) && pointer(root+0x18,system)
+        && pointer(system+0xDC8,object) && pointer(object,vt) && vt==c.exe+0x171e1b0
+        && pointer(vt+0x38,lookup) && lookup==c.exe+0x66ce30
+        && pointer(vt+0x28,apply) && apply==c.exe+0x2ad530
+        && pointer(system+0xDD8,query) && query==c.exe+0x287cde0
+        && pointer(query+0x28,pack) && pack==c.exe+0x2dfa20
+        && pointer(system+0xDE8,table) && table==c.exe+0x287ce38
+        && pointer(table+8,getter) && getter==c.exe+0x2dfb20
+        && pointer(c.game+0x2ec46e0,apis) && pointer(apis+0xC0,hash_api)
+        && pointer(hash_api+0x28,hash) && hash==c.exe+0x2dfba0;
 }
 static bool contract(const NADSB_Config& c,Setter& setter,uint64_t& address) {
     if(!binary_contract(c))return false;
@@ -332,8 +332,8 @@ static bool contract(const NADSB_Config& c,Setter& setter,uint64_t& address) {
 #if defined(NADSB_FIXTURE)
     if(target!=reinterpret_cast<uint64_t>(fixture_target))return reject(API_MISMATCH)!=0;
 #else
-    if(target!=c.exe+SETTER || !executable(c.exe+0x2df6b0) || !executable(c.exe+0x66a170)
-        || !executable(c.exe+0x2ad330))return reject(API_MISMATCH)!=0;
+    if(target!=c.exe+SETTER || !executable(c.exe+0x2dfa20) || !executable(c.exe+0x66ce30)
+        || !executable(c.exe+0x2ad530))return reject(API_MISMATCH)!=0;
 #endif
     if(!executable(target))return reject(API_MISMATCH)!=0;
     setter=reinterpret_cast<Setter>(target);return true;

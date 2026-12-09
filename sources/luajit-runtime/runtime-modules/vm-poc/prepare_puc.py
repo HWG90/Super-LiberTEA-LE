@@ -2,8 +2,8 @@
 
 The bridge calls these entries directly on a dedicated PUC host thread so that
 original native callbacks run unchanged. Most come from the engine's LuaApi
-table at EXE RVA 0x286f710 (lua.h order; slots in comments). lua_newthread is
-not in that table: 0x796980 inlines luaE_newthread (0xb8-byte allocation,
+table at EXE RVA 0x2878a20 (lua.h order; slots in comments). lua_newthread is
+not in that table: 0x79a4b0 inlines luaE_newthread (0xb8-byte allocation,
 thread tag 8, pushed at L->top). Prefixes must be identical in the on-disk
 evidence image and the live mapped capture.
 """
@@ -11,20 +11,20 @@ from pathlib import Path
 import struct
 
 ROOT=Path(__file__).resolve().parent
-RAW='/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin'
-MAPPED='/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin'
-TABLE=0x286f710
+RAW='/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin'
+MAPPED='/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin'
+TABLE=0x2878a20
 # (field, rva, LuaApi slot or None)
-ENTRIES=[('gettop',0x796ab0,13),('settop',0x796ac0,14),('pushvalue',0x796d00,15),('remove',0x796b20,16),
-    ('insert',0x796b70,17),('replace',0x796bc0,18),('checkstack',0x796840,19),('iscfunction',0x796d80,23),
-    ('type',0x796d30,25),('rawequal',0x796e60,28),('tonumber',0x796f60,30),('toboolean',0x797020,32),
-    ('tolstring',0x797050,33),('objlen',0x7970f0,34),('tocfunction',0x797170,35),('touserdata',0x7971a0,36),
-    ('topointer',0x797200,38),('pushnil',0x797270,39),('pushnumber',0x797290,40),('pushlstring',0x7972d0,42),
-    ('pushcclosure',0x797410,46),('pushboolean',0x7974e0,47),('pushlightuserdata',0x797500,48),
-    ('gettable',0x797550,50),('getfield',0x797580,51),('rawget',0x7975f0,52),('rawgeti',0x797630,53),
-    ('createtable',0x797670,54),('newuserdata',0x798200,55),('getmetatable',0x7976e0,56),('settable',0x7977c0,58),
-    ('setfield',0x7977f0,59),('rawset',0x797860,60),('rawseti',0x797900,61),('setmetatable',0x7979d0,62),
-    ('pcall',0x797bf0,65),('error',0x7980e0,73),('next',0x7980f0,74),('newthread',0x796980,None)]
+ENTRIES=[('gettop',0x79a5e0,13),('settop',0x79a5f0,14),('pushvalue',0x79a830,15),('remove',0x79a650,16),
+    ('insert',0x79a6a0,17),('replace',0x79a6f0,18),('checkstack',0x79a370,19),('iscfunction',0x79a8b0,23),
+    ('type',0x79a860,25),('rawequal',0x79a990,28),('tonumber',0x79aa90,30),('toboolean',0x79ab50,32),
+    ('tolstring',0x79ab80,33),('objlen',0x79ac20,34),('tocfunction',0x79aca0,35),('touserdata',0x79acd0,36),
+    ('topointer',0x79ad30,38),('pushnil',0x79ada0,39),('pushnumber',0x79adc0,40),('pushlstring',0x79ae00,42),
+    ('pushcclosure',0x79af40,46),('pushboolean',0x79b010,47),('pushlightuserdata',0x79b030,48),
+    ('gettable',0x79b080,50),('getfield',0x79b0b0,51),('rawget',0x79b120,52),('rawgeti',0x79b160,53),
+    ('createtable',0x79b1a0,54),('newuserdata',0x79bd30,55),('getmetatable',0x79b210,56),('settable',0x79b2f0,58),
+    ('setfield',0x79b320,59),('rawset',0x79b390,60),('rawseti',0x79b430,61),('setmetatable',0x79b500,62),
+    ('pcall',0x79b720,65),('error',0x79bc10,73),('next',0x79bc20,74),('newthread',0x79a4b0,None)]
 IMAGE_BASE=0x140000000
 
 def prepare():

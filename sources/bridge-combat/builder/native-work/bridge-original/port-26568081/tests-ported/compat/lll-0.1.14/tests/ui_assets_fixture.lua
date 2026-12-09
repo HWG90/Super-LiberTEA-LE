@@ -134,3 +134,18 @@ test('materials and atlas queue together and accepted holds never repeat',functi
     f.packages=true;f.clock.now=f.clock.now+.002;f:tick();eq(f.owner:status(),'Ready');eq(f.native,2)
     yes(f.owner.load_profile.elapsed<.3)
 end)
+
+-- 26568081 .2: while the view cannot start (Photo Mode, a fixed pose, a ship menu) the status carries the view's own
+-- reason, not 'Waiting for solo bridge gameplay' (since .12 other players are no gate; the wait read as one).
+test('an ineligible view reports its own reason (.2)',function()
+    for _,mode in ipairs({'photo','pose','menu'})do
+        local f=fixture()
+        if mode=='photo'then f.view.photo=true;f.view.can_start=false;f.view.reason='Photo Mode camera is active'
+        elseif mode=='pose'then f.view.fixed_pose=true;f.view.can_start=false;f.view.reason='Photo Mode owns a fixed pose'
+        else f.view.menu_closed=false;f.view.can_start=false;f.view.reason='Ship menu is open'end
+        f:tick(3);eq(f.owner:status(),f.view.reason);eq(f.native,0)
+    end
+end)
+test('an ineligible view without a reason keeps the gameplay wait (.2)',function()
+    local f=fixture();f.view.can_start=false;f:tick();eq(f.owner:status(),'Waiting for solo bridge gameplay');eq(f.native,0)
+end)

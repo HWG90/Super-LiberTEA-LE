@@ -1,38 +1,38 @@
 {
   "id": "goose_temporary_unlocks",
-  "version": "0.5.42-shear.1-cffi-26568081",
+  "version": "0.5.44-released.10-cffi-26926980",
   "upstream_first_person": "Native ADS Camera Test 0.1.49-test",
-  "steam_build": 26568081,
-  "ported_from": 26251122,
-  "port_date": "2026-11-11",
-  "evidence": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/maps/gadget-kit",
+  "steam_build": 26926980,
+  "ported_from": 26568081,
+  "port_date": "2026-12-08",
+  "evidence": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/maps/gadget-kit",
   "game_dll": {
-    "stamp": "0x6AF322C1",
-    "size_of_image": "0x3382000",
-    "note": "code below 0x988000 unchanged, +0x30 to 0xABC690, +0x160 above (0xC0F380 +0x170); .rdata constants +0x10; .data globals unchanged; witnesses re-derived from the 26568081 capture"
+    "stamp": "0x6B071448",
+    "size_of_image": "0x356E000",
+    "note": "recompiled and relinked: no address or section offset kept; .data at 0x2674000 (was 0x24B5000); several structures grew"
   },
   "executable": {
-    "stamp": "0x6AF2D5E6",
-    "size_of_image": "0x29FE000",
-    "note": "code +0x30..+0xE0 per block; engine API tables except the Unit API table moved -0x10; 5 witnesses on uncaptured pages are predicted"
+    "stamp": "0x6B06E80F",
+    "size_of_image": "0x2A07000",
+    "note": "relinked: .text +0x8000, later sections +0x9000; engine API root 0x2870240 -> 0x2879550; Package API lost two slots"
   },
   "native_rebinding_pending": false,
   "live_activation_verified": false,
   "visual_acceptance_pending": true,
   "helpers": {
-    "alignment": "8e0af36233bd38b0f6d9d056fa97215e1ad450885be1d6a18a2987fa9b47d85b",
-    "editor": "5ea05817ad56e38db9b68a717bc95328ac957b561eb795d3d4c686c02e37d9b5",
-    "fov": "764664986628d25db5fb0d9f6202fb62c63b79eb0f522caa34ffeded267fd872",
-    "blur": "c18c221e2cc6cad56fc79e851eb13ed2ba9600251d93239fde4b7f87546c6a9d",
-    "camera": "46e3ba382419818aaa34569fb3a677887ddd2928d2b5666de784fb9c13e4c616",
-    "near": "d9ac0249f950e13d90b5b734459133c9aeded3bcca69d0329203643dc2d30f93",
-    "heldfire": "4553a768a13450c5834d97c845984a427df6c7326dc497b7c0be5bc7dbee807c"
+    "alignment": "734b54138b062375394047d313721a30ba061ec383fa66f2453cb4975b4de8d6",
+    "editor": "10dc35a4daacd6e9cb2423452483395b2fe2c814152de5239d7f4e6159241b38",
+    "fov": "f35d76686fe672c9c67e4f7098469481d6bdb0b3d2deb63e82ce61004505eb72",
+    "blur": "a92048962137a016f4397c5189e2fe87f64c711bd566002be1486ad969a5fed6",
+    "camera": "39683525badbabe8621de0bf05866fcb1a5e878874c592faf2767825abf41641",
+    "near": "4966721c108678d0b311b4c99116b9ba8496471f26570769526e47ed4e2a8734",
+    "heldfire": "fc009f62c792f143ab127ad9bb93000b6599e2dc9df798f7f30e744961eb1c02"
   },
   "guarded_reads": {
-    "guarded_reads_218dbf400f24f282.dll": "218dbf400f24f28285bef0a7e87a158d56d6ea3f8bd770d2e74ea9dcf3ba8972"
+    "guarded_reads_4420de594e8f0613.dll": "4420de594e8f06131cd8eeb5fd0b24a39f05c6001f3722809cb9d94e9470877d"
   },
   "nativeinfo": {
-    "port51/hd2_nativeinfo_f375fc4798c33ad5.dll": "LLL 26568081 hd2_nativeinfo from builds/26568081/lll/native (used only when the host has not preloaded hd2_nativeinfo)"
+    "port51/hd2_nativeinfo_24c4dc507c3399f8.dll": "LLL 26926980 hd2_nativeinfo from builds/26926980/lll/native (used only when the host has not preloaded hd2_nativeinfo)"
   },
   "hotkey_input": "engine keyboard and token-owned shared input adapter",
   "prior_version_live_activation": "0.5.32 loaded; native ADS entry user accepted; exit remained jarring in weapon and whole view",
@@ -204,7 +204,64 @@
     "status": "Offline validated experimental trial; native nonzero-steering ordering and live FPS/behavior remain unqualified."
   },
   "evidence_images_sha256": {
-    "exe-26568081.bin": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
-    "game-26568081.dll": "90387ef491b52dc07dc7cec3393220b1cf41557740aebb9b1ac70641dd1f3fa3"
+    "exe-26926980.bin": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
+    "game-26926980.dll": "6d332f282d4bcc4b9573f770b3d196de2975abb83379f0ae411ccb7ee8749b4c"
+  },
+  "port_summary": {
+    "status_line": "Port state: 248 byte witnesses match the 26926980 images at their new place; 79 keep their 26568081 value because the new images give no proof yet or the code around them changed, and the feature behind each of those refuses on this build. Carried: Unlocks, equipment persistence, Passive AI, Health hold. Waiting for a check in the running game: ammo hold, no reload, Rapid Vent, mission timer, Extraction, objectives, Spawner, Loadout Editor, stratagem slots, Armory additions, True First Person.",
+    "witnesses": {
+      "total": 358,
+      "operand": 32,
+      "masked*": 1,
+      "masked": 126,
+      "unresolved": 73,
+      "same": 112,
+      "ambiguous": 14
+    },
+    "addresses": {
+      "total": 353,
+      "masked": 117,
+      "same": 92,
+      "ambiguous": 4,
+      "unresolved": 56,
+      "data-high": 51,
+      "data-xref": 15,
+      "data-hand": 5,
+      "operand": 12,
+      "masked*": 1
+    },
+    "plan": {
+      "files": 70,
+      "offset": 144,
+      "literal": 629,
+      "witness": 147,
+      "stamp": 104,
+      "pin": 10,
+      "files_keeping_a_26568081_value": 27
+    },
+    "verify": {
+      "match": 248,
+      "kept": 79,
+      "miss": 0,
+      "native_bytes_checked": 60,
+      "native_match": 40,
+      "native_kept": 20,
+      "native_mismatch": 0
+    },
+    "tests": {
+      "lua_suites": "29 pass, 7 fail under luajit + lua5.1; the same 7 fail on the unported tree (5 need ffi under lua5.1; tests/native_recovery_bridge.lua fails on both VMs)",
+      "lua_compile": "88 files, 0 failures",
+      "first_person_runner": "exit 0",
+      "native_fixtures": "12 groups: 11 pass; input: NADSE_ValidateInput refuses the real 26926980 capture (error 5), because the input pins are not carried"
+    },
+    "closed_features": {
+      "inventory": "player inventory row grew 48 -> 56 bytes: ammo hold, no reload, Rapid Vent",
+      "state": "mission timer pins unresolved",
+      "extraction": "pin 0x57A29B unresolved; Extraction stratagem type 152 -> 166",
+      "objectives": "0x5DC365, 0x5E17B4, 0x5E95E4 unresolved",
+      "spawner": "guard functions changed; pickup record 0x370 -> 0x390; Backpack slot 6 -> 8",
+      "armory": "mission loadout record 0x16C0 -> 0x1768; M.unchecked",
+      "first_person": "camera, input, editor, held fire and Unit API functions recompiled (stack frame of game 0x1118370 grew 0x10; held-fire flag masks changed); exe pages 0x3c1000, 0x3d3000-0x3d4000 never captured on the old side"
+    }
   }
 }

@@ -26,6 +26,12 @@ STAGE3={int(k,16):int(v,16)for k,v in stage3['constants'].items()}
 mapping={k:STAGE3.get(v,v)for k,v in mapping.items()}
 for k,v in STAGE3.items():mapping.setdefault(k,v)
 STAGE3_WITNESS={bytes.fromhex(k):bytes.fromhex(v)for k,v in stage3['witnesses'].items()}
+# 26568081 -> 26926980: fourth stage over the result
+stage4=json.loads((ROOT/'docs/first-person-26926980-migration.json').read_text())
+STAGE4={int(k,16):int(v,16)for k,v in stage4['constants'].items()}
+mapping={k:STAGE4.get(v,v)for k,v in mapping.items()}
+for k,v in STAGE4.items():mapping.setdefault(k,v)
+STAGE4_WITNESS={bytes.fromhex(k):bytes.fromhex(v)for k,v in stage4['witnesses'].items()}
 E=Path('/home/goose/Documents/ChatGPT/Linux HD2/native-work/evidence')
 pairs=[((E/'game-pre1020.dll').read_bytes(),(E/'game-26088801.dll').read_bytes(),report['game_code']),((Path('/home/goose/Applications/HellForge/mods-retired/localappdata-1019/LocalAppData/LinksLinkToMemory/r6_reload_exe_20261017.bin')).read_bytes(),(E/'exe-26088801.bin').read_bytes(),report['exe_code'])]
 def witness(raw):
@@ -36,7 +42,8 @@ def witness(raw):
    if old[a:a+len(raw)]==raw:hits.add(new[b:b+len(raw)])
  out=next(iter(hits))if len(hits)==1 else raw
  out=STAGE2_WITNESS.get(out,out)
- return STAGE3_WITNESS.get(out,out)
+ out=STAGE3_WITNESS.get(out,out)
+ return STAGE4_WITNESS.get(out,out)
 
 def fixture_source(text):
  text=convert(text).replace("local PORT51=mod.require('port51/compat51.lua')",'local PORT51=TEST_PORT51');parts=[]

@@ -8,26 +8,26 @@ local PORT51=mod.require('src/first_person/compat51.lua')
 -- 0x1214 initializer experiment is deliberately absent from this backend.
 local M = {}
 local HIGH, LIMIT, LOW = 4294967296, 140737488355328, 65536
-local STAMP, PROFILE_BYTES = 0x6AF322C1, 0x1160
+local STAMP, PROFILE_BYTES = 0x6B071448, 0x1160
 local MAX_READ, MAX_WRITE, MAX_CAP, MAX_PROBES = 8192, 4096, 1048576, 4096
 local GLOBAL = {
-    player = 0x2CE1618, inventory = 0x2CE18E8, world = 0x2CE41B8,
-    pm = 0x2CE1EE0, lc = 0x2CE1EB8, game_state = 0x2CE1508,
-    input = 0x2E38250, projectiles = 0x2E381E0,
+    player = 0x2EC4898, inventory = 0x2EC4B68, world = 0x2EC7478,
+    pm = 0x2EC5180, lc = 0x2EC5158, game_state = 0x2EC4730,
+    input = 0x300BD88, projectiles = 0x301C140,
 }
 local SPECS = {
-    add = {0xABC5B0, 'void (*)(void *, const void *)',
-        '48895c2408574883ec20488b1a488bfa4c8b89980f00004c8bd94c234a10488b81900f000048234208483b4208488b81880f00000f94c24823c3483bc30f94c033c922d04c3b4f100fb6c20f44c884c9753d490b9b880f000041b00149899b880f0000488bd7488b47084883e3fe490983900f0000498bcb488b4710490983980f000049899b880f0000e841d3f9ff488b5c24304883c4205fc3'},
-    remove = {0xABC6C0, 'void (*)(void *, const void *)',
-        '48895c2418574883ec20488bb9880f00004c8bc94c8b5a10488bda4c8599980f00004c8b024c8b5208488b91900f00000f95c14985f80f95c00ac80fb6c14923d2b9010000000f45c184c0743349f7d049f7d24d2191900f00004c23c74983e0fe49f7d34d2199980f0000488bd34d8981880f0000498bc94533c0e840d2f9ff488b5c24404883c4205fc3'},
-    profile = {0x83EB90, 'void (*)(void *, uint32_t, uint32_t)',
-        '405355574883ec203b1532056002418bf88bda488be90f84e4000000448b8100010000448b9108010000488974244033f6440fafd38bd64c897c2450458d78ff4585c00f84ad0000004c8b99f80000004c89742448448bb1040100000f1f4000418bc7428d0c124823c8418b04cb4d8d0ccb413bc6740d3bc3740dffc2413bd072deeb6d3bc37569418b410483f8ff7460488b8cc510010000448bf0f6411401744fe819d6cdff3938740fffc648052c02000083fe0872efeb37496bc6784c8d8590785400ba12e2ae5f4c03c04189304a8b84f5100100008b4810e870ac6200488b0d41324a02448bc68bd3e85ff819004c8b742448488b7424404c8b7c24504883c4205f5d5bc3'},
-    query = {0x1190920, 'uint64_t (*)(void *, uint64_t)',
-        '48895c240848896c24104889742418574883ec204c8bd94c8bca488bcae81edf3fff418bb3509b0a0041c1e110440fb7d033c0450bd1458b8b489b0a00410faff2418d69ff4585c97435498b9b409b0a00418bbb4c9b0a000f1f8400000000008bcd8d14304823d18b0cd34c8d04d33bcf7423413bca7423ffc0413bc172e133c0488b5c2430488b6c2438488b7424404883c4205fc3413bca75e4418b4004488d0440488d80a74f0100498d04c3ebd1'},
-    block = {0x1190350, 'void (*)(void *, uint64_t, uint32_t, float)',
-        '48895c240848896c2410488974241848897c24204154415641574883ec20488bf1458be0488bca488bdae8e1e43fff448b86489b0a0033ff8bae509b0a008bcf440fb7c88bc3c1e010440bc8458d78ff410fafe94585c0743d4c8b96409b0a00448b9e4c9b0a00660f1f840000000000418bc78d14294823d0418b04d2413bc30f8487000000413bc10f8483000000ffc1413bc872da448b86347d0a00488d8e409b0a00418bd1418d40018986347d0a004b8d2c40e8463341000f57c048899cee3c7d0a000f2fc34489a4ee387d0a007714f30f591d0e730b01f3480f2cfb4803be287d0a004889bcee487d0a00488b5c2440488b6c2448488b742450488b7c24584883c420415f415e415cc3413bc17584418b44d2040f57c00f2fc3488d0c404489a4ce387d0a007723488b84ce487d0a00f30f591dad720b01f3480f2cfb4803be287d0a00483bc7480f47f84889bcce487d0a00eb96'},
-    release = {0x11904b0, 'void (*)(void *, uint64_t)',
-        '48896c2418564883ec204c8bd94c8bca488bcae898e33fff418bb3509b0a0041c1e110440fb7d033c0450bd1458b8b489b0a00410faff2418d69ff4585c9746448895c2430498b9b409b0a0048897c2438418bbb4c9b0a000f1f8400000000008bcd8d14304823d18b0cd34c8d04d33bcf740e413bca740effc0413bc172e1eb19413bca7514418b4004488d0c4041c784cb387d0a0000000000488b5c2430488b7c2438488b6c24404883c4205ec3'},
+    add = {0xB14CE0, 'void (*)(void *, const void *)',
+        '48895c2408574883ec20488b1a488bfa4c8b89d00f00004c8bd94c234a10488b81c80f000048234208483b4208488b81c00f00000f94c24823c3483bc30f94c033c922d04c3b4f100fb6c20f44c884c9753d490b9bc00f000041b00149899bc00f0000488bd7488b47084883e3fe490983c80f0000498bcb488b4710490983d00f000049899bc00f0000e861b9f9ff488b5c24304883c4205fc3'},
+    remove = {0xB14DF0, 'void (*)(void *, const void *)',
+        '48895c2418574883ec20488bb9c00f00004c8bc94c8b5a10488bda4c8599d00f00004c8b024c8b5208488b91c80f00000f95c14985f80f95c00ac80fb6c14923d2b9010000000f45c184c0743349f7d049f7d24d2191c80f00004c23c74983e0fe49f7d34d2199d00f0000488bd34d8981c00f0000498bc94533c0e860b8f9ff488b5c24404883c4205fc3'},
+    profile = {0x87FE10, 'void (*)(void *, uint32_t, uint32_t)',
+        '405355574883ec203b150a327a02418bf88bda488be90f84e4000000448b8100010000448b9108010000488974244033f6440fafd38bd64c897c2450458d78ff4585c00f84ad0000004c8b99f80000004c89742448448bb1040100000f1f4000418bc7428d0c124823c8418b04cb4d8d0ccb413bc6740d3bc3740dffc2413bd072deeb6d3bc37569418b410483f8ff7460488b8cc510010000448bf0f6411401744fe82917ccff3938740fffc648052c02000083fe0872efeb37496bc6784c8d85507a5400ba12e2ae5f4c03c04189304a8b84f5100100008b4810e8c0b56a00488b0d61526402448bc68bd3e80f261b004c8b742448488b7424404c8b7c24504883c4205f5d5bc3'},
+    query = {0x1316250, 'uint64_t (*)(void *, uint64_t)',
+        '48895c240848896c24104889742418574883ec204c8bd94c8bca488bcae8ce2d2aff418bb3e89b0a0041c1e110440fb7d033c0450bd1458b8be09b0a00410faff2418d69ff4585c97435498b9bd89b0a00418bbbe49b0a000f1f8400000000008bcd8d14304823d18b0cd34c8d04d33bcf7423413bca7423ffc0413bc172e133c0488b5c2430488b6c2438488b7424404883c4205fc3413bca75e4418b4004488d0440488d80a84f0100498d04c3ebd1'},
+    block = {0x1315c80, 'void (*)(void *, uint64_t, uint32_t, float)',
+        '48895c240848896c2410488974241848897c24204154415641574883ec20488bf1458be0488bca488bdae891332aff448b86e09b0a0033ff8baee89b0a008bcf440fb7c88bc3c1e010440bc8458d78ff410fafe94585c0743d4c8b96d89b0a00448b9ee49b0a00660f1f840000000000418bc78d14294823d0418b04d2413bc30f8487000000413bc10f8483000000ffc1413bc872da448b863c7d0a00488d8ed89b0a00418bd1418d400189863c7d0a004b8d2c40e8967943000f57c048899cee447d0a000f2fc34489a4ee407d0a007714f30f591d62840d01f3480f2cfb4803be307d0a004889bcee507d0a00488b5c2440488b6c2448488b742450488b7c24584883c420415f415e415cc3413bc17584418b44d2040f57c00f2fc3488d0c404489a4ce407d0a007723488b84ce507d0a00f30f591d01840d01f3480f2cfb4803be307d0a00483bc7480f47f84889bcce507d0a00eb96'},
+    release = {0x1315de0, 'void (*)(void *, uint64_t)',
+        '48896c2418564883ec204c8bd94c8bca488bcae848322aff418bb3e89b0a0041c1e110440fb7d033c0450bd1458b8be09b0a00410faff2418d69ff4585c9746448895c2430498b9bd89b0a0048897c2438418bbbe49b0a000f1f8400000000008bcd8d14304823d18b0cd34c8d04d33bcf740e413bca740effc0413bc172e1eb19413bca7514418b4004488d0c4041c784cb407d0a0000000000488b5c2430488b7c2438488b6c24404883c4205ec3'},
 }
 local NAMES = {'add', 'remove', 'profile', 'query', 'block', 'release'}
 for _, name in ipairs(NAMES) do
@@ -274,7 +274,7 @@ function M:_module()
         or pe:sub(25, 26) ~= '\11\2' then return nil, 'game.dll is not an AMD64 PE32+ image' end
     local stamp, image_size = u32_bytes(pe, 8), u32_bytes(pe, 80)
     if stamp ~= STAMP then return nil, string.format('Unsupported game.dll build %08X; required %08X', stamp or 0, STAMP) end
-    if not image_size or image_size ~= 0x3382000 or base + image_size > LIMIT then
+    if not image_size or image_size ~= 0x356e000 or base + image_size > LIMIT then
         return nil, 'game.dll image size is invalid'
     end
     if self._game ~= base then self._functions, self._validated_game = {}, nil end
@@ -318,13 +318,13 @@ function M:_avatar(game, world)
     if not world or not player or not inventory then return nil, 'Avatar managers are unavailable' end
     local unit = self:u32(player + 0x3A8)
     if not unit or unit == 0 or unit == 0xFFFFFFFF then return nil, 'Local avatar unit is unavailable' end
-    local ui = self:hashmap(world + 0xF24990, unit)
+    local ui = self:hashmap(world + 0xF89888, unit)
     if not ui or ui >= MAX_CAP then return nil, 'Local avatar world row is unavailable' end
-    local avatar = self:u32(world + 0xF349E0 + ui * 24 + 8)
+    local avatar = self:u32(world + 0xF998D8 + ui * 24 + 8)
     if not avatar or avatar == 0 or avatar == 0xFFFFFFFF then return nil, 'Local avatar entity is unavailable' end
     local ii = self:hashmap(inventory + 0x28, avatar)
     local rows = ii and ii < MAX_CAP and self:ptr(inventory + 0x50)
-    if not rows or not self:read(rows + ii * 48, 48) then return nil, 'Local avatar inventory row is unavailable' end
+    if not rows or not self:read(rows + ii * 56, 56) then return nil, 'Local avatar inventory row is unavailable' end
     return avatar
 end
 
@@ -338,7 +338,7 @@ function M:observe()
     view.input, view.projectiles = self:ptr(game + GLOBAL.input), self:ptr(game + GLOBAL.projectiles)
     view.world = self:ptr(game + GLOBAL.world)
     local game_state = self:ptr(game + GLOBAL.game_state)
-    view.scene = game_state and self:u32(game_state + 0xAC29C) or nil
+    view.scene = game_state and self:u32(game_state + 0xAE30C) or nil
     local avatar, why = self:_avatar(game, view.world)
     if not avatar or not view.pm or not view.lc then return view, why or 'Actor managers are unavailable' end
     local pi, di = self:hashmap(view.pm + 0xF8, avatar), self:hashmap(view.lc + 0x68, avatar)
@@ -350,10 +350,10 @@ function M:observe()
     if not ep or not definitions or self:u32(ep + 8) ~= avatar or not live or self.bit.band(live, 1) == 0 then
         return view, 'Local avatar descriptor is unavailable or retired'
     end
-    local def, pc, state = definitions + di * 0x1214, view.pm + 0x53D8B0 + pi * 0x1240,
-        view.pm + 0x547870 + pi * 0x78
+    local def, pc, state = definitions + di * 0x1214, view.pm + 0x53D8B0 + pi * 0x1278,
+        view.pm + 0x547a30 + pi * 0x78
     local profile = self:u32(state + 0x20)
-    if not self:read(def, PROFILE_BYTES) or not self:read(pc + 0xFE0, 12) or not profile or profile >= 8
+    if not self:read(def, PROFILE_BYTES) or not self:read(pc + 0x1018, 12) or not profile or profile >= 8
         or not self:read(ep, 8) then return view, 'Local avatar profiles or control rows are unreadable' end
     view.avatar, view.di, view.def, view.pc, view.state, view.ep = avatar, di, def, pc, state, ep
     return view
@@ -426,16 +426,16 @@ function M:base_profiles(view, bytes)
     local owned, why = self:unique(view)
     if not owned then return nil, why end
     local descriptor = self:read(view.ep, 8)
-    local table_address = view.world and self:ptr(view.world + 0xF148F8)
-    local slots = table_address and self:read(table_address, 412 * 16)
+    local table_address = view.world and self:ptr(view.world + 0xF797D8)
+    local slots = table_address and self:read(table_address, 416 * 16)
     if not descriptor or not slots then return nil, 'Base locomotion resource table is unavailable' end
-    for i = 0, 411 do
+    for i = 0, 415 do
         if slots:sub(i * 16 + 1, i * 16 + 8) == descriptor then
             local index = u32_bytes(slots, i * 16 + 8)
-            if not index or index >= 412 then return nil, 'Base locomotion definition index is invalid' end
-            local result = self:read(table_address + 0x19C0 + index * 0x1214, bytes)
+            if not index or index >= 416 then return nil, 'Base locomotion definition index is invalid' end
+            local result = self:read(table_address + 0x1A00 + index * 0x1214, bytes)
             if not result then return nil, 'Base locomotion profile block is unreadable' end
-            if self:read(view.ep, 8) ~= descriptor or self:ptr(view.world + 0xF148F8) ~= table_address then
+            if self:read(view.ep, 8) ~= descriptor or self:ptr(view.world + 0xF797D8) ~= table_address then
                 return nil, 'Base locomotion resource identity changed'
             end
             return result

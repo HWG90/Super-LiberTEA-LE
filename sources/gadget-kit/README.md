@@ -1,3 +1,25 @@
+# Update 8.0.0 — 0.5.44 released 1
+
+Port to Steam build 26926980 (Update 8.0.0), made offline from memory images of the new game. **Not run in game yet.** Both game modules were recompiled for this update, several records grew, and part of the new code is not in the capture yet. Every address and byte check in this build was found again in the new images; where that was not possible the old check stays in place, so the feature that depends on it switches itself off with a message instead of guessing.
+
+**Unlocks follow the game.** The LAS-22 Shear is a released weapon in 8.0.0, so the kit no longer treats it as hidden: no rows, no parts and no level record are made for it, and the game's own Armory entry, parts and levels are used. It also leaves the Spawner's extra weapons list (it is an ordinary weapon now). For the two weapons still listed as unreleased (SG-8F Breaker, P-41 Verdict) the kit looks at the running game's catalogue first and adds rows only when the game has none, so nothing is registered twice. On this build that adding step is held back until the changed mission loadout record has been read in game; the message says so. Weapons, armour and stratagems the update added are picked up from the game's own catalogues, including the new equipment kinds (the catalogue grew from seven kinds to nine); the log line "Equipment catalogue kinds …" shows what was found.
+
+Carried to this build, by byte evidence from the new images:
+
+- Unlocks (weapons, armour, stratagems) and keeping the chosen equipment
+- Passive AI
+- Health hold
+
+Waiting for a check in the running game (each one refuses with a reason, nothing is written):
+
+- Ammo hold, no reload and Rapid Vent: the player inventory record grew from 48 to 56 bytes
+- Mission timer hold, Extraction, Complete all objectives: their code changed
+- Spawner, Loadout Editor, stratagem slots: their guard functions changed and the mission loadout record grew
+- Adding unreleased weapons to the Armory
+- True First Person, all of it: the camera, input and editor functions it hooks were recompiled, and some of them are on pages the capture does not hold
+
+Rapid Vent's rule (hold RELOAD on a heat weapon) is unchanged. It stays off until the inventory record is read, and the released Shear's own cooling should be looked at before it is switched on again.
+
 # LAS-22 Shear in the Armory — 0.5.42 shear 1
 
 Lua only. With **Unlocks → Enabled** and **Weapons** on, the LAS-22 Shear now has parts to choose in the ship Armory's weapon customization screen: the five laser-rifle optics that fit its mount (2x Tube Red Dot, 1.5x Tube Red Dot, 4x Combat Scope, Holographic Sight, Reflex Sight Mk2) and its three heatsinks. Underbarrel, muzzle and paint pattern stay on the gun's own single part. Close the Armory and reopen it after switching Weapons on.
@@ -72,7 +94,7 @@ This is an LLL Lua/CFFI build, not a HellForge plugin. A restart is required to 
 
 **Hidden weapons on build 26251122 (0.5.25).** LAS-22 Shear and SG-8F Punisher Fire of Liberty use Primary. P-41 Ombudsman uses Secondary. Choose them by name in the mission Loadout Editor, or use **Spawner → Weapon → Equip in hands** in a solo hosted mission. On the ship, turn on **Unlocks → Enabled** and **Weapons**, close the Armory, then reopen it. The kit registers missing native weapon entries and initializes missing presets from each gun's own defaults. To disable while using one, equip another primary or sidearm first and close the Armory.
 
-Steam build 26568081; game.dll 6AF322C1, helldivers2.exe 6AF2D5E6; Lua 5.1/CFFI and DBF-MCM. (Ported from 26251122 on 2026-11-11: game.dll code above 0x988000 moved +0x30/+0x160, exe code +0x30..+0xE0; addresses and witnesses remapped. Evidence: Linux HD2 Mods builds/26568081/maps/gadget-kit.) Earlier: (Ported from 26088801 on 2026-10-29: game.dll code and data did not move; exe addresses and witnesses remapped. Evidence: Linux HD2 Mods builds/26251122/maps/gadget-kit.)
+Steam build 26926980; game.dll 6B071448, helldivers2.exe 6B06E80F; Lua 5.1/CFFI and DBF-MCM. (Ported from 26568081 on 2026-12-08, offline: both modules were relinked in Update 8.0.0; addresses, witnesses and the struct offsets with evidence remapped, the rest left closed. Evidence: Linux HD2 Mods builds/26926980/maps/gadget-kit.) Earlier: (Ported from 26251122 on 2026-11-11: game.dll code above 0x988000 moved +0x30/+0x160, exe code +0x30..+0xE0; addresses and witnesses remapped. Evidence: Linux HD2 Mods builds/26568081/maps/gadget-kit.) Earlier: (Ported from 26088801 on 2026-10-29: game.dll code and data did not move; exe addresses and witnesses remapped. Evidence: Linux HD2 Mods builds/26251122/maps/gadget-kit.)
 
 **Unlocks** contains local equipment access and category switches. **Gameplay** includes **Passive AI**, which toggles the local Player no aggro flag (bit 25), plus independent mission timer, health, loaded-ammunition and reserve-ammunition holds. These controls default off and require local host ownership. Health holds do not prevent instant death or limb damage. Empty weapons need reloading before loaded rounds can be held. Switching off releases owned changes without writing stale values into recycled records.
 
@@ -95,6 +117,8 @@ Catalogue audits check one entry every 62.5 ms instead of four every 250 ms.
 Build and validate the helper with `python3 tools/build_memory.py`.
 
 Hotkey compatibility: current MCM uses LLL's shared input service instead of the legacy camera_input export. The kit reads idle F11/F8 keys through the engine keyboard and acquires a separate token only while the placement editor is open. Focus, menu conflicts and held-key suppression are retained.
+
+Unlocks in a joined squad: the unlock catalogue is the local player's own account, so it stays on as a squad guest and is reacquired after each session change. Hidden weapons register in a joined squad too. Gameplay holds and remembered equipment still need the local host. Regression: `luajit tests/unlock_guest_session.lua`.
 
 Unlock persistence: while Unlocks Enabled remains on, the kit repairs its own unlock overrides after in-place catalogue refreshes, also watches rows that were already unlocked at startup, and reacquires the catalogue after session/world reloads. Saved MCM Enabled and category settings restore on mod/game startup. This maintains local equipment access while the kit runs; it does not grant permanent account ownership. Turning Enabled off still restores owned overrides. Regression: `lua5.1 tests/unlock_persistence.lua`.
 

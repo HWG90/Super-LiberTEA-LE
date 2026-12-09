@@ -193,7 +193,7 @@ case("all original controls import with explicit false/zero and precision", func
     end
     local blacklist = { "version\t3\n" }
     for _, row in ipairs(Schema.exclusions) do
-        blacklist[#blacklist + 1] = row.kind .. "\ttrue\n"
+        blacklist[#blacklist + 1] = row.legacy .. "\ttrue\n"
     end
     local f = fixture({ menu = table.concat(lines), blacklist = table.concat(blacklist) })
     eq(f.writes, 0)
@@ -215,7 +215,7 @@ case("all original controls import with explicit false/zero and precision", func
 end)
 
 case("original blacklist versions and historical controls retain semantics", function()
-    local map = { [145] = 149, [49] = 51 }
+    local map = { [145] = 163, [49] = 54 } -- Original DBF kinds -> 26926980 kinds
     for _, text in ipairs({
         "version\t1\n1\t145\n2\t49\n",
         "version\t2\n145\ttrue\n49\ttrue\n",
@@ -422,7 +422,7 @@ case("real original facade registers validation only, callbacks and close", func
         eq(api.get(id), spec.default)
     end
     for _, row in ipairs(Schema.exclusions) do
-        eq(api.register_option(P .. "mission_kind_" .. row.kind, { type = "toggle" }), true)
+        eq(api.register_option(P .. "mission_kind_" .. row.legacy, { type = "toggle" }), true)
     end
     eq(api.register_option("unknown", { type = "toggle" }), false)
     eq(api.register_option(P .. "enabled", { type = "choice", choices = {} }), false)

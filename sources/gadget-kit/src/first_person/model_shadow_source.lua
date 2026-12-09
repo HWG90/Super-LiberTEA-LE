@@ -30,7 +30,7 @@ function M.new(b)
    inspected[rig.unit].links=b:_read(rig.object+0x1d8,16)
    assert(body.object~=rig.object and b:_u32(rig.object+0x70)==63 and b:_read(rig.object+0x358,8)==RIG,'Native first-person rig changed')
    local world=b:_ptr(rig.object+0x18);assert(world==b:_ptr(body.object+0x18),'First-person rig world changed')
-   local at=s.avatar_owner+0x546ab0+s.avatar_index*0x1b8+0xdc
+   local at=s.avatar_owner+0x546c70+s.avatar_index*0x1b8+0xdc
    assert(b:_read(at,120)==appearance,'Arm appearance changed')
    local gun=watch(unit(s.weapon_unit,s));assert(parent(gun)==rig.object,'First-person weapon parent changed')
    local rows,signature,visited,closing={}, {s.identity,tostring(rig.object)},{},{}

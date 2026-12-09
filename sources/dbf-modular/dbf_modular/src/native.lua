@@ -68,7 +68,7 @@ local function native_backend()
     local pe=u32(header,60)
     assert(pe>=64 and pe<4096,'Invalid PE offset')
     header=assert(read(base+pe,32))
-    assert(header:sub(1,4)=='PE\0\0' and u32(header,8)==1794319041,'Unsupported game build')
+    assert(header:sub(1,4)=='PE\0\0' and u32(header,8)==1795626056,'Unsupported game build')
     -- Signatures include the native constructor/update layout witnesses as
     -- well as every called entry point. No executable bytes are changed.
     -- The protection runtime decrypts game code pages on first execution, so
@@ -132,9 +132,9 @@ local function native_backend()
         return call
     end
     local specs={
-        position={offset=4,rva=0x12df510}, size={offset=12,rva=0x12defd0},
-        scale={offset=20,rva=0x12dfd40}, anchor={offset=44,rva=0x12e6fd0},
-        pivot={offset=60,rva=0x12e6f40},
+        position={offset=4,rva=0x146a7c0}, size={offset=12,rva=0x146a280},
+        scale={offset=20,rva=0x146aff0}, anchor={offset=44,rva=0x1472240},
+        pivot={offset=60,rva=0x14721b0},
         animation_a={offset=0x3738}, animation_b={offset=0x3740},
     }
     for _,spec in pairs(specs) do
@@ -172,17 +172,17 @@ local function native_backend()
     end
     local endpoint_owner
     local function hud()
-        local root=pointer(base+0x2e28788)
-        if not root or read_u8(root+0x24e334)~=1 then return nil end
+        local root=pointer(base+0x300bdd0)
+        if not root or read_u8(root+0x29b96c)~=1 then return nil end
         -- Only the gameplay HUD constructs this panel; frontend/ship layouts
         -- occupy the same larger owner and must not be interpreted as it.
-        local state=pointer(base+0x2ce1508)
-        if not state or read_u32(state+0xac29c)~=4 then return nil end
+        local state=pointer(base+0x2ec4730)
+        if not state or read_u32(state+0xae30c)~=4 then return nil end
         return root
     end
     -- {child, parent, label} as offsets from the HUD root. valid() runs several
     -- times per frame, so the links are built once rather than per call.
-    local panel_offset=0x24e340+0x146940
+    local panel_offset=0x29b978+0x14a9b0
     local parent_links={{panel_offset,0x820,'panel'},
         {0x820,0x258,'HUD container'},
         {panel_offset+0x110,panel_offset,'fade container'},
@@ -201,7 +201,7 @@ local function native_backend()
         return true
     end
     -- Guarded widget_opacity stores its scalar at +0x44 (signature above).
-    local opacity_call=bind('void (*)(uintptr_t, float)',0x12e0940)
+    local opacity_call=bind('void (*)(uintptr_t, float)',0x146bbf0)
     local opacity_value=ffi.new('float[1]')
     function backend.opacity_targets(card)
         -- These native containers own only the name, status and arrow strip.
@@ -234,7 +234,7 @@ local function native_backend()
         opacity_call(address,value)
     end
     local colour_value=ffi.new('float[3]')
-    local colour_call=bind('void (*)(uintptr_t, const float *)',0x12e0500)
+    local colour_call=bind('void (*)(uintptr_t, const float *)',0x146b7b0)
     -- The widget setters (position/size/scale/anchor/pivot, opacity, colour).
     function backend.widgets_ready()
         for _,spec in pairs(specs)do if spec.call and not backend.callable(spec.call)then return false end end
@@ -263,10 +263,10 @@ local function native_backend()
             return string.format('%08x%08x',u32(bytes,4),u32(bytes,0))
         end
         -- This is a packed resource descriptor, not an aligned HUD widget.
-        local raw=read(base+0x3180c08,8)
+        local raw=read(base+0x33611e8,8)
         local owner=raw and(u32(raw,0)+u32(raw,4)*4294967296)
         if owner and(owner<65536 or owner>=2^47-32)then owner=nil end
-        local font,atlas,material=id(base+0x312d998),id(base+0x312e618),owner and id(owner+24)
+        local font,atlas,material=id(base+0x33121e8),id(base+0x3312e68),owner and id(owner+24)
         if not font or not atlas or not material then return nil end
         local I=sr.IdString64
         -- IdString64 values are frame-local engine temporaries. Retain only HEX
@@ -315,9 +315,9 @@ local function native_backend()
             -- These are layout data, not code, input, or gameplay payloads.
             local root=hud()
             assert(root and root==endpoint_owner,'Animation owner changed')
-            local index=(address-(root+0x24e340+0x146940+0x1150))/0x3760
+            local index=(address-(root+0x29b978+0x14a9b0+0x1150))/0x3760
             local original_card=index>=0 and index<16 and index%1==0
-                and pointer(address+0xf0)==root+0x24e340+0x146940+0x1040
+                and pointer(address+0xf0)==root+0x29b978+0x14a9b0+0x1040
             assert(original_card or (backend.radial_card and backend.radial_card(address)),
                 'Invalid animation card')
             float_pair[0],float_pair[1]=value[1],value[2]
@@ -387,7 +387,7 @@ local function native_backend()
         local dock_below_y=dock_y-62
         local dock_anchor='viewport fallback'
         local stamina_bounds
-        local stamina=root+0x24e340+0x5778
+        local stamina=root+0x29b978+0x7af0
         local bar=stamina+0x110
         if pointer(stamina+0xf0)==root+0x820 and pointer(bar+0xf0)==stamina then
             local good,g=pcall(geometry,bar)
@@ -423,7 +423,7 @@ local function native_backend()
         -- Bounds in dock coordinates, as for the stamina bar; nil if the
         -- hierarchy differs, and the compact row then falls back to the dock.
         local health_bounds
-        local frame,row_box,health=root+0x24e3a0,root+0x24eed0,root+0x252210
+        local frame,row_box,health=root+0x29dd50,root+0x29e880,root+0x2a1bc0
         if pointer(frame+0xf0)==root+0x820 and pointer(row_box+0xf0)==frame and pointer(health+0xf0)==row_box then
             local function bounds(node)
                 local good,g=pcall(geometry,node)
@@ -478,7 +478,7 @@ local function native_backend()
         end
         if address then
             if backend.valid(identity) and pointer(address+0xf0)==parent then
-                release_ui=release_ui or bind('void (*)(uintptr_t)',0x12e5be0)
+                release_ui=release_ui or bind('void (*)(uintptr_t)',0x1470e50)
                 release_ui(address)
             end
             if linked(address) then return false,'Native UI root did not detach; restart required' end
@@ -487,13 +487,13 @@ local function native_backend()
     end
     backend.read=read; backend.pointer=pointer; backend.u32=u32; backend.base=base
     backend.read_u32=read_u32; backend.read_u64=read_u64; backend.read_u8=read_u8
-    local input_handler=bind('void (*)(uintptr_t)',0xaabb60)
+    local input_handler=bind('void (*)(uintptr_t)',0xb03cd0)
     -- Parse anonymous function types once: repeated ffi.cast strings exhaust LuaJIT's type table.
-    local open_input=bind('uint8_t (*)(uintptr_t)',0xaaa2e0)
-    local close_input=bind('void (*)(uintptr_t)',0xaab5e0)
-    local ui_sound=bind('void (*)(uintptr_t, uint32_t)',0x11bbc50)
-    local scramble_effect=bind('uintptr_t (*)(uintptr_t, uint32_t *, uint32_t, uint32_t, uintptr_t, uintptr_t)',0xa23740)
-    local request_slot=bind('void (*)(uintptr_t, uint32_t)',0xaaf990)
+    local open_input=bind('uint8_t (*)(uintptr_t)',0xb023f0)
+    local close_input=bind('void (*)(uintptr_t)',0xb03720)
+    local ui_sound=bind('uint8_t (*)(uintptr_t, uint32_t)',0x14d5a90)
+    local scramble_effect=bind('uintptr_t (*)(uintptr_t, uint32_t *, uint32_t, uint32_t, uintptr_t, uintptr_t)',0xa78460)
+    local request_slot=bind('void (*)(uintptr_t, uint32_t)',0xb07b30)
     local byte=ffi.new('uint8_t[1]')
     -- verified: the caller checked its own witnesses for this address (terminal).
     function backend.pulse_byte(address,value,verified)
@@ -519,10 +519,11 @@ local function native_backend()
     local sound_events={move=0x39425a55,confirm=0xdd274583}
     function backend.ui_sound(event)
         local sound=assert(sound_events[event],'Unknown selection sound')
-        local engine=assert(pointer(base+0x2ce14d8),'Audio engine unavailable')
-        local game=assert(pointer(base+0x2ce1508),'Game state unavailable')
-        assert(pointer(engine+0x290) and pointer(engine+0x340) and pointer(game+0x1178),'UI audio unavailable')
-        ui_sound(0,sound)
+        local engine=assert(pointer(base+0x2ec4700),'Audio engine unavailable')
+        local game=assert(pointer(base+0x2ec4730),'Game state unavailable')
+        local ui=assert(pointer(base+0x301c0c0),'UI unavailable')
+        assert(pointer(engine+0x290) and pointer(engine+0x340) and pointer(game+0x31b8),'UI audio unavailable')
+        ui_sound(ui+0x10750,sound)
     end
     function backend.scramble_effect(effects,key,kind)
         local result=ffi.new('uint32_t[1]',0xffffffff)
@@ -531,7 +532,7 @@ local function native_backend()
         return tonumber(result[0])
     end
     function backend.request_stratagem_slot(weapon)
-        request_slot(weapon,5)
+        request_slot(weapon,7)
     end
     cdef_once(ffi,'unsigned long long GetTickCount64(void);')
     function backend.milliseconds() return tonumber(kernel.GetTickCount64()) end

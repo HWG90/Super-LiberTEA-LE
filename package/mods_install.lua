@@ -6,14 +6,17 @@ do -- Super LiberTEA - LE @VERSION@: LLL's folder mods travel in this boot patch
  -- Backups/<id>-shim-<time> as it is, and the mod installed. A file is written through a .tmp file and read
  -- back; manifest.json is written last. SuperLiberTEA/<id>.txt records what this package wrote (size and
  -- Adler-32 per file), so a later release can tell its own files from yours: a file an earlier release wrote
- -- and this one no longer ships is removed while it is unchanged. The two DBF providers cannot run together: the
- -- variant of this patch installs one and moves the other to Backups/<id>-superlibertea-<time> when this package
- -- wrote its manifest; one installed another way is left alone and reported.
+ -- and this one no longer ships is removed while it is unchanged. A mod an earlier release shipped and this one
+ -- does not (retire) moves to Backups/<id>-superlibertea-<time> when this package wrote its manifest, and the log
+ -- says why; one installed another way is left alone, and reported when it conflicts with a mod of this release (a
+ -- second DBF). A Native/luajit-boot.enable that still names the LuaJIT runtime of an earlier release for another
+ -- game build (one LLL's own block above does not move; never "off" or a name set by hand) is set to this
+ -- release's runtime, which LLL's block above wrote.
  -- Outcome: LLL/Helldivers2/Logs/SuperLiberTEA-files.log. A failure is reported and never stops the boot.
  if rawget(_G,'jit')==nil then
   local home=os.getenv('LOCALAPPDATA')
   local base=home and home..'/LLL/Helldivers2/'
-  local written,kept,removed,left,aside,problems=0,0,0,{},{},{}
+  local written,kept,removed,left,aside,problems,switched=0,0,0,{},{},{},nil
   local function slurp(path)
    local f=io.open(path,'rb');if not f then return end
    local value=f:read('*a');f:close();return value
@@ -99,30 +102,47 @@ do -- Super LiberTEA - LE @VERSION@: LLL's folder mods travel in this boot patch
    local text='release\t@VERSION@\n'..table.concat(record,'\n')..'\n'
    if slurp(base..receipt)~=text then put(receipt,text) end
   end
-  local function retire(id)
+  local function retire(id,conflict,reason)
+   -- conflict: why a copy installed another way is reported (nil: it is left alone without a word); reason: why
+   -- this release no longer ships it.
    local dir='Mods/'..id
    local manifest=slurp(base..dir..'/manifest.json')
    if manifest==nil then return end
    local receipt='SuperLiberTEA/'..id..'.txt'
    local size,sum=(slurp(base..receipt) or ''):match('(%d+)\t(%d+)\tmanifest%.json\n')
    if size==nil or tonumber(size)~=#manifest or tonumber(sum)~=adler(manifest) then
-    left[#left+1]=id..' (another DBF provider is installed; set one to false in LLL.cfg)' return
+    if conflict then left[#left+1]=id..' ('..conflict..')' end
+    return
    end
    local to='Backups/'..id..'-superlibertea-'..os.date('%Y%m%d-%H%M%S')
    local moved=os.rename(base..dir,base..to)
    if not moved then mkdir('Backups') moved=os.rename(base..dir,base..to) end
-   if not moved then problems[#problems+1]=id..': cannot move the other DBF choice to '..to return end
+   if not moved then problems[#problems+1]=id..': cannot move it to '..to return end
    os.remove(base..receipt)
-   aside[#aside+1]=id..' (the other DBF choice, now '..to..')'
+   aside[#aside+1]=id..' (not in this release: '..reason..'; now '..to..')'
+  end
+  local stale={
+@STALE@
+  }
+  local function switch()
+   -- After LLL's block, which wrote this release's runtime and kept the switch as it found it.
+   local name='Native/luajit-boot.enable'
+   local from=stale[slurp(base..name) or '']
+   local runtime=from and io.open(base..'Native/@RUNTIME@','rb')
+   if runtime then runtime:close() end
+   if runtime and put(name,'@RUNTIME@\n') then
+    switched=from..' runtime -> @RUNTIME@'
+   end
   end
   if base then
    local ok,why=pcall(function()
 @MODS@
+    switch()
    end)
    if not ok then problems[#problems+1]=tostring(why) end
    local line=os.date('%Y-%m-%d %H:%M:%S ')..'Super LiberTEA - LE @VERSION@ mods: '..written..' written, '..kept..' in place'
     ..(removed>0 and ', '..removed..' removed' or '')
-    ..(#aside>0 and '; set aside: '..table.concat(aside,', ') or '')
+    ..(#aside>0 and '; set aside: '..table.concat(aside,', ') or '')..(switched and '; LuaJIT switch: '..switched or '')
     ..(#left>0 and '; left alone: '..table.concat(left,', ') or '')..(#problems>0 and '; problems: '..table.concat(problems,'; ') or '')
    local log=io.open(base..'Logs/SuperLiberTEA-files.log','wb')
    if not log then mkdir('Logs') log=io.open(base..'Logs/SuperLiberTEA-files.log','wb') end

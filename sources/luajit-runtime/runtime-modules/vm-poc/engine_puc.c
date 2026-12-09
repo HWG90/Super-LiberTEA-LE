@@ -8,12 +8,12 @@ static int puc_read(const HD2SteamHost *h,uintptr_t p,void *out,size_t n) {
 }
 static uint32_t puc_word(const unsigned char *p){return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
 int hd2puc_bind(HD2PucApi *api,const HD2SteamHost *h) {
-    if(!api||!h||!h->image_base||h->image_base>UINTPTR_MAX-0x29fe000||!h->read||!h->callable)return 0;
+    if(!api||!h||!h->image_base||h->image_base>UINTPTR_MAX-0x2a07000||!h->read||!h->callable)return 0;
     unsigned char header[0x400];
     if(!puc_read(h,h->image_base,header,sizeof(header))||memcmp(header,"MZ",2))return 0;
     uint32_t nt=puc_word(header+0x3c);
-    if(nt>sizeof(header)-0x80||memcmp(header+nt,"PE\0\0",4)||puc_word(header+nt+8)!=0x6af2d5e6||
-       puc_word(header+nt+24+56)!=0x29fe000)return 0;
+    if(nt>sizeof(header)-0x80||memcmp(header+nt,"PE\0\0",4)||puc_word(header+nt+8)!=0x6b06e80f||
+       puc_word(header+nt+24+56)!=0x2a07000)return 0;
     void *entries[sizeof(puc_witnesses)/sizeof(puc_witnesses[0])];
     for(size_t i=0;i<sizeof(entries)/sizeof(entries[0]);i++) {
         uintptr_t at=h->image_base+puc_witnesses[i].rva;unsigned char actual[32];
@@ -22,11 +22,11 @@ int hd2puc_bind(HD2PucApi *api,const HD2SteamHost *h) {
     }
     /* The engine's own LuaApi table must still publish the same core entries. */
     uintptr_t slot=0;
-    if(!puc_read(h,h->image_base+HD2_PUC_LUAAPI_TABLE+13*8,&slot,8)||slot!=h->image_base+0x796ab0)return 0;
+    if(!puc_read(h,h->image_base+HD2_PUC_LUAAPI_TABLE+13*8,&slot,8)||slot!=h->image_base+0x79a5e0)return 0;
     memcpy(api,entries,sizeof(entries));
     return 1;
 }
-/* exe+0x9fc00 pushes luaH_getnum(registry,1), takes a light userdata's pointer
+/* exe+0x9fb80 pushes luaH_getnum(registry,1), takes a light userdata's pointer
  * or a full userdata's block (+0x28), and pops: rawgeti, touserdata, settop. */
 void *hd2puc_lua_environment(const HD2PucApi *api,HD2PucState *P){
     if(!api||!P)return NULL;

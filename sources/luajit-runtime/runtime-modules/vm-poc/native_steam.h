@@ -35,7 +35,7 @@ HD2ENV_API int hd2env_current_steam_host(HD2SteamHost *out);
  * process's page state at address (the boot host is in-process). */
 enum {HD2_CODE_REFUSED=-1,HD2_CODE_NOT_RESIDENT=0,HD2_CODE_MATCH=1};
 int hd2env_check_code(const HD2SteamHost *,uintptr_t address,const unsigned char *witness,size_t size,char *why,size_t why_size);
-/* Port of registrar 0x7f4d70. Stores service in EXE+0x2860608, creates/reuses
+/* Port of registrar 0x7f8950. Stores service in EXE+0x28697c8, creates/reuses
  * the registry module and installs all eleven replacement callbacks. Null
  * service only stores null, matching the original. Calls use Win64 vtable ABI,
  * never a PUC initializer or lua_State. Native slot lifetime is engine-owned;

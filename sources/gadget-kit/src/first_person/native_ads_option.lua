@@ -6,11 +6,11 @@ function M.source(b,memory)
  local self={};local writer
  local function hex(s)return(s:gsub('%x%x',function(v)return string.char(tonumber(v,16))end))end
  local function context(s,weapon,read_mode)
-  local base=s.base;local player=b:_ptr(base+0x2ce1618)
+  local base=s.base;local player=b:_ptr(base+0x2ec4898)
   local settings=b:_ptr(s.avatar_owner+0x40);local mode=read_mode or b:_u32(settings+0xf0);assert(mode<=3,'Native aim memory mode changed')
   local r={base=base,player=player,settings=settings,mode=mode,owner=s.player_identity,weapon=weapon}
   if mode==1 or mode==3 then
-   local pool=b:_ptr(base+0x2ce1ea0);local index=b:_map(pool+0x30,weapon)
+   local pool=b:_ptr(base+0x2ec5140);local index=b:_map(pool+0x30,weapon)
    local descriptor=b:_ptr(b:_ptr(pool+0x48)+index*8);local bytes=b:_read(descriptor,20)
    assert(b:_u32(descriptor+8)==weapon,'Native weapon aim descriptor changed')
    r.pool,r.descriptor,r.descriptor_at=pool,bytes,descriptor
@@ -26,8 +26,8 @@ function M.source(b,memory)
  end
  function self:probe()
   local s,why=b:snapshot();assert(s,why);assert(s.safe and(s.camera_kind==6 or s.camera_kind==4),'Native aim owner unavailable')
-  for at,bytes in pairs({[0xa5cf03]='488b05d64f2802488b4840f781f0000000fdffffff',
-   [0xa5cff5]='8bc8498b42500fb60448',[0xa5d0b3]='486bc138420fb68408ec020000'})do
+  for at,bytes in pairs({[0xab3ce3]='488b0596144102488b4840f781f0000000fdffffff',
+   [0xab3dd5]='8bc8498b42500fb60448',[0xab3e93]='486bc138420fb68408ec020000'})do
    assert(b:_read(s.base+at,#bytes/2)==hex(bytes),'Native aim selection contract changed')
   end
   local r=context(s,s.weapon);local after=assert(b:snapshot())

@@ -1,35 +1,35 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "functions": [
     {
       "name": "construct",
-      "entry": "0x4ed2a0",
-      "end": "0x4ed58d",
-      "patch": "0x4ed3c2",
-      "resume": "0x4ed56f",
-      "sha256": "964caefd532a5b6b1adfbe50999663f895058e865c265fd68e52ec58792bebc9",
+      "entry": "0x4eef10",
+      "end": "0x4ef1fd",
+      "patch": "0x4ef032",
+      "resume": "0x4ef1df",
+      "sha256": "c7f507246684c47deb2b3921983870d867053d583e773be0d525907c752f10a9",
       "calls": {
-        "0x4ed2de": "0x601fe0",
-        "0x4ed2f7": "0x601fe0",
-        "0x4ed3c2": "0x7989f0",
-        "0x4ed562": "0x4ec760",
-        "0x4ed56a": "0x4ec430"
+        "0x4eef4e": "0x6043d0",
+        "0x4eef67": "0x6043d0",
+        "0x4ef032": "0x79c520",
+        "0x4ef1d2": "0x4ee3d0",
+        "0x4ef1da": "0x4ee0a0"
       }
     },
     {
       "name": "close",
-      "entry": "0x4ed590",
-      "end": "0x4ed5ff",
-      "patch": "0x4ed5a2",
-      "resume": "0x4ed5aa",
-      "sha256": "2fa1b5d865ceab9c329c52986c802fb66ba3f36c38edb7ad80028856cd6e907f",
+      "entry": "0x4ef200",
+      "end": "0x4ef26f",
+      "patch": "0x4ef212",
+      "resume": "0x4ef21a",
+      "sha256": "2e2a821c3ef50aba147ccdb62beee6fbf2f4b92424182c177c2b9924ce028ebe",
       "calls": {
-        "0x4ed59d": "0x4f07a0",
-        "0x4ed5a5": "0x798bc0",
-        "0x4ed5c1": "0x287d00",
-        "0x4ed5e7": "0x4f9ec0",
-        "0x4ed5fa": "0x602110"
+        "0x4ef20d": "0x4f2440",
+        "0x4ef215": "0x79c6f0",
+        "0x4ef231": "0x287e70",
+        "0x4ef257": "0x4fbb70",
+        "0x4ef26a": "0x604500"
       }
     }
   ],
@@ -38,7 +38,7 @@
   "destructor_kept": "native buffer cleanup and native allocator teardown",
   "state_fields": "native+0 and native+0x100148 stay null; lookup uses an external association",
   "close_target": "requires a reachable rel32 target or a separately prepared nearby leaf jump stub",
-  "boot_remaining": "0x6cded0 includes PUC stack reset, engine callback registration, config globals, require/init and error handling",
+  "boot_remaining": "0x6d0d80 includes PUC stack reset, engine callback registration, config globals, require/init and error handling",
   "live_game_installable": false,
   "reason": "No early loader installed; captured boot and game shutdown routes are separate proofs; timed GC, TLS/error context and remaining bindings still require adaptation"
 }

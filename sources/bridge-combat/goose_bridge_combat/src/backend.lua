@@ -5,26 +5,26 @@
 -- 0x1214 initializer experiment is deliberately absent from this backend.
 local M = {}
 local HIGH, LIMIT, LOW = 4294967296, 140737488355328, 65536
-local STAMP, PROFILE_BYTES = 0x6AF322C1, 0x1160
+local STAMP, PROFILE_BYTES = 0x6B071448, 0x1160
 local MAX_READ, MAX_WRITE, MAX_CAP, MAX_PROBES = 8192, 4096, 1048576, 4096
 local GLOBAL = {
-    player = 0x2CE1618, inventory = 0x2CE18E8, world = 0x2CE41B8,
-    pm = 0x2CE1EE0, lc = 0x2CE1EB8, game_state = 0x2CE1508,
-    input = 0x2E38250, projectiles = 0x2E381E0,
+    player = 0x2EC4898, inventory = 0x2EC4B68, world = 0x2EC7478,
+    pm = 0x2EC5180, lc = 0x2EC5158, game_state = 0x2EC4730,
+    input = 0x300BD88, projectiles = 0x301C140,
 }
 local SPECS = {
-    add = {0xABC5B0, 'void (*)(void *, const void *)',
-        '48895c2408574883ec20488b1a488bfa4c8b89980f00004c'},
-    remove = {0xABC6C0, 'void (*)(void *, const void *)',
-        '48895c2418574883ec20488bb9880f00004c8bc94c8b5a10'},
-    profile = {0x83EB90, 'void (*)(void *, uint32_t, uint32_t)',
-        '405355574883ec203b1532056002418bf88bda488be90f84'},
-    query = {0x1190920, 'uint64_t (*)(void *, uint64_t)',
+    add = {0xB14CE0, 'void (*)(void *, const void *)',
+        '48895c2408574883ec20488b1a488bfa4c8b89d00f00004c'},
+    remove = {0xB14DF0, 'void (*)(void *, const void *)',
+        '48895c2418574883ec20488bb9c00f00004c8bc94c8b5a10'},
+    profile = {0x87FE10, 'void (*)(void *, uint32_t, uint32_t)',
+        '405355574883ec203b150a327a02418bf88bda488be90f84'},
+    query = {0x1316250, 'uint64_t (*)(void *, uint64_t)',
         '48895c240848896c24104889742418574883ec204c8bd94c'},
-    block = {0x1190350, 'void (*)(void *, uint64_t, uint32_t, float)',
+    block = {0x1315c80, 'void (*)(void *, uint64_t, uint32_t, float)',
         '48895c240848896c2410488974241848897c242041544156'},
-    release = {0x11904b0, 'void (*)(void *, uint64_t)',
-        '48896c2418564883ec204c8bd94c8bca488bcae898e33fff'},
+    release = {0x1315de0, 'void (*)(void *, uint64_t)',
+        '48896c2418564883ec204c8bd94c8bca488bcae848322aff'},
 }
 local NAMES = {'add', 'remove', 'profile', 'query', 'block', 'release'}
 for _, name in ipairs(NAMES) do
@@ -271,7 +271,7 @@ function M:_module()
         or pe:sub(25, 26) ~= '\11\2' then return nil, 'game.dll is not an AMD64 PE32+ image' end
     local stamp, image_size = u32_bytes(pe, 8), u32_bytes(pe, 80)
     if stamp ~= STAMP then return nil, string.format('Unsupported game.dll build %08X; required %08X', stamp or 0, STAMP) end
-    if not image_size or image_size < 0x3382000 or image_size > 0x80000000 or base + image_size > LIMIT then
+    if not image_size or image_size < 0x356e000 or image_size > 0x80000000 or base + image_size > LIMIT then
         return nil, 'game.dll image size is invalid'
     end
     if self._game ~= base then self._functions, self._validated_game = {}, nil end
@@ -315,13 +315,13 @@ function M:_avatar(game, world)
     if not world or not player or not inventory then return nil, 'Avatar managers are unavailable' end
     local unit = self:u32(player + 0x3A8)
     if not unit or unit == 0 or unit == 0xFFFFFFFF then return nil, 'Local avatar unit is unavailable' end
-    local ui = self:hashmap(world + 0xF24990, unit)
+    local ui = self:hashmap(world + 0xF89888, unit)
     if not ui or ui >= MAX_CAP then return nil, 'Local avatar world row is unavailable' end
-    local avatar = self:u32(world + 0xF349E0 + ui * 24 + 8)
+    local avatar = self:u32(world + 0xF998D8 + ui * 24 + 8)
     if not avatar or avatar == 0 or avatar == 0xFFFFFFFF then return nil, 'Local avatar entity is unavailable' end
     local ii = self:hashmap(inventory + 0x28, avatar)
     local rows = ii and ii < MAX_CAP and self:ptr(inventory + 0x50)
-    if not rows or not self:read(rows + ii * 48, 48) then return nil, 'Local avatar inventory row is unavailable' end
+    if not rows or not self:read(rows + ii * 56, 56) then return nil, 'Local avatar inventory row is unavailable' end
     return avatar
 end
 
@@ -335,7 +335,7 @@ function M:observe()
     view.input, view.projectiles = self:ptr(game + GLOBAL.input), self:ptr(game + GLOBAL.projectiles)
     view.world = self:ptr(game + GLOBAL.world)
     local game_state = self:ptr(game + GLOBAL.game_state)
-    view.scene = game_state and self:u32(game_state + 0xAC29C) or nil
+    view.scene = game_state and self:u32(game_state + 0xAE30C) or nil
     local avatar, why = self:_avatar(game, view.world)
     if not avatar or not view.pm or not view.lc then return view, why or 'Actor managers are unavailable' end
     local pi, di = self:hashmap(view.pm + 0xF8, avatar), self:hashmap(view.lc + 0x68, avatar)
@@ -347,10 +347,10 @@ function M:observe()
     if not ep or not definitions or self:u32(ep + 8) ~= avatar or not live or self.bit.band(live, 1) == 0 then
         return view, 'Local avatar descriptor is unavailable or retired'
     end
-    local def, pc, state = definitions + di * 0x1214, view.pm + 0x53D8B0 + pi * 0x1240,
-        view.pm + 0x547870 + pi * 0x78
+    local def, pc, state = definitions + di * 0x1214, view.pm + 0x53D8B0 + pi * 0x1278,
+        view.pm + 0x547a30 + pi * 0x78
     local profile = self:u32(state + 0x20)
-    if not self:read(def, PROFILE_BYTES) or not self:read(pc + 0xFD8, 12) or not profile or profile >= 8
+    if not self:read(def, PROFILE_BYTES) or not self:read(pc + 0x1010, 12) or not profile or profile >= 8
         or not self:read(ep, 8) then return view, 'Local avatar profiles or control rows are unreadable' end
     view.avatar, view.di, view.def, view.pc, view.state, view.ep = avatar, di, def, pc, state, ep
     return view
@@ -423,16 +423,16 @@ function M:base_profiles(view, bytes)
     local owned, why = self:unique(view)
     if not owned then return nil, why end
     local descriptor = self:read(view.ep, 8)
-    local table_address = view.world and self:ptr(view.world + 0xF148F8)
-    local slots = table_address and self:read(table_address, 412 * 16)
+    local table_address = view.world and self:ptr(view.world + 0xF797D8)
+    local slots = table_address and self:read(table_address, 416 * 16)
     if not descriptor or not slots then return nil, 'Base locomotion resource table is unavailable' end
-    for i = 0, 411 do
+    for i = 0, 415 do
         if slots:sub(i * 16 + 1, i * 16 + 8) == descriptor then
             local index = u32_bytes(slots, i * 16 + 8)
-            if not index or index >= 412 then return nil, 'Base locomotion definition index is invalid' end
-            local result = self:read(table_address + 0x19C0 + index * 0x1214, bytes)
+            if not index or index >= 416 then return nil, 'Base locomotion definition index is invalid' end
+            local result = self:read(table_address + 0x1A00 + index * 0x1214, bytes)
             if not result then return nil, 'Base locomotion profile block is unreadable' end
-            if self:read(view.ep, 8) ~= descriptor or self:ptr(view.world + 0xF148F8) ~= table_address then
+            if self:read(view.ep, 8) ~= descriptor or self:ptr(view.world + 0xF797D8) ~= table_address then
                 return nil, 'Base locomotion resource identity changed'
             end
             return result

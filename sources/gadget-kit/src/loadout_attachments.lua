@@ -9,11 +9,54 @@ end
 local function le(v)
     return string.char(v%256,math.floor(v/256)%256,math.floor(v/65536)%256,math.floor(v/16777216))
 end
-function M.new(data)
+-- `resolve(weapon)` (optional) answers from the running game: the part IDs its own catalogue
+-- lists under the weapon and the part each slot starts with, or nil. It is asked only for a
+-- weapon the static table does not describe, or describes provisionally; the game's rows win.
+function M.new(data,resolve,clock)
     local self={categories={'Underbarrel','Optics','Paint','Muzzle','Magazine','Ammo type','Alternate ammo','Internals','Trigger'}}
     local menus={}
+    clock=clock or os.clock
+    local resolved={}
+    -- Parts by slot, the slot's starting part first (0 = whatever the weapon starts with, when
+    -- that part is not in the parts table). A part the table does not know is left out: it has
+    -- no name to show and no modifier to spawn.
+    local function arrange(list,defaults)
+        local groups,key={},{}
+        for _,id in ipairs(list) do
+            local part=data.parts[id]
+            if part and part.category>=1 and part.category<=9 then
+                local group=groups[part.category] or {}
+                groups[part.category]=group;group[#group+1]=id
+            end
+        end
+        for category=1,9 do
+            local group,first=groups[category],defaults and defaults[category] or 0
+            if first~=0 and not data.parts[first] then first=0 end
+            if first~=0 and data.parts[first].category~=category then first=0 end
+            if group then
+                for i=#group,1,-1 do if group[i]==first then table.remove(group,i) end end
+                table.insert(group,1,first)
+            elseif first~=0 then groups[category]={first} end
+            if groups[category] then key[#key+1]=category..':'..table.concat(groups[category],',') end
+        end
+        return groups,table.concat(key,';')
+    end
+    local function groups_of(weapon)
+        local static=data.weapons[weapon]
+        if not resolve or (static and not (data.provisional and data.provisional[weapon])) then return static end
+        local entry,now=resolved[weapon],clock()
+        if not entry or now-entry.at>=2 or now<entry.at then
+            local ok,list,defaults=pcall(resolve,weapon)
+            local groups,key
+            if ok and type(list)=='table' and type(defaults)=='table' then groups,key=arrange(list,defaults) end
+            -- The same answer keeps the same tables, so open menus stay valid.
+            if entry and entry.key==key then entry.at=now
+            else entry={groups=groups,key=key,at=now};resolved[weapon]=entry end
+        end
+        return entry.groups or static
+    end
     function self:menu(weapon,category)
-        local groups=data.weapons[weapon]
+        local groups=groups_of(weapon)
         local ids=groups and groups[category]
         -- Fixed parts still belong in the native weapon record, but have no menu.
         if not ids or #ids<2 then return end
@@ -47,7 +90,7 @@ function M.new(data)
     end
     function self:factory(weapon)
         local categories,values={},{}
-        local groups=data.weapons[weapon]
+        local groups=groups_of(weapon)
         for c=0,9 do
             categories[c+1]=le(groups and next(groups) and c or EMPTY)
             values[c+1]=le(groups and groups[c] and groups[c][1] or 0)

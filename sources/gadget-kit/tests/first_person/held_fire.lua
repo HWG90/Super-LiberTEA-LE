@@ -40,7 +40,10 @@ local function fixture()
   local t={[f.c.units+f.c.index*8]=f.c.object,[f.c.object+0x178]=f.instance,[f.instance+0x28]=f.graph,[f.c.object+0x18]=f.world}
   return assert(t[at],'Unexpected pointer read')
  end
- function b:_read(at,n)assert(at==f.c.object+0x358 and n==8);return f.bad_resource and string.rep('\0',8)or'\151\250\77\41\77\51\28\77'end
+ function b:_read(at,n)
+  local code=({[0x87d3ff]=true,[0x87d812]=true,[0x87d900]=true,[0xac2eb1]=true})[at-f.s.base]
+  if code then assert(n==1);f.code_reads=(f.code_reads or 0)+1;assert(f.cold~=at-f.s.base,'Memory unavailable');return'\0'end
+  assert(at==f.c.object+0x358 and n==8);return f.bad_resource and string.rep('\0',8)or'\151\250\77\41\77\51\28\77'end
  function b.foreign_camera()return f.foreign or false end
  function b:on_foot()return not f.off_foot end
  b.actions={sample=function()
@@ -103,10 +106,16 @@ end)
 test('one lease publishes across firing and accepts live previous-frame admission',function()
  local f=fixture();f:start();local handle=f.m.handle
  for i=1,12 do
-  f:step();f.s.flags=string.rep('\0',12)..string.char(64)..string.rep('\0',11)
+  f:step();f.s.flags=string.rep('\0',13)..string.char(1)..string.rep('\0',10)
   assert(f.m:matches(f.admission,f.context));f:start();same(f.m.handle,handle)
  end
  same(f.begin,1);same(f.publish,12);same(f.pause,0);same(f.finish,0);assert(not f.m:is_clean())
+end)
+test('an encrypted held-fire code page waits without Begin and starts once it reads',function()
+ local f=fixture();f.cold=0xac2eb1;assert(not f.m:update(f.admission,f.context));same(f.begin,0)
+ assert(f.m:is_clean()and f.m:result().phase=='idle');assert(tostring(f.m:result().error_message):find('waiting for game code +0xAC2EB1',1,true))
+ f:step();assert(not f.m:update(f.admission,f.context));same(f.begin,0)
+ f.cold=nil;f:step();f:start();same(f.begin,1);assert(f.m:matches(f.admission,f.context))
 end)
 test('pause preserves the slot and resumes without another Begin',function()
  local f=fixture();f:start();assert(f.m:update(nil,f.context));assert(not f.m:is_clean()and f.m:result().phase=='paused')
@@ -133,7 +142,7 @@ test('native actions and foreign cameras pause before publication',function()
  for _,change in ipairs({function(f)f.s.aiming=true end,function(f)f.s.shoulder_aim=true end,
   function(f)f.s.reloading=true end,function(f)f.s.weapon_transition=true end,function(f)f.s.controller_active=true end,
   function(f)f.s.camera_kind=6 end,function(f)f.foreign=true end,function(f)f.sprint=true end,
-  function(f)f.s.flags=string.rep('\0',10)..string.char(4)..string.rep('\0',13)end})do
+  function(f)f.s.flags=string.rep('\0',10)..string.char(8)..string.rep('\0',13)end})do
   local f=fixture();f:start();change(f);assert(not f.m:matches(f.admission,f.context));assert(not f.m:update(f.admission,f.context))
   same(f.pause,1);same(f.publish,0);assert(not f.m:is_clean())
  end

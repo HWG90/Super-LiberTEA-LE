@@ -90,15 +90,15 @@ function M.new(b, scope)
     local function call(signature, offset)
         return b.fn(signature, offset)
     end
-    local init = call("void (*)(uintptr_t,uint32_t)", 0x12de6b0)
-    local sprite = call("void (*)(uintptr_t)", 0x12d6920)
-    local asset = call("void (*)(uintptr_t,uint64_t,uint8_t)", 0x12e7670)
-    local attach = call("void (*)(uintptr_t,uintptr_t)", 0x12e4430)
-    local finish = call("void (*)(uintptr_t)", 0x12e4130)
-    local opacity = call("void (*)(uintptr_t,float)", 0x12e0940)
-    local order = call("void (*)(uintptr_t,uint32_t)", 0x12e1060)
-    local visible = call("void (*)(uintptr_t,uint8_t)", 0x12e4e20)
-    local uv = call("void (*)(uintptr_t, NSR_vec2, NSR_vec2)", 0x12d6d60)
+    local init = call("void (*)(uintptr_t,uint32_t)", 0x1469960)
+    local sprite = call("void (*)(uintptr_t)", 0x1461c40)
+    local asset = call("void (*)(uintptr_t,uint64_t,uint8_t)", 0x14728e0)
+    local attach = call("void (*)(uintptr_t,uintptr_t)", 0x146f6e0)
+    local finish = call("void (*)(uintptr_t)", 0x146f3e0)
+    local opacity = call("void (*)(uintptr_t,float)", 0x146bbf0)
+    local order = call("void (*)(uintptr_t,uint32_t)", 0x146c310)
+    local visible = call("void (*)(uintptr_t,uint8_t)", 0x14700d0)
+    local uv = call("void (*)(uintptr_t, NSR_vec2, NSR_vec2)", 0x1462090)
     -- The icon textures carry a wide empty margin; show their centre so each glyph
     -- fills more of its tile (crop per side, in texture UV units).
     local zoom_crop = 0.15
@@ -311,7 +311,9 @@ function M.new(b, scope)
         end
         assert(b.valid(root), "Weapon status HUD changed")
         -- Same native current-weapon image used by the stock HUD; follow its matrix.
-        local weapon = root + 0x251468
+        -- mission HUD 0x29b978 + self panel 0x23d8 + weapon image 0x30c8 (guards
+        -- self_panel_slot and strip_weapon_node witness both offsets).
+        local weapon = root + 0x2a0e18
         local context = assert(b.pointer(root + 0x820 + 0xf8), "Weapon HUD context unavailable")
         if
             address

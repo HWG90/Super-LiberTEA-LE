@@ -67,47 +67,47 @@ struct Fixture {
     NADSE_Config c{};uint64_t controller=0,descriptor=0,registry=0,gens=0,objects=0,api=0,object=0,vtable=0,links=0,hashes=0,poses=0;
     Setter calls[2]{},rig=nullptr,branch=nullptr;Getter getter=nullptr;
     Fixture() {
-        c.size=sizeof c;c.abi=2;c.game=allocate(0x3382000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x29fe000);
-        fake_image(c.game,0x6af322c1,0x3382000);fake_image(c.exe,0x6af2d5e6,0x29fe000);
+        c.size=sizeof c;c.abi=2;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
+        fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
         // Independent captured opcode literals, not populated from production constants.
-        literal(c.exe+0x1f25e0,"48895c24084889742410574883ec20498bf08bfa8bd9e8d5e0eaff4c8b5018b801000000f0410fc182380017008bc04c");
-        literal(c.exe+0x1f2740,"48895c24084889742410574883ec20498bf08bfa8bd9e875dfeaff4c8b5018b801000000f0410fc182380017008bc04c");
-        literal(c.exe+0x1f2660,"48895c24084889742410574881eca0000000440f29b42490000000498bd84863fae84ae0eaff488bc8488bf04c8b0841");
-        literal(c.exe+0x1f2310,"40534883ec204863dae8b2e3eaff488bc84c8b0041ff90e8000000488bcb48c1e1064883c124488b40204803c14883c4205bc3");
-        literal(c.exe+0x28d3c0,"488d4160c3");
+        literal(c.exe+0x1f23d0,"48895c240848896c24104889742418574883ec20498be88bf28bf9e860e2eaff488bc8488bd84c8b0841ff91e8000000");
+        literal(c.exe+0x1f2550,"48895c240848896c24104889742418574883ec20498be88bf28bf9e8e0e0eaff488bc8488bd84c8b0841ff91e8000000");
+        literal(c.exe+0x1f2470,"48895c24084889742410574881eca0000000440f29b42490000000498bd84863fae8bae1eaff488bc8488bf04c8b0841");
+        literal(c.exe+0x1f2100,"40534883ec204863dae842e5eaff488bc84c8b0041ff90e8000000488bcb48c1e1064883c124488b40204803c14883c4205bc3");
+        literal(c.exe+0x28d540,"488d4160c3");
         c.context=allocate(0x3000);c.avatar_owner=allocate(0x540000);controller=allocate(0x1000);descriptor=allocate(0x1000);
         c.avatar_index=0;c.avatar=0x333;c.weapon=0x444;c.body=0x222;c.viewmodel=0x400003;c.duration_ms=1000;
         c.weapon_descriptor=allocate(0x1000);c.weapon_unit=0x400004;c.blend_ms=150;c.offset_x=.15f;c.offset_z=-.12f;
         put<uint32_t>(c.weapon_descriptor+8,c.weapon);put<uint32_t>(c.weapon_descriptor+12,c.weapon_unit);
-        put<uint64_t>(c.game+0x2e287d0,c.context);put<uint64_t>(c.game+0x2ce1ee0,c.avatar_owner);
-        put<uint64_t>(c.game+0x2e381a8,controller);put<uint64_t>(c.context,allocate(0x1000));
+        put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.game+0x2ec5180,c.avatar_owner);
+        put<uint64_t>(c.game+0x301c108,controller);put<uint64_t>(c.context,allocate(0x1000));
         put<uint32_t>(c.avatar_owner+0x6C,1);put<uint64_t>(c.avatar_owner+0x110,descriptor);
-        put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);put<uint32_t>(c.avatar_owner+0x53e9c0,c.viewmodel);
+        put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);put<uint32_t>(c.avatar_owner+0x53e9f8,c.viewmodel);
         registry=allocate(0x1000);gens=allocate(0x1000);objects=allocate(0x1000);object=allocate(0x1000);
-        put<uint64_t>(c.exe+0x1ab76f8,registry);put<uint32_t>(registry+0x98,16);
+        put<uint64_t>(c.exe+0x1ac08b8,registry);put<uint32_t>(registry+0x98,16);
         put<uint64_t>(registry+0xA0,gens);put<uint8_t>(gens+3,1);put<uint64_t>(registry+0x88,objects);
         put<uint64_t>(objects+3*8,object);put<uint8_t>(gens+4,1);put<uint64_t>(objects+4*8,allocate(0x1000));
         vtable=allocate(0x1000);links=allocate(0x1000);hashes=allocate(0x1000);
         poses=allocate(0x1000);put<uint64_t>(object+0x80,poses);
-        put<uint64_t>(object,vtable);put<uint64_t>(vtable+0xE8,c.exe+0x28d3c0);put<uint32_t>(object+0x70,63);
+        put<uint64_t>(object,vtable);put<uint64_t>(vtable+0xE8,c.exe+0x28d540);put<uint32_t>(object+0x70,63);
         put<uint64_t>(object+0x98,links);put<uint64_t>(object+0xA0,hashes);
         // Independent full captured graph: uint32 parent/flag links and hash rows.
         literal(links,"000000000100000001000100010002000100030001000400010005000100050001000700010008000100070001000a0001000a0001000c0001000d0001000e0001000f0001000d00010011000100120001000d00010014000100150001000d00010017000100180001000d0001001a0001001b0001000c000100070001001e0001001e000100200001002000010022000100230001002400010022000100260001002700010022000100290001002a000100220001002c0001002d000100220001002f0001003000010004000100020001000200010034000100340001003400010034000100340001000c000100040001003b0001003b0001003b00");
         literal(hashes,"4127184a1ce6307fb23e6232bdeb5c97e591cfbc6355119b9d39944121d03b6f3733dd4f1e3b7289982c750398c74c1566cda21cd3680c5c54e0197a861e37d5b95c543040f6817864f9b82dea7e91a2757876e494c96cda7760e18328ffd1c798ab5bb10d94d76cf09fd8b7635d23c2925d1fdf3c6e78f6ceb22016123d4082ac4de3316cb31093f50480245fdeabaeea3b99735cb8af37d3e547e5e240ec9f427da945e9901568ae3ee464baabf19fe64a0b4677be9f43c6020ac0b53ec1d696b255f346436e6f398ced60d191d4a361d15c315675f12026d589f5d02a5069129de14412170ecb5b11c8a52008ef3739d8bcb24e7b78c466af7877");
-        uint64_t root=allocate(0x1000);api=allocate(0x1000);put<uint64_t>(c.game+0x2ce14c8,root);put<uint64_t>(root+0x18,api);
+        uint64_t root=allocate(0x1000);api=allocate(0x1000);put<uint64_t>(c.game+0x2ec46e0,root);put<uint64_t>(root+0x18,api);
         fixture_targets[0]=synthetic_position;fixture_targets[1]=synthetic_rotation;fixture_targets[2]=synthetic_branch_rotation;
         fixture_targets[3]=reinterpret_cast<Setter>(synthetic_getter);
         put<uint64_t>(api+0x38,reinterpret_cast<uint64_t>(synthetic_position));put<uint64_t>(api+0x48,reinterpret_cast<uint64_t>(synthetic_rotation));
         put<uint64_t>(api+0x40,reinterpret_cast<uint64_t>(synthetic_branch_rotation));
         put<uint64_t>(api,reinterpret_cast<uint64_t>(synthetic_getter));
-        calls[0]=stub(c.game+0x111a809,0,api);calls[1]=stub(c.game+0x111a829,1,api);rig=stub(c.game+0x111a460,0,api);
-        branch=stub(c.game+0x111b11b,2,api);getter=getter_stub(c.game+0x1119a81,api);normal();
+        calls[0]=stub(c.game+0x129d615,0,api);calls[1]=stub(c.game+0x129d635,1,api);rig=stub(c.game+0x129d26c,0,api);
+        branch=stub(c.game+0x129df3b,2,api);getter=getter_stub(c.game+0x129c881,api);normal();
     }
     void normal() {
         put<uint32_t>(c.context+0x1F8,0);put<uint32_t>(c.context+0x1FC,1);put<uint32_t>(c.context+0x200,4);put<uint32_t>(c.context+0x204,c.avatar);
-        c.request=c.context+0x200+0xE8;put<uint8_t>(c.avatar_owner+0x53e88e,0);shoulder(false);std::memset(reinterpret_cast<void*>(controller),0,6);
+        c.request=c.context+0x200+0xE8;put<uint8_t>(c.avatar_owner+0x53e8c6,0);shoulder(false);std::memset(reinterpret_cast<void*>(controller),0,6);
     }
-    void shoulder(bool active) {put<uint8_t>(c.avatar_owner+0x53e892,active?4:0);put<uint8_t>(c.avatar_owner+0x53e897,active?32:0);}
+    void shoulder(bool active) {put<uint8_t>(c.avatar_owner+0x53e8ca,active?4:0);put<uint8_t>(c.avatar_owner+0x53e8cf,active?32:0);}
     float* source() {return reinterpret_cast<float*>(c.request+0x48);}
     void pose(float x,float y,float z,uint32_t w=0x80000000) {const float xyz[3]={x,y,z};std::memcpy(source(),xyz,12);put<uint32_t>(c.request+0x54,w);}
     void fpv() {
@@ -123,10 +123,10 @@ struct DepthFixture {
     unsigned selection=0;float target=0;
     explicit DepthFixture(Fixture& input):f(input) {
         frame=allocate(0x1000);pool=allocate(0x1000);primary=allocate(0x1000);overrides=allocate(0x1000);
-        runtime=allocate(0x1000);packed=allocate(0x1000);data=allocate(0x4000);table=allocate(0x20000);world=allocate(0xF18000);
-        const uint64_t settings=allocate(0xAD000),descriptors=allocate(0x1000);
-        put<uint64_t>(f.c.game+0x2ce1ea0,pool);put<uint64_t>(f.c.game+0x2ce41b8,world);
-        put<uint64_t>(f.c.game+0x2ce1508,settings);put<float>(settings+0xac488,90);
+        runtime=allocate(0x1000);packed=allocate(0x1000);data=allocate(0x4000);table=allocate(0x20000);world=allocate(0xF7A000);
+        const uint64_t settings=allocate(0xAF000),descriptors=allocate(0x1000);
+        put<uint64_t>(f.c.game+0x2ec5140,pool);put<uint64_t>(f.c.game+0x2ec7478,world);
+        put<uint64_t>(f.c.game+0x2ec4730,settings);put<float>(settings+0xae4f8,90);
         put<uint64_t>(pool+0x30,primary);put<uint32_t>(pool+0x38,8);put<uint32_t>(pool+0x3C,UINT32_MAX);put<uint32_t>(pool+0x40,1);
         put<uint64_t>(pool+0x70,overrides);put<uint32_t>(pool+0x78,8);put<uint32_t>(pool+0x7C,UINT32_MAX);put<uint32_t>(pool+0x80,1);
         for(unsigned i=0;i<8;++i) {put<uint64_t>(primary+i*8,UINT32_MAX);put<uint64_t>(overrides+i*8,UINT32_MAX);}
@@ -134,25 +134,25 @@ struct DepthFixture {
         put<uint64_t>(pool+0x48,descriptors);put<uint64_t>(descriptors,f.c.weapon_descriptor);
         put<uint64_t>(pool+0x58,runtime);put<uint64_t>(pool+0x60,packed);put<uint64_t>(pool+0xB0,data);
         put<uint32_t>(runtime+0x350,1);put<uint64_t>(f.c.weapon_descriptor,UINT64_C(0xFFFFFFFFFFFFFFFE));
-        put<uint64_t>(world+0xf146a0,table);
-        const uint32_t bucket=static_cast<uint32_t>(UINT64_C(0xFFFFFFFFFFFFFFFE)%746);
+        put<uint64_t>(world+0xf79580,table);
+        const uint32_t bucket=static_cast<uint32_t>(UINT64_C(0xFFFFFFFFFFFFFFFE)%792);
         put<uint64_t>(table+bucket*16,UINT64_C(0xFFFFFFFFFFFFFFFE));put<uint32_t>(table+bucket*16+8,0);
-        properties(data);properties(table+0x2EA0);
-        literal(f.c.game+0x5120b2,"4869c0d8040000490383b00000004883c428c3");
-        literal(f.c.game+0x511b3f,"4c8b90a046f10048b80fdf6f49a121b3af48f7e148c1ea09");
-        literal(f.c.game+0x511b57,"69c2ea020000442bc0");
-        literal(f.c.game+0x511bb1,"4869c1d80400004805a02e00004903c2c3");
-        literal(f.c.game+0x11193f3,"f30f1044245cf30f10159f241301");
-        literal(f.c.game+0x1119419,"f30f5c4424600f54c2f30f5ec1");
-        literal(f.c.game+0x1119ad1,"f3450f58fb");literal(f.c.game+0x1119b83,"f30f59faf3410f59cff3");
-        literal(f.c.game+0x1119c44,"f3410f11774cf3450f114750");
-        literal(f.c.game+0x1118375,"5556574154415541564157488dac24f0fcffff4881ec10040000");
-        literal(f.c.game+0x111a7cb,"4c8d8540010000f2410f11475433");literal(f.c.game+0x111a814,"4c8d8530010000");
+        properties(data);properties(table+0x3180);
+        literal(f.c.game+0x5373c2,"4869c0f8040000490383b00000004883c428c3");
+        literal(f.c.game+0x536e2f,"4c8b908095f70048b815a8f52b056afd4a48f7e1");
+        literal(f.c.game+0x536e53,"69c018030000442bc0");
+        literal(f.c.game+0x536ea1,"4869c1f80400004805803100004903c2c3");
+        literal(f.c.game+0x129c1f1,"f30f10442448f30f101511621501");
+        literal(f.c.game+0x129c217,"f30f5c4424640f54c2f30f5ec1");
+        literal(f.c.game+0x129c8d1,"f3450f58fb");literal(f.c.game+0x129c983,"f30f59faf3410f59cff3");
+        literal(f.c.game+0x129ca44,"f3410f11774cf3450f114750");
+        literal(f.c.game+0x129b165,"5556574154415541564157488dac24e0fcffff4881ec20040000");
+        literal(f.c.game+0x129d5d7,"4c8d8550010000f2410f11475433");literal(f.c.game+0x129d620,"4c8d8540010000");
         f.c.offset_x=0;f.c.offset_y=0;f.c.offset_z=0;f.c.duration_ms=0;
     }
     static void properties(uint64_t at) {
         put<float>(at+0x74,1);put<float>(at+0x78,2.5f);put<float>(at+0x7C,3.5f);
-        for(unsigned i=0;i<3;++i)put<float>(at+0x13C+i*4,.6f);
+        for(unsigned i=0;i<3;++i)put<float>(at+0x15C+i*4,.6f);
     }
     static float lens(unsigned index) {const float zoom[3]={1,2.5f,3.5f};return (90.0f/zoom[index])*.01745329238474369f;}
     static float distance(unsigned index) {return .03391552f/(std::tan(lens(index)*.5f)*.6f);}
@@ -170,7 +170,7 @@ struct DepthFixture {
     float frame_at(float progress,float x=1.25f,float z=-3.5f) {
         float prior=0,current=0,previous=0;CHECK(value(f.c.request+0xA0,prior));
         const float live=target+(prior-target)*progress;
-        put<float>(frame+0x5C,target);put<float>(frame+0x60,live);put<float>(f.c.request+0x84,live);
+        put<float>(frame+0x48,target);put<float>(frame+0x64,live);put<float>(f.c.request+0x84,live);
         CHECK(value(f.c.request+0x90,current) && value(f.c.request+0x9C,previous));
         const float span=std::fabs(target-prior),t=span>1.1920928955078125e-7f?std::fmin(std::fabs(target-live)/span,1.0f):0;
         const float effective=(1-t)*current+t*previous;
@@ -178,17 +178,17 @@ struct DepthFixture {
         if(mode) {CHECK(value(f.c.request+0x88,mix));gain=mix;}
         f.pose(x,2+effective*gain,z,0x7FC12345);
         CHECK(f.getter(f.c.viewmodel,50)==getter_result);
-        // The real evaluator reuses+5C after the observed getter. A late
+        // The real evaluator reuses its lens locals after the observed getter. A late
         // stack read must fail this fixture rather than appear to work.
-        put<float>(frame+0x5C,-1234.5f);return effective;
+        put<float>(frame+0x48,-1234.5f);return effective;
     }
     void end() {CHECK(end_current()==1);fixture_depth_frame=0;}
-    float* root_source() {return reinterpret_cast<float*>(frame+0x240);}
+    float* root_source() {return reinterpret_cast<float*>(frame+0x250);}
     void root(float native_depth,const float (&q)[4],float base_x=10,float base_y=20,float base_z=30) {
         const float forward[3]={2*(q[0]*q[1]-q[2]*q[3]),q[3]*q[3]+q[1]*q[1]-q[0]*q[0]-q[2]*q[2],2*(q[1]*q[2]+q[0]*q[3])};
         const float native[4]={base_x-native_depth*forward[0],base_y-native_depth*forward[1],base_z-native_depth*forward[2],0};
-        std::memcpy(reinterpret_cast<void*>(frame+0x230),q,16);std::memcpy(root_source(),native,16);
-        put<uint32_t>(frame+0x24C,0x7FC54321);
+        std::memcpy(reinterpret_cast<void*>(frame+0x240),q,16);std::memcpy(root_source(),native,16);
+        put<uint32_t>(frame+0x25C,0x7FC54321);
         f.calls[0](f.c.viewmodel,0,root_source());
     }
     void settle_root() {CHECK(records[actual_calls-1].node==0);std::memcpy(reinterpret_cast<void*>(f.poses+0x24),records[actual_calls-1].bits,12);}
@@ -204,7 +204,7 @@ int main() {
     CHECK(read_current(&stats)==1 && stats.installed==0 && stats.armed==0);CHECK(NADSE_Validate(&f.c)==1 && fixture_cas_calls==0);
     pass("cold ABI and read-only preflight");
     for(unsigned state=0;state<2;++state) {
-        f.normal();put<uint8_t>(state==0?f.c.avatar_owner+0x53e88e:f.controller+4,1);fixture_cas_calls=0;
+        f.normal();put<uint8_t>(state==0?f.c.avatar_owner+0x53e8c6:f.controller+4,1);fixture_cas_calls=0;
         CHECK(NADSE_Validate(&f.c)==0 && begin_current(&f.c)==0 && fixture_cas_calls==0 && reserved.load()==0);
     }
     f.normal();pass("entry preserves the original bit48 and native full ADS veto");
@@ -227,11 +227,11 @@ int main() {
     fixture_now=1235;f.match();CHECK(approximately(component(0),4.15f));fixture_now=1310;f.match();
     CHECK(approximately(component(0),4.15f) && approximately(component(2),5.88f) && approximately(policy.weight,1.0f));
     pass("agreeing accepted aim bits82 and125 retain saved placement with bit48 clear");
-    put<uint8_t>(f.c.avatar_owner+0x53e88e,1);put<uint8_t>(f.controller+4,1);fixture_now=1320;f.match();CHECK(read_current(&stats)==1 && stats.armed==1 && stats.target_weight==0);
+    put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);put<uint8_t>(f.controller+4,1);fixture_now=1320;f.match();CHECK(read_current(&stats)==1 && stats.armed==1 && stats.target_weight==0);
     fixture_now=1395;f.match();CHECK(approximately(component(0),4.075f));fixture_now=1470;f.match();
     CHECK(approximately(component(0),4) && records[actual_calls-1].pointer==f.source());
     f.shoulder(false);fixture_now=1480;f.match();CHECK(records[actual_calls-1].pointer==f.source());
-    f.shoulder(true);put<uint8_t>(f.c.avatar_owner+0x53e88e,0);put<uint8_t>(f.controller+4,0);fixture_now=1490;f.match();
+    f.shoulder(true);put<uint8_t>(f.c.avatar_owner+0x53e8c6,0);put<uint8_t>(f.controller+4,0);fixture_now=1490;f.match();
     fixture_now=1640;f.match();CHECK(approximately(component(0),4.15f));
     f.shoulder(false);fixture_now=1650;f.match();fixture_now=1800;f.match();CHECK(approximately(component(0),4.15f));
     pass("native controller ADS wins both aim flags and returns through shoulder to hip without disarming");
@@ -239,13 +239,13 @@ int main() {
     start=actual_calls;CHECK(end_current()==1 && actual_calls==start+1);CHECK(records[start].unit==f.c.viewmodel && records[start].node==5);
     CHECK(std::memcmp(records[start].bits,f.source(),16)==0 && records[start].bits[0]!=0);CHECK(end_current()==1 && actual_calls==start+1);
     pass("End restores latest native baseline once, never zero or weapon root");
-    f.begin_at(1800);fixture_now=1950;f.match();put<uint8_t>(f.c.avatar_owner+0x53e88e,1);f.match();
+    f.begin_at(1800);fixture_now=1950;f.match();put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);f.match();
     CHECK(policy.native_aiming && !policy.shoulder_aiming && approximately(policy.target,1) && approximately(component(0),1.15f));
     CHECK(read_current(&stats)==1 && stats.armed==1 && end_current()==1);
     pass("native bit48 alone does not claim shoulder aim or alter running hip weight");
     for(unsigned mismatch=0;mismatch<2;++mismatch) {
         f.begin_at(1800);fixture_now=1950;f.match();
-        put<uint8_t>(f.c.avatar_owner+(mismatch==0?0x53e892:0x53e897),mismatch==0?4:32);f.match();
+        put<uint8_t>(f.c.avatar_owner+(mismatch==0?0x53e8ca:0x53e8cf),mismatch==0?4:32);f.match();
         CHECK(!policy.shoulder_aiming && approximately(policy.target,1) && approximately(component(0),1.15f));
         put<uint8_t>(f.controller+4,1);f.match();fixture_now=2100;f.match();
         CHECK(approximately(policy.target,0) && records[actual_calls-1].pointer==f.source());
@@ -273,8 +273,8 @@ int main() {
     f.begin_at(8000);fixture_now=8150;f.match();start=actual_calls;fixture_now=9000;CHECK(read_current(&stats)==1 && stats.zero_restores==1 && actual_calls==start+1);
     CHECK(std::memcmp(records[start].bits,f.source(),16)==0 && end_current()==1 && actual_calls==start+1);pass("stats TTL restores cached native baseline once");
     f.normal();fixture_cas_calls=0;put<uint32_t>(f.object+0x70,62);CHECK(NADSE_Validate(&f.c)==0 && NADSE_Error()==GRAPH_MISMATCH && begin_current(&f.c)==0 && fixture_cas_calls==0);put<uint32_t>(f.object+0x70,63);
-    put<uint8_t>(f.c.exe+0x28d3c0,0x90);CHECK(NADSE_Validate(&f.c)==0 && NADSE_Error()==GRAPH_MISMATCH);put<uint8_t>(f.c.exe+0x28d3c0,0x48);
-    put<uint8_t>(f.c.game+0x111a460,0x90);CHECK(NADSE_Validate(&f.c)==0 && NADSE_Error()==CODE_MISMATCH);put<uint8_t>(f.c.game+0x111a460,0x41);
+    put<uint8_t>(f.c.exe+0x28d540,0x90);CHECK(NADSE_Validate(&f.c)==0 && NADSE_Error()==GRAPH_MISMATCH);put<uint8_t>(f.c.exe+0x28d540,0x48);
+    put<uint8_t>(f.c.game+0x129d26c,0x90);CHECK(NADSE_Validate(&f.c)==0 && NADSE_Error()==CODE_MISMATCH);put<uint8_t>(f.c.game+0x129d26c,0x41);
     pass("count/getter/callsite drift rejects before CAS");
     const uint32_t selected[]={0,1,2,3,4,5,7,8,10,12,13,30,32,34,50};
     for(uint32_t node:selected)for(unsigned table=0;table<2;++table) {
@@ -530,11 +530,11 @@ int main() {
     CHECK(actual_calls==start+2 && records[start].kind==1 && records[start+1].kind==3);
     CHECK(std::memcmp(records[start+1].bits,base_bits,16)==0 && end_current()==1 && actual_calls==start+2);
     pass("TTL restores translation and fresh native branch rotation independently without renewing lifetime");
-    f.normal();fixture_cas_calls=0;put<uint8_t>(f.c.game+0x111b11b,0x90);
+    f.normal();fixture_cas_calls=0;put<uint8_t>(f.c.game+0x129df3b,0x90);
     CHECK(NADSE_Validate(&f.c)==0 && NADSE_Error()==CODE_MISMATCH && fixture_cas_calls==0);
-    put<uint8_t>(f.c.game+0x111b11b,0x41);put<uint8_t>(f.c.exe+0x1f2660,0x90);
+    put<uint8_t>(f.c.game+0x129df3b,0x41);put<uint8_t>(f.c.exe+0x1f2470,0x90);
     CHECK(NADSE_Validate(&f.c)==0 && NADSE_Error()==CODE_MISMATCH && fixture_cas_calls==0);
-    put<uint8_t>(f.c.exe+0x1f2660,0x48);CHECK(NADSE_Validate(&f.c)==1);
+    put<uint8_t>(f.c.exe+0x1f2470,0x48);CHECK(NADSE_Validate(&f.c)==1);
     fixture_cas_fail_at=3;CHECK(begin_current(&f.c)==0 && reserved.load()==0);
     CHECK(value(f.api+0x38,kept) && kept==reinterpret_cast<uint64_t>(synthetic_position));
     CHECK(value(f.api+0x48,kept) && kept==reinterpret_cast<uint64_t>(synthetic_rotation));
@@ -630,10 +630,10 @@ int main() {
     std::printf("PERF depth steady getter+setter reads=45 (four beyond22), metadata_refreshes=%llu\n",static_cast<unsigned long long>(refreshes));
     fixture_now=204600;depth.frame_at(0);f.match();CHECK(policy.depth.checks==1 && policy.depth.refreshes==refreshes);
     CHECK(approximately(component(1),2+fixed));
-    put<float>(depth.table+0x2EA0+0x140,.7f);fixture_now=205100;depth.frame_at(0);start=actual_calls;f.match();
+    put<float>(depth.table+0x3180+0x160,.7f);fixture_now=205100;depth.frame_at(0);start=actual_calls;f.match();
     exact(start,f.c.viewmodel,5,f.source(),f.source());CHECK(policy.depth.observed.reason==9 && !policy.depth.valid);
     depth.frame_at(0);f.match();CHECK(policy.depth.refreshes==refreshes);
-    put<float>(depth.table+0x2EA0+0x140,.6f);depth.end();
+    put<float>(depth.table+0x3180+0x160,.6f);depth.end();
     pass("unchanged depth has no registry scans or tangent calls; two-Hz metadata validation rejects a changed definition without stale reuse");
     depth.begin(206000);f.match();depth.event(2);depth.frame_at(0);f.match();
     CHECK(policy.depth.data.resource_row!=0);
@@ -651,9 +651,9 @@ int main() {
     exact(start,f.c.viewmodel,5,f.source(),f.source());CHECK(armed.load()==0 && NADSE_Error()==GRAPH_MISMATCH);
     depth.end();put<uint8_t>(f.hashes+50*4,0x39);
     pass("ownership and graph changes during metadata capture are rechecked before any corrected pose can reach the native setter");
-    depth.begin(212000);put<uint8_t>(f.c.game+0x11193f3,0x90);depth.frame_at(0);start=actual_calls;f.match();
+    depth.begin(212000);put<uint8_t>(f.c.game+0x129c1f1,0x90);depth.frame_at(0);start=actual_calls;f.match();
     exact(start,f.c.viewmodel,5,f.source(),f.source());CHECK(policy.depth.observed.reason==2 && armed.load()==1);depth.end();
-    put<uint8_t>(f.c.game+0x11193f3,0xF3);
+    put<uint8_t>(f.c.game+0x129c1f1,0xF3);
     pass("unproven native caller-frame layout leaves depth untouched without refusing the existing FPV lease");
     depth.begin(214000);f.match();depth.event(2);depth.frame_at(0);
     fixture_reads=0;const uint64_t original_getters=getter_calls;
@@ -778,9 +778,9 @@ int main() {
     }
     depth.end();
     depth.begin(238500);f.match();depth.event(1);effective=depth.frame_at(0);f.match();
-    put<uint8_t>(f.c.game+0x1118375,0x90);start=actual_calls;depth.root(effective,root_identity);
+    put<uint8_t>(f.c.game+0x129b165,0x90);start=actual_calls;depth.root(effective,root_identity);
     exact(start,f.c.viewmodel,0,depth.root_source(),depth.root_source());CHECK(armed.load()==1 && !policy.carrier_shifted);
-    depth.end();put<uint8_t>(f.c.game+0x1118375,0x55);
+    depth.end();put<uint8_t>(f.c.game+0x129b165,0x55);
     pass("fading ring entries, invalid final poses and unproven stack layout leave the native carrier untouched");
 
     for(unsigned race=0;race<3;++race) {
@@ -928,18 +928,18 @@ int main() {
     put<uint8_t>(f.gens+3,2);CHECK(NADSE_SetZoomPolicy(fixture_generation,1)==0 && NADSE_Error()==OWNER_MISMATCH);
     CHECK(armed.load()==0 && !policy.zoom_policy_active);put<uint8_t>(f.gens+3,1);depth.end();
     pass("new generations reset depth suppression and changed ownership refuses policy switching");
-    const uint64_t resource_bucket=UINT64_C(0xFFFFFFFFFFFFFFFE)%746;
+    const uint64_t resource_bucket=UINT64_C(0xFFFFFFFFFFFFFFFE)%792;
     put<uint32_t>(depth.table+resource_bucket*16+8,7);
-    DepthFixture::properties(depth.table+0x2EA0+7*0x4D8);
+    DepthFixture::properties(depth.table+0x3180+7*0x4F8);
     depth.begin(320000,2);f.match();
     CHECK(policy.depth.valid && policy.depth.data.resource_row==depth.table+resource_bucket*16
-        && policy.depth.data.data==depth.table+0x2EA0+7*0x4D8 && approximately(component(1),2+fixed));
+        && policy.depth.data.data==depth.table+0x3180+7*0x4F8 && approximately(component(1),2+fixed));
     depth.end();put<uint32_t>(depth.table+resource_bucket*16+8,0);
-    pass("current-build resource getter uses world F146A0, modulus746, rows2EA0 and nonzero 4D8 record stride");
+    pass("current-build resource getter uses world F79580, modulus792, rows3180 and nonzero 4F8 record stride");
     put<uint64_t>(depth.overrides+(f.c.weapon%8)*8,static_cast<uint64_t>(f.c.weapon)|(UINT64_C(3)<<32));
-    DepthFixture::properties(depth.data+3*0x4D8);
+    DepthFixture::properties(depth.data+3*0x4F8);
     depth.begin(322000,2);f.match();
-    CHECK(policy.depth.valid && policy.depth.data.resource_row==0 && policy.depth.data.data==depth.data+3*0x4D8
+    CHECK(policy.depth.valid && policy.depth.data.resource_row==0 && policy.depth.data.data==depth.data+3*0x4F8
         && approximately(component(1),2+fixed));
     depth.end();put<uint64_t>(depth.overrides+(f.c.weapon%8)*8,UINT32_MAX);
     pass("current-build entity override uses nonzero 4D8 record stride without shared resource writes");
@@ -950,9 +950,9 @@ int main() {
     const float captured_coefficient[3]={.33193913102149963f,.32928299903869629f,.41360974311828613f};
     const float captured_distance[3]={.34765321016311646f,.21699553728103638f,-.0179896280169487f};
     f.c.offset_x=f.c.offset_y=f.c.offset_z=0;
-    for(uint64_t at:{depth.data,depth.table+0x2EA0}) {
-        for(unsigned i=0;i<3;++i){put<float>(at+0x74+i*4,captured_zoom[i]);put<float>(at+0x13C+i*4,captured_coefficient[i]);}
-        put<float>(at+0x148,-.1f);put<float>(at+0x14C,-.1f);
+    for(uint64_t at:{depth.data,depth.table+0x3180}) {
+        for(unsigned i=0;i<3;++i){put<float>(at+0x74+i*4,captured_zoom[i]);put<float>(at+0x15C+i*4,captured_coefficient[i]);}
+        put<float>(at+0x168,-.1f);put<float>(at+0x16C,-.1f);
     }
     depth.begin(324000,2);depth.target=1.5707963705062866f;
     put<float>(f.c.request+0x90,captured_distance[2]);put<float>(f.c.request+0x9C,0);put<float>(f.c.request+0xA0,depth.target);
@@ -1051,6 +1051,101 @@ int main() {
     fixture_rotation_continue_policy=nullptr;CloseHandle(queue_reached);CloseHandle(queue_continue);CHECK(end_current()==1);
     pass("an invocation queued before a complete End and re-arm cannot consume or invalidate the replacement generation's rotation");
     for(uint64_t i=0;i<actual_calls;++i)CHECK(records[i].unit!=f.c.weapon_unit);
+    {   // Entry rotation guard: inside the first 300 ms of a lease the rig's settled rotation stands in for the
+        // game's node 5 write while that write is more than 1.5 degrees away from it and still moving.
+        auto yaw=[](float degrees,float* q){const float half=degrees*.00872664626f;q[0]=0;q[1]=0;q[2]=std::sin(half);q[3]=std::cos(half);};
+        alignas(16) float settled[4],wild[4],half_way[4],near_q[4],other[4];yaw(0,settled);yaw(56,wild);yaw(28,half_way);yaw(1,near_q);yaw(40,other);
+        auto trace=[&]{NADSE_RotationTraceData t{};CHECK(NADSE_RotationTrace49(&t)==1 && t.size==sizeof t);return t;};
+        auto last_is=[&](const float* q){return std::memcmp(records[actual_calls-1].bits,q,16)==0;};
+        // A lease settles on the rig's resting rotation: eight unchanged writes.
+        auto settle=[&](float* q){for(unsigned i=0;i<ENTRY_GUARD_STABLE;++i){fixture_now+=10;f.branch(f.c.viewmodel,5,q);}};
+        f.begin_at(300000);f.sole();fixture_now=300400;settle(settled);CHECK(last_is(settled));CHECK(end_current()==1);
+        // The live sequence halves each frame: 56 and 28 degrees are bridged, 1 degree passes as given.
+        f.begin_at(301000);f.sole();fixture_now=301008;f.branch(f.c.viewmodel,5,wild);CHECK(last_is(settled) && records[actual_calls-1].pointer!=wild);
+        fixture_now=301033;f.branch(f.c.viewmodel,5,half_way);CHECK(last_is(settled));
+        fixture_now=301044;f.branch(f.c.viewmodel,5,near_q);CHECK(last_is(near_q) && records[actual_calls-1].pointer==near_q);
+        {const auto t=trace();CHECK(t.count==3 && t.guarded==2 && t.enabled==1 && t.rows[0].slot==2 && t.rows[0].replaced==1 && t.rows[0].ms==8
+            && t.rows[0].caller==0x129df3b+4 && std::memcmp(t.rows[0].q,wild,16)==0 && t.rows[1].replaced==1 && t.rows[2].replaced==0);}
+        // Once released the guard does not filter later motion in the same lease.
+        fixture_now=301055;f.branch(f.c.viewmodel,5,other);CHECK(last_is(other) && records[actual_calls-1].pointer==other && trace().guarded==2);
+        // Other nodes and units are neither changed nor traced.
+        const auto before_count=trace().count;f.branch(f.c.viewmodel,50,wild);f.branch(f.c.viewmodel+2,5,wild);CHECK(last_is(wild) && trace().count==before_count);
+        // A rotation caught mid-motion when the lease ends is not taken as settled.
+        fixture_now=301400;f.branch(f.c.viewmodel,5,wild);CHECK(end_current()==1);
+        f.begin_at(301500);f.sole();fixture_now=301510;f.branch(f.c.viewmodel,5,wild);CHECK(last_is(settled));CHECK(end_current()==1);
+        // A rotation that keeps moving elsewhere is bridged only until the window ends.
+        alignas(16) float moving[4];
+        f.begin_at(302000);f.sole();for(unsigned i=1;i<=30;++i){fixture_now=302000+i*10;yaw(40+i,moving);f.branch(f.c.viewmodel,5,moving);CHECK(last_is(settled));}
+        fixture_now=302301;f.branch(f.c.viewmodel,5,other);CHECK(last_is(other) && records[actual_calls-1].pointer==other);
+        CHECK(end_current()==1);
+        // One that comes to rest elsewhere is released on its third unchanged write.
+        f.begin_at(302500);f.sole();fixture_now=302510;f.branch(f.c.viewmodel,5,other);CHECK(last_is(settled));
+        fixture_now=302520;f.branch(f.c.viewmodel,5,other);CHECK(last_is(settled));
+        fixture_now=302530;f.branch(f.c.viewmodel,5,other);CHECK(last_is(other) && trace().guarded==2);
+        // Held there, that rotation becomes the rig's settled one.
+        settle(other);CHECK(end_current()==1);
+        f.begin_at(303000);f.sole();fixture_now=303010;f.branch(f.c.viewmodel,5,settled);CHECK(last_is(other));
+        fixture_now=303400;settle(settled);CHECK(last_is(settled));CHECK(end_current()==1);
+        // The plain rotation setter is traced, never changed.
+        f.begin_at(304000);f.sole();fixture_now=304010;rotation_hook(f.c.viewmodel,5,wild);
+        CHECK(last_is(wild) && trace().count==1 && trace().rows[0].slot==1 && trace().rows[0].replaced==0 && trace().guarded==0);
+        rotation_hook(f.c.viewmodel,6,wild);rotation_hook(f.c.viewmodel+2,5,wild);CHECK(trace().count==1);
+        // Switched off, the game's write passes and is still traced.
+        CHECK(NADSE_SetRotationGuard49(0)==1);fixture_now=304020;f.branch(f.c.viewmodel,5,wild);
+        CHECK(last_is(wild) && trace().enabled==0 && trace().guarded==0 && trace().count==2);CHECK(NADSE_SetRotationGuard49(1)==1);
+        CHECK(end_current()==1);
+        // A changed rig is never written with a held rotation.
+        f.begin_at(305000);f.sole();put<uint32_t>(f.hashes+50*4,0);fixture_now=305010;f.branch(f.c.viewmodel,5,wild);CHECK(last_is(wild));
+        put<uint32_t>(f.hashes+50*4,0x60ED8C39);end_current();
+        pass("entry rotation guard bridges the game's recovery with the rig's settled rotation, releases inside 1.5 degrees, at rest or at 300 ms, and never writes through a changed rig");
+    }
+    {   // Entry position: a steady lease for a known rig and weapon writes that weapon's first position at once.
+        auto stats=[&]{NADSE_EntryPositionData d{};CHECK(NADSE_EntryPositionStats50(&d)==1 && d.size==sizeof d);return d;};
+        auto steady=[&](uint64_t now){f.normal();fixture_now=now;uint64_t token=UINT64_MAX;CHECK(NADSE_BeginSteady(&f.c,&token)==1 && token);fixture_generation=token;};
+        CHECK(stats().enabled==0);
+        // A lease records the first position it forwards, not later ones.
+        steady(400000);f.fpv();f.pose(1,2,3);f.match();alignas(16) float first[4];std::memcpy(first,records[actual_calls-1].bits,16);
+        f.pose(1.5f,2.5f,3);f.match();CHECK(std::memcmp(records[actual_calls-1].bits,first,12)!=0);CHECK(end_current()==1);
+        const EntryPosition* known=entry_position_find(f.c.viewmodel,f.c.weapon);CHECK(known && std::memcmp(known->pose,first,12)==0);
+        // Another weapon or rig has no record, and weapon 0 never has one.
+        CHECK(!entry_position_find(f.c.viewmodel,f.c.weapon+7) && !entry_position_find(f.c.viewmodel+2,f.c.weapon) && !entry_position_find(f.c.viewmodel,0));
+        // Switched off (the fixture default): arming writes nothing.
+        uint64_t before=actual_calls;steady(401000);CHECK(actual_calls==before);CHECK(end_current()==1);
+        // Switched on: one write to node 5 through the position setter, with the recorded first position.
+        CHECK(NADSE_SetEntryPosition50(1)==1);const auto writes_before=stats().writes;before=actual_calls;steady(402000);
+        CHECK(actual_calls==before+1 && records[before].unit==f.c.viewmodel && records[before].node==5 && records[before].kind==1
+            && std::memcmp(records[before].bits,first,12)==0 && stats().writes==writes_before+1 && stats().enabled==1 && stats().remembered>=1);
+        CHECK(end_current()==1);
+        // A plain (non-steady) lease never writes at arming.
+        before=actual_calls;f.begin_at(403000);CHECK(actual_calls==before);CHECK(end_current()==1);
+        CHECK(NADSE_SetEntryPosition50(0)==1);
+        pass("entry position is remembered per rig and weapon and written once when a steady lease for that pair is armed");
+    }
+    {   // Draw animation: a steady lease starts lowered and pulled back, rises with an ease-out and ends exact.
+        auto steady=[&](uint64_t now){f.normal();fixture_now=now;uint64_t token=UINT64_MAX;CHECK(NADSE_BeginSteady(&f.c,&token)==1 && token);fixture_generation=token;};
+        auto component=[&](unsigned axis){float v=0;std::memcpy(&v,&records[actual_calls-1].bits[axis],4);return v;};
+        // Reference without the animation.
+        steady(500000);f.fpv();f.pose(1,2,3);fixture_now=500010;f.match();const float x=component(0),y=component(1),z=component(2);CHECK(end_current()==1);
+        CHECK(NADSE_SetEntryAnimation50(1001,.3f,0)==0 && NADSE_SetEntryAnimation50(200,1.5f,0)==0 && NADSE_SetEntryAnimation50(200,.3f,-1)==0);
+        CHECK(NADSE_SetEntryAnimation50(200,.4f,.1f)==1);
+        steady(501000);f.fpv();f.pose(1,2,3);
+        fixture_now=501000;f.match();CHECK(std::fabs(component(0)-x)<1e-5f && std::fabs(component(1)-(y-.1f))<1e-5f && std::fabs(component(2)-(z-.4f))<1e-5f);
+        fixture_now=501100;f.match();CHECK(std::fabs(component(1)-(y-.1f*.125f))<1e-5f && std::fabs(component(2)-(z-.4f*.125f))<1e-5f);
+        float previous=component(2);fixture_now=501150;f.match();CHECK(component(2)>previous && component(2)<z);
+        fixture_now=501200;f.match();CHECK(component(0)==x && component(1)==y && component(2)==z);
+        fixture_now=501300;f.match();CHECK(component(2)==z);
+        // Full ADS is never offset.
+        CHECK(end_current()==1);steady(502000);f.fpv();f.pose(1,2,3);put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);put<uint8_t>(f.controller+4,1);
+        fixture_now=502010;f.match();const float ads_z=component(2);CHECK(end_current()==1);
+        CHECK(NADSE_SetEntryAnimation50(0,.4f,.1f)==1);steady(502500);f.fpv();f.pose(1,2,3);put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);put<uint8_t>(f.controller+4,1);
+        fixture_now=502510;f.match();CHECK(component(2)==ads_z);CHECK(NADSE_SetEntryAnimation50(200,.4f,.1f)==1);
+        put<uint8_t>(f.c.avatar_owner+0x53e8c6,0);put<uint8_t>(f.controller+4,0);CHECK(end_current()==1);
+        // A plain (non-steady) lease has no animation; neither has a steady one once switched off.
+        f.begin_at(503000);f.pose(1,2,3);fixture_now=503000;f.match();const float plain=component(2);fixture_now=503400;f.match();
+        CHECK(std::fabs(component(2)-plain)<.31f);CHECK(end_current()==1);
+        CHECK(NADSE_SetEntryAnimation50(0,.35f,.06f)==1);steady(504000);f.fpv();f.pose(1,2,3);fixture_now=504000;f.match();CHECK(component(2)==z);CHECK(end_current()==1);
+        pass("draw animation lowers a steady lease's rig at arming, rises with an ease-out, ends exact and never offsets full ADS");
+    }
     uint8_t after[2][64]{};CHECK(read(reinterpret_cast<uint64_t>(synthetic_position),after[0],64));CHECK(read(reinterpret_cast<uint64_t>(synthetic_rotation),after[1],64));
     CHECK(std::memcmp(before,after,sizeof before)==0);pass("no weapon root writes anywhere; executable bytes unchanged");
     std::printf("Native editor pose fixture PASS: %llu cases\n",static_cast<unsigned long long>(cases));return 0;

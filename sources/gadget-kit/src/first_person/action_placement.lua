@@ -55,11 +55,11 @@ local function stance(sample)
     if sample.action_resource~=RESOURCE or sample.action_verified~=true then return nil end
     local f=sample.stance_flags
     if PORT51.kind(f)~='string' or #f~=24 then return nil end
-    local posture=math.floor(f:byte(10)/32)%4*32
+    local posture=math.floor(f:byte(10)/64)%4*32 -- 26926980: role bits 77/78 -> 78/79
     -- Native posture/action flags survive locomotion blend-state changes and
     -- bridge/mission animation variants. Layer indices are not posture IDs.
-    if posture==0x40 and math.floor(f:byte(13)/32)%2~=0 then return 'dive'end
-    if posture==0x20 and math.floor(f:byte(11)/2)%2~=0 then return 'slide'end
+    if posture==0x40 and math.floor(f:byte(13)/128)%2~=0 then return 'dive'end
+    if posture==0x20 and math.floor(f:byte(11)/4)%2~=0 then return 'slide'end
     if posture==0x20 then return 'crouch'end
     if posture==0x40 then return 'prone'end
 end

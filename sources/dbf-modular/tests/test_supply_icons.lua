@@ -22,7 +22,7 @@ local function fixture()
     local parent, context = root + Build.supply.parent, manager + 2 * 0x3698
     local p, s = f.pointers, f.scalars
     p[base + Build.numbers.roots_hud_manager_rva] = root
-    p[base + 0x2e381c8] = manager
+    p[base + 0x301c128] = manager
     p[parent + 0xf8], p[context + 8] = context, 0x50000000
     s[context], s[manager + 0x2c5bc] = 1, 0xffffffff
     local matrix = ffi.new("float[16]")
@@ -85,7 +85,7 @@ local function fixture()
             return dos
         end
         if at == base + 0x80 and size == 84 then
-            return f.bad_pe and pe:sub(1, 8) .. uint(0) .. pe:sub(13) or pe
+            return f.bad_pe and pe:sub(1, 4) .. "\0\0" .. pe:sub(7) or pe
         end
         if at == base + Build.calls.supply_picture_set.rva then
             return f.pin_refuse and string.rep("\0", size) or bytes(Build.calls.supply_picture_set.head)
@@ -147,18 +147,18 @@ local function fixture()
         return true
     end
     b.fn = function(_, rva)
-        if rva == 0x12de6b0 or rva == 0x12d6920 then
+        if rva == 0x1469960 or rva == 0x1461c40 then
             return function(at)
                 write("construct", at)
                 p[at + 0xf8], s[at] = context, 1
                 s[at + 0xf0] = 0
             end
-        elseif rva == 0x12e4430 then
+        elseif rva == 0x146f6e0 then
             return function(owner, child)
                 write("attach", child)
                 p[child + 0xf0], s[child + 0xf0] = owner, nil
             end
-        elseif rva == 0x12e4e20 then
+        elseif rva == 0x14700d0 then
             return function(at, shown)
                 write("visible", at)
                 if not f.ignore_visibility then
@@ -177,19 +177,19 @@ local function fixture()
                 f.properties[at].rotation = degrees
                 return 0
             end
-        elseif rva == 0x1182450 then
+        elseif rva == 0x13084a0 then
             return function(_, index)
                 f.pushes = f.pushes + 1
                 write("push", manager)
                 s[manager + 0x2c5bc], s[manager + 0x2c5b8] = 0, index
             end
-        elseif rva == 0x1182470 then
+        elseif rva == 0x13084c0 then
             return function()
                 write("pop", manager)
                 s[manager + 0x2c5bc] = 0xffffffff
             end
         end
-        assert(rva ~= 0x12e7670, "Texture hash must never be sent to the whole-resource asset() setter")
+        assert(rva ~= 0x14728e0, "Texture hash must never be sent to the whole-resource asset() setter")
         return function(at)
             write("native", at)
         end

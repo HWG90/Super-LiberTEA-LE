@@ -762,8 +762,13 @@ local ArmorStatSemantics = (function()
 -- ui-proof-01915f36.txt SHA256 2690463d64b979f8658f2c8ea90285da3ec53d511de1a73699f563460fcba5ca
 -- ui-proof-020bbb78.txt SHA256 8aa8284ec87d07ca5a333ea5d70bf730887c7101f24abcb03eb8b0b613cbc506
 -- ui-rounding-leaf.txt SHA256 b48fe51b81e136ae17baedccee40bd41aa09401baace8a0d5e87a2878b606116
+-- 26926980 (Update 8.0.0): `ui` and `rounding` are read from that build's
+-- capture (game.dll 6d332f28...): the same arithmetic in other registers,
+-- the first stat's record tested for null, and the shown number rounded in
+-- the function itself (half added or taken by sign, then truncated) where
+-- the runtime's round() was called. The files above are the older builds'.
 return {
-["current_native_witness"]={first=24736454,label=24736667,last=24738119,build="26568081",hex="4889bc24180200004c89b424c80100004c89bc24c00100000f29b424b00100000f29bc24a0010000440f29842490010000440f298c2480010000440f29942470010000440f299c2460010000440f29a42450010000440f29ac2440010000440f29b42430010000440f29bc2420010000e895b10efff3440f100580f2aa00448bf88b4328450f57c983f8010f85a8010000c745f00000c842c745f40000c842c745f80000c842c745e00000c842c745e40000c842c745e80000c84233c048894500894508488d8ec0160000c7860863000003000000bac143b781e85bcab3ff488d8e78190000baeb0c2d5ce84acab3ff488d8e301c0000ba3b89fb10e839cab3fff3440f101500ebaa004c8db6c0520000f3440f101d08f1aa00488dbe78530000f3440f102594ecaa004c8dbea0210000f3440f102d68faaa00498bf4c74424380000803fc744243c0000803ff2440f10742438c7442448b2b1313fc744244cb2b1313ff2440f107c24484c89742420c74424400000803fc7442450b2b1313fc7442458b2b1313fc744245cb2b1313fc7442460b2b1313f4c896424300f1f4000660f1f840000000000410f28c8498d8e00c4ffffe8c094b4ff498bcee8b894b4ff8b442440488d542470498bce89442478f2440f11742470e85c90b4ff8b442450488d5580498d8e00c4ffff894588f2440f117d80e83f90b4ffba3cb35272498bcee832c9b3fff30f104c3500410f2fc98b5c2460f20f107424580f86e1010000410f28f2c745a8e7e6e63e8b5da8410f14f3e9e201000085c07522493bdd7515448bc2488d542420e84bc10eff418b7d008b18eb0e8b1b418b7d00eb06418bdc418bfc41837d2802c745f00000c842c745f40000c842c745f80000c842c745e00000c842c745e40000c842c745e80000c8420f8421fefffff30f103d14faaa004c8d75f0f30f1035a8f7aa00418bf4660f1f84000000000033c9448bce458bc78bd3e8f1328dfff3410f102e0f28e085f67528488b44242841b8473baeaf0f28c88b481ce83f438dff0f28e0f3410f5ce0f30f59e7f30f58e5eb0d83fe02741af30f59e6f30f59e5f3410f1126ffc64983c60483fe0372a0eb1bf3410f5ce0410f28c1f30f5cc4f3410f58c0f30f59c5f3410f1106418bf4498bdc4c8b6424280f1f84000000000033c9448bce458bc78bd7e861328dff0f28e085f67529418b4d1c41b8473baeaf0f28c8e8b8428dfff3410f5cc0f30f59c7f30f58441de0f30f11441de0eb3a83fe027520f3410f5ce0410f28c1f30f5cc4f3410f58c0f30f59441de0f30f11441de0eb1583fe017510f30f59e6f30f59641de0f30f11641de0f30f104c1df0f30f10441de04d3be57506f30f5cc1eb07f30f5cc80f28c1f30f11441d00ffc64883c30483fe030f8254ffffff488b7424684533e4e9c1fcffff440f2fc97616410f28f0c745b8c9c8483e8b5db8410f14f4440f2fc9488b4c2468410f97c1410f2fc9418bd4410f97c0e882e3fffff30f107c35e00f28c7f3410f5ec5e8e7c07a00f34c0f2cf0be0a0000000f1f440000453bf4760ef20f1175d0488d45d0895dd8eb19c745c0cdcccc3e488d45c0c745c4cdcccc3ec745c8cdcccc3ef20f1000488d55908b4008498bcff20f114590894598e8998db4ff410f28c8498bcfe8cd91b4ff498bcfe8c591b4ff4981c7180100004883ee0175984c396c2428750f0f28c7e861c07a00488b742430eb10488b742430f30f104435f0e84ac07a00f30f2cd883fb637e144c8b742420baa724aa2b498bcee837c6b3ffeb7b4533c0488d4f58bada7d7c6441b91030000083fb097f0641b920300000e883a9b3ff84c074508b178bc283c80289073bc27443f7d223d081e2ff2fffff7411488b4f284885c9740841b001e855cab4ff8b8f48ffffff8bc1c1e802a801751783c904898f48ffffff488b4f384885c97405e82fd8b4ff4c8b742420488d4f584533c9448bc3ba357b2aabe816a9b3ff84c074508b178bc283c80289073bc27443f7d223d081e2ff2fffff7411488b4f284885c9740841b001e8e8c9b4ff8b8f48ffffff8bc1c1e802a801751783c904898f48ffffff488b4f384885c97405e8c2d7b4ff4981c6b80200004883c60441ffc44c897424204881c7b802000048897424304183fc030f8299fbffff440f28bc2420010000440f28b42430010000440f28ac2440010000440f28a42450010000440f289c2460010000440f28942470010000440f288c2480010000440f288424900100000f28bc24a00100000f28b424b00100004c8bbc24c00100004c8bb424c8010000488bbc2418020000"},
+["current_native_witness"]={first=26562100,label=26562342,last=26563812,build="26926980",hex="4889bc24180200004c89a424d00100004c89b424c80100004c89bc24c00100000f29b424b00100000f29bc24a0010000440f29842490010000440f298c2480010000440f29942470010000440f299c2460010000440f29a42450010000440f29ac2440010000440f29b42430010000440f29bc2420010000e89f00f7fef3440f10052a81a900448be08b43284c8bfb450f57c983f8010f85c7010000493bdd750d448bc2488d54242ce81e0ef7fec745f00000c842c745f40000c842c745f80000c842c745e00000c842c745e40000c842c745e80000c84233c048894500894508488d8ec0160000c7860863000003000000bac143b781e810a2b0ff488d8e78190000baeb0c2d5ce8ffa1b0ff488d8e301c0000ba3b89fb10e8eea1b0fff3440f101d4579a900488dbe78530000f3440f1025957fa9004c8dbea0210000f3440f102df17aa9004881c6c0520000f3440f10352589a9004533e4f3440f1015717da900c74424300000803fc74424340000803ff2440f107c24304889742420c744242800000000c74424380000803fc7442440b2b1313fc7442444b2b1313fc7442448b2b1313fc7442450b2b1313fc7442454b2b1313fc7442458b2b1313f0f1f4000660f1f840000000000410f28c8488d8e00c4ffffe8e06bb1ff488bcee8d86bb1ff8b442438488d542470488bce89442478f2440f117c2470e87c67b1fff20f10442440488d55808b442448488d8e00c4fffff20f114580894588e85a67b1ffba3cb35272488bcee8dda0b0fff3420f104c2500410f2fc9448b742458f20f107c24500f86e7010000410f28fbc745a8e7e6e63e448b75a8410f14fce9e801000085c0752c493bdd751f448bc2488d54242ce83310f7fe418b7d008b188bcbe806c485ff4c8bf8eb0c8b1b418b7d00eb0433db33ff41837d2802c745f00000c842c745f40000c842c745f80000c842c745e00000c842c745e40000c842c745e80000c8420f840cfefffff30f1035c488a900488d75f0f30f102d4086a9004533f6660f1f84000000000033c9458bce458bc48bd3e881b985ff0f28e04585f675294d85ff7415418b4f1c41b8473baeaf0f28c8e8d2c985ff0f28e0f3410f5ce0f30f59e6f30f5826eb12f30f100e4183fe02741bf30f59e5f30f59e1f30f112641ffc64883c6044183fe03729deb1af3410f5ce0410f28c1f30f5cc4f3410f58c0f30f59c1f30f11064c8b74246833f633db0f1f84000000000033c9448bce458bc48bd7e8f1b885ff0f28e085f67529418b4d1c41b8473baeaf0f28c8e848c985fff3410f5cc0f30f59c6f30f58441de0f30f11441de0eb3a83fe027520f3410f5ce0410f28c1f30f5cc4f3410f58c0f30f59441de0f30f11441de0eb1583fe017510f30f59e5f30f59641de0f30f11641de0f30f104c1df0f30f10441de04d3bf57506f30f5cc1eb07f30f5cc80f28c1f30f11441d00ffc64883c30483fe030f8254ffffff488b742460e9affcffff440f2fc97617410f28f8c745b8c9c8483e448b75b8410f14fd440f2fc98b542428410f97c1488b4c2460410f2fc9410f97c0e853e3ffff488d45e04c396c24687404488d45f04903c4f30f10300f28c6f3410f5ec6e8d8ea7a00f3480f2cf033db3bf3760ff20f117dd0488d45d0448975d8eb19c745c0cdcccc3e488d45c0c745c4cdcccc3ec745c8cdcccc3ef20f1000488d55908b4008498bcff20f114590894598e8a264b1ff410f28c8498bcfe8d668b1ff498bcfe8ce68b1ffffc34981c71801000083fb0a7297410f2ff17207f3410f58f2eb05f3410f5cf2f30f2cde83fb637e14488b742420baa724aa2b488bcee8e39db0ffeb7b4533c0488d4f58bada7d7c6441b91030000083fb097f0641b920300000e84f81b0ff84c074508b178bc283c80289073bc27443f7d223d081e2ff2fffff7411488b4f284885c9740841b001e871a1b1ff8b8f48ffffff8bc1c1e802a801751783c904898f48ffffff488b4f384885c97405e84bafb1ff488b742420488d4f584533c9448bc3ba357b2aabe8e280b0ff84c074508b178bc283c80289073bc27443f7d223d081e2ff2fffff7411488b4f284885c9740841b001e804a1b1ff8b8f48ffffff8bc1c1e802a801751783c904898f48ffffff488b4f384885c97405e8deaeb1ff8b4424284881c6b8020000ffc048897424204983c404894424284881c7b802000083f8030f8294fbffff440f28bc2420010000440f28b42430010000440f28ac2440010000440f28a42450010000440f289c2460010000440f28942470010000440f288c2480010000440f288424900100000f28bc24a00100000f28b424b00100004c8bbc24c00100004c8bb424c80100004c8ba424d0010000488bbc2418020000"},
 ["ui"]={
 "cmp dword [r13+0x28], +0x02",
 "mov dword [rbp-0x10], initial_float",
@@ -773,94 +778,94 @@ return {
 "mov dword [rbp-0x1c], initial_float",
 "mov dword [rbp-0x18], initial_float",
 "jz outside:1",
-"movss xmm7, [scalar:1]",
-"lea r14, [rbp-0x10]",
-"movss xmm6, [scalar:2]",
-"mov esi, r12d",
+"movss xmm6, [scalar:1]",
+"lea rsi, [rbp-0x10]",
+"movss xmm5, [scalar:2]",
+"xor r14d, r14d",
 "xor ecx, ecx",
-"mov r9d, esi",
-"mov r8d, r15d",
+"mov r9d, r14d",
+"mov r8d, r12d",
 "mov edx, ebx",
 "call call:1",
-"movss xmm5, [r14]",
 "movaps xmm4, xmm0",
-"test esi, esi",
+"test r14d, r14d",
 "jnz row:32",
-"mov rax, [rsp+0x28]",
+"test r15, r15",
+"jz row:28",
+"mov ecx, [r15+0x1c]",
 "mov r8d, 0xafae3b47",
 "movaps xmm1, xmm0",
-"mov ecx, [rax+0x1c]",
 "call call:2",
 "movaps xmm4, xmm0",
 "subss xmm4, xmm8",
-"mulss xmm4, xmm7",
-"addss xmm4, xmm5",
-"jmp row:36",
-"cmp esi, +0x02",
-"jz row:42",
 "mulss xmm4, xmm6",
+"addss xmm4, [rsi]",
+"jmp row:37",
+"movss xmm1, [rsi]",
+"cmp r14d, +0x02",
+"jz row:43",
 "mulss xmm4, xmm5",
-"movss [r14], xmm4",
-"inc esi",
-"add r14, +0x04",
-"cmp esi, +0x03",
+"mulss xmm4, xmm1",
+"movss [rsi], xmm4",
+"inc r14d",
+"add rsi, +0x04",
+"cmp r14d, +0x03",
 "jb row:13",
-"jmp row:48",
+"jmp row:49",
 "subss xmm4, xmm8",
 "movaps xmm0, xmm9",
 "subss xmm0, xmm4",
 "addss xmm0, xmm8",
-"mulss xmm0, xmm5",
-"movss [r14], xmm0",
-"mov esi, r12d",
-"mov rbx, r12",
-"mov r12, [rsp+0x28]",
+"mulss xmm0, xmm1",
+"movss [rsi], xmm0",
+"mov r14, [rsp+0x68]",
+"xor esi, esi",
+"xor ebx, ebx",
 "xor ecx, ecx",
 "mov r9d, esi",
-"mov r8d, r15d",
+"mov r8d, r12d",
 "mov edx, edi",
 "call call:1",
 "movaps xmm4, xmm0",
 "test esi, esi",
-"jnz row:68",
+"jnz row:69",
 "mov ecx, [r13+0x1c]",
 "mov r8d, 0xafae3b47",
 "movaps xmm1, xmm0",
 "call call:2",
 "subss xmm0, xmm8",
-"mulss xmm0, xmm7",
+"mulss xmm0, xmm6",
 "addss xmm0, [rbp+rbx-0x20]",
 "movss [rbp+rbx-0x20], xmm0",
-"jmp row:82",
+"jmp row:83",
 "cmp esi, +0x02",
-"jnz row:77",
+"jnz row:78",
 "subss xmm4, xmm8",
 "movaps xmm0, xmm9",
 "subss xmm0, xmm4",
 "addss xmm0, xmm8",
 "mulss xmm0, [rbp+rbx-0x20]",
 "movss [rbp+rbx-0x20], xmm0",
-"jmp row:82",
+"jmp row:83",
 "cmp esi, +0x01",
-"jnz row:82",
-"mulss xmm4, xmm6",
+"jnz row:83",
+"mulss xmm4, xmm5",
 "mulss xmm4, [rbp+rbx-0x20]",
 "movss [rbp+rbx-0x20], xmm4",
 "movss xmm1, [rbp+rbx-0x10]",
 "movss xmm0, [rbp+rbx-0x20]",
-"cmp r12, r13",
-"jnz row:88",
+"cmp r14, r13",
+"jnz row:89",
 "subss xmm0, xmm1",
-"jmp row:90",
+"jmp row:91",
 "subss xmm1, xmm0",
 "movaps xmm0, xmm1",
 "movss [rbp+rbx+0x0], xmm0",
 "inc esi",
 "add rbx, +0x04",
 "cmp esi, +0x03",
-"jb row:51",
-"mov rsi, [rsp+0x68]",
-"xor r12d, r12d",
+"jb row:52",
+"mov rsi, [rsp+0x60]",
 "jmp outside:2"
 },
 ["coefficient"]={
@@ -1102,89 +1107,12 @@ return {
 "ret"
 },
 ["rounding"]={
-"movss [rsp+0x8], xmm0",
-"sub rsp, +0x28",
-"mov edx, 0x1",
-"lea rcx, [rsp+0x30]",
-"call call:1",
-"movsx ecx, ax",
-"dec ecx",
-"cmp ecx, +0x01",
-"jbe row:23",
-"xor edx, edx",
-"lea rcx, [rsp+0x30]",
-"call call:1",
-"test ax, ax",
-"jz row:23",
-"movss xmm0, [rsp+0x30]",
-"mov eax, 0x8000",
-"test [rsp+0x32], ax",
-"jz row:21",
-"addss xmm0, [scalar:1]",
-"jmp row:24",
-"addss xmm0, [scalar:2]",
-"jmp row:24",
-"movss xmm0, [rsp+0x30]",
-"add rsp, +0x28",
-"ret"
-},
-["truncation"]={
-"mov eax, 0xff",
-"mov r8, rcx",
-"movzx ecx, word [rcx+0x2]",
-"movzx r11d, dx",
-"movzx r10d, cx",
-"shr r10w, 0x07",
-"and r10w, ax",
-"cmp r10w, ax",
-"jnz row:18",
-"test cl, 0x7f",
-"jnz row:16",
-"xor edx, edx",
-"lea eax, [rdx+0x1]",
-"cmp [r8], dx",
-"jz row:56",
-"mov eax, 0x2",
-"ret",
-"xor edx, edx",
-"test ecx, 0xffff7fff",
-"jnz row:23",
-"cmp [r8], dx",
-"jz row:28",
-"mov r9d, 0x96",
-"sub r9w, r10w",
-"sub r9w, r11w",
-"test r9w, r9w",
-"jg row:30",
-"movzx eax, dx",
-"ret",
-"mov eax, 0x18",
-"cmp ax, r9w",
-"jg row:39",
-"mov eax, 0x8000",
-"mov [r8], dx",
-"and cx, ax",
-"mov [r8+0x2], cx",
-"or eax, -0x01",
-"ret",
-"movsx rax, r9w",
-"lea rcx, [image_base]",
-"and eax, +0x0f",
-"sar r9w, 0x04",
-"movzx r10d, word [rcx+rax*2+low_masks]",
-"movsx rax, r9w",
-"mov rcx, [rcx+rax*8+word_indices]",
-"movzx eax, word [r8+rcx*2]",
-"and r10w, ax",
-"xor ax, r10w",
-"mov [r8+rcx*2], ax",
-"cmp dx, r9w",
-"jge row:54",
-"or r10w, [r8]",
-"mov [r8], dx",
-"neg r10w",
-"sbb ax, ax",
-"ret"
+"comiss xmm6, xmm9",
+"jb row:5",
+"addss xmm6, xmm10",
+"jmp row:6",
+"subss xmm6, xmm10",
+"cvttss2si ebx, xmm6"
 },
 }
 
@@ -1338,22 +1266,6 @@ function M.new(bridge,report)
      result.coefficients[number]={scalar(at),scalar(at+4),scalar(at+8)}
      op=op:gsub('%['..reg..'%+'..index..'%*4%+0x%x+%]','['..reg..'+'..index..'*4+'..label..']')
     end
-   elseif kind=='truncation'then
-    local at=op:match('^movzx r10d, word %[rcx%+rax%*2%+0x(%x+)%]$')
-    if at then
-     assert(image_bases.rcx,'truncation image base unavailable');at=tonumber(at,16)
-     assert(contains(at,32,'constant'),'truncation masks are not read-only data')
-     local raw=observed(at,32);for j=0,15 do assert(u16(raw,j*2)==2^j-1,'changed truncation masks')end
-     result.masks_verified=true;op='movzx r10d, word [rcx+rax*2+low_masks]'
-    end
-    at=op:match('^mov rcx, %[rcx%+rax%*8%+0x(%x+)%]$')
-    if at then
-     assert(image_bases.rcx,'truncation image base unavailable');at=tonumber(at,16)
-     assert(contains(at,16,'constant'),'truncation indices are not read-only data')
-     local raw=observed(at,16)
-     assert(u32(raw,0)==0 and u32(raw,4)==0 and u32(raw,8)==1 and u32(raw,12)==0,'changed truncation word indices')
-     result.indices_verified=true;op='mov rcx, [rcx+rax*8+word_indices]'
-    end
    elseif kind=='ui'then
     local prefix,value=op:match('^(mov dword %[rbp%-0x%x+%], )0x(%x+)$')
     if prefix and(prefix:find('-0x10]',1,true)or prefix:find('-0xc]',1,true)or prefix:find('-0x8]',1,true)
@@ -1420,17 +1332,21 @@ function M.new(bridge,report)
    assert(not label_call or label_call==target,'different stat label helpers');label_call=target
    if j<2 then assert(rows[i+2].op:match('^lea rcx, %['),'stat label object sequence changed')end
   end
-  local one,zero,block,round_target
+  -- The shown number is rounded in the function itself: half is added to it
+  -- or taken from it by its sign, then it is truncated. The half is the one
+  -- constant the function loads into xmm10; the register is otherwise only
+  -- restored from the stack on the way out.
+  local one,zero,half,block,conversion
+  local steps=#recipes.rounding
   for i,row in ipairs(rows)do
    if i<anchor and row.op:match('^movss xmm8, %[rip')then assert(not one,'ambiguous stat identity scalar');one=scalar(relative(rows,i))end
    if i<anchor and row.op=='xorps xmm9, xmm9'then zero=0 end
+   if row.op:match('^movss xmm10, %[rip')then assert(not half,'ambiguous stat rounding step');half=scalar(relative(rows,i))
+   elseif row.op:match('^%a+ xmm10, ')then assert(row.op:match('^movaps xmm10, %[rsp%+0x%x+%]$'),'stat rounding step is overwritten')end
    if row.op==recipes.ui[1]then assert(not block,'ambiguous native stat calculation');block=i end
-   if row.op=='cvttss2si ebx, xmm0'then
-    local target=i>1 and direct(rows[i-1].op);assert(target,'stat rounding call unavailable')
-    assert(not round_target or round_target==target,'ambiguous stat rounding target');round_target=target
-   end
+   if row.op==recipes.rounding[steps]then assert(not conversion,'ambiguous stat conversion');conversion=i end
   end
-  assert(one==1 and zero==0 and block and round_target,'native stat identities/calculation unavailable')
+  assert(one==1 and zero==0 and half==0.5 and block and conversion and conversion>steps,'native stat identities/calculation unavailable')
   local ui=normalize(slice(rows,block,#recipes.ui),'ui')
   assert(#ui.calls==2 and ui.initial_value>0 and #ui.scalars==2 and ui.scalars[1]>0 and ui.scalars[2]>0,'native stat scales unavailable')
   -- The calculation must return to the actual three-stat display prelude,
@@ -1443,11 +1359,8 @@ function M.new(bridge,report)
   local seen,by=reachable(rows,ui.external_targets[2]);local landing=by[ui.external_targets[2]]
   while landing and rows[landing]and padding(rows[landing].op)do landing=landing+1 end
   assert(landing==continuation,'native stat calculation bypasses the display continuation')
-  local conversion=false
-  for i,row in ipairs(rows)do
-   if seen[i]and row.op=='cvttss2si ebx, xmm0'and i>1 and seen[i-1]and direct(rows[i-1].op)==round_target then conversion=true end
-  end
-  assert(conversion,'native stat continuation cannot reach its rounding/conversion')
+  for i=conversion-steps+1,conversion do assert(seen[i],'native stat continuation cannot reach its rounding/conversion')end
+  normalize(slice(rows,conversion-steps+1,steps),'rounding')
   local coefficient_rows=code(ui.calls[1],1024);local core,counter,counter_zero,stack_base
   for i,row in ipairs(coefficient_rows)do
    if row.op==recipes.coefficient[1]then core=i;break end
@@ -1461,10 +1374,6 @@ function M.new(bridge,report)
   assert(#coefficient.coefficients==3,'three native coefficient tables required')
   local modifier=normalize(slice(code(ui.calls[2],256),1,#recipes.modifier),'modifier')
   assert(modifier.scalars[1]==1,'native passive multiplier identity changed')
-  local rounding=normalize(slice(code(round_target,128),1,#recipes.rounding),'rounding')
-  assert(#rounding.calls==1 and rounding.scalars[1]==-1 and rounding.scalars[2]==1,'native rounding sign steps changed')
-  local truncation=normalize(slice(code(rounding.calls[1],256),1,#recipes.truncation),'truncation')
-  assert(truncation.masks_verified and truncation.indices_verified,'native rounding lookup proof unavailable')
   return {initial_value=ui.initial_value,armor_scale=ui.scalars[1],speed_scale=ui.scalars[2],one=one,zero=zero,
    coefficients={armor_rating=coefficient.coefficients[3],speed=coefficient.coefficients[2],stamina_regen=coefficient.coefficients[1]},
    rounding='nearest_ties_away',verified=true,evidence='current-image Armor label/arithmetic/table/rounding semantic proof'}
@@ -2458,7 +2367,12 @@ function M.new(bridge,report,backend,process)
     for _,op in ipairs(Expect.equip_input)do assert(has(rows,op),'native Equip input ABI differs: '..op)end
     local sound
     for i,row in ipairs(rows)do if row.op==Ops.equip_sound_argument then
-     local call=rows[i+1]and rows[i+1].op:match('^call 0x(%x+)$')
+     -- The sound is played through the menu's played-sound set: the menu is
+     -- loaded before the argument and the set's place in it added after.
+     local sign,delta=rows[i-1].op:match('^mov rcx, %[rip([+-])0x(%x+)%]$')
+     assert(delta and base+row.rva+(sign=='-'and -1 or 1)*tonumber(delta,16)==bridge.menu_global
+      and rows[i+1]and rows[i+1].op==Ops.equip_sound_receiver,'native Equip audio receiver differs')
+     local call=rows[i+2]and rows[i+2].op:match('^call 0x(%x+)$')
      assert(call and not sound,'native Equip audio edge ambiguous');sound=tonumber(call,16)
     end end
     assert(sound and inside(sound,Length.ui_sound,true),'native Equip audio unavailable')
@@ -2479,9 +2393,9 @@ function M.new(bridge,report,backend,process)
     for _,op in ipairs(Expect.equipment_audio)do
      assert(has(body,op),'native equipment audio category route differs: '..op)
     end
-    local getter,menu_slot,offers_slot
+    local getter,menu_slot,offers_slot,dispatched
     for i,row in ipairs(body)do
-     local sign,delta=row.op:match('^mov r9, %[rip([+-])0x(%x+)%]$')
+     local sign,delta=row.op:match('^mov rbx, %[rip([+-])0x(%x+)%]$')
      if delta then menu_slot=base+body[i+1].rva+(sign=='-'and -1 or 1)*tonumber(delta,16)end
      sign,delta=row.op:match('^mov rcx, %[rip([+-])0x(%x+)%]$')
      if delta then
@@ -2494,9 +2408,17 @@ function M.new(bridge,report,backend,process)
      local jump=row.op:match('^jmp 0x(%x+)$')
      if jump then
       local at=tonumber(jump,16)
-      if at<entry or at>=entry+Length.equipment_audio then assert(base+at==targets.equip_sound,'equipment audio dispatcher differs')end
+      assert(at>=entry and at<entry+Length.equipment_audio,'equipment audio leaves its helper')
+     end
+     -- Every sound route joins at one call of the sound function proven
+     -- from the Equip press, with the menu's played-sound set as receiver.
+     if row.op==Ops.equip_sound_route then
+      local call=body[i+1]and body[i+1].op:match('^call 0x(%x+)$')
+      assert(call and not dispatched and base+tonumber(call,16)==targets.equip_sound,'equipment audio dispatcher differs')
+      dispatched=true
      end
     end
+    assert(dispatched,'equipment audio dispatcher unavailable')
     assert(menu_slot==bridge.menu_global and offers_slot and getter and inside(getter,Length.item_category,true),
      'equipment audio context/lookup unavailable')
     local getter_raw=read(base+getter,Length.item_category);local ops=decoder.decode(getter_raw,getter,64)

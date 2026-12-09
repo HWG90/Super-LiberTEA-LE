@@ -246,8 +246,8 @@ static int application_build(lua_State *L) {
     lua_pushstring(L,name);return 1;
 }
 static int application_platform(lua_State *L) {
-    /* Build 26088801 wrapper at 0x3cff90 pushes the five-byte constant at
-     * 0x17026f8. This is the Windows game platform, including under Proton. */
+    /* Build 26088801 wrapper at 0x3d13a0 pushes the five-byte constant at
+     * 0x170ac48. This is the Windows game platform, including under Proton. */
     lua_pushliteral(L,"win32");return 1;
 }
 static uint32_t u32(lua_State *L,int index) {

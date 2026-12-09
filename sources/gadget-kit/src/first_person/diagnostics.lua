@@ -10,7 +10,8 @@ local fields={time=true,enabled=true,player=true,weapon=true,request=true,camera
     motion_x=true,motion_y=true,motion_z=true,look_yaw=true,look_pitch=true,ads_rebases=true,
     -- Why the view is or is not in native first person on this frame.
     control_mask=true,control_guard=true,safe=true,aiming=true,snapshot_reason=true,
-    weapon_ready=true,entry_block=true,action=true,softened=true,head_calls=true,camera_gate=true,head_phase=true}
+    weapon_ready=true,entry_block=true,action=true,softened=true,head_calls=true,camera_gate=true,head_phase=true,
+    cam_x=true,cam_y=true,cam_z=true,cam_fx=true,cam_fy=true,cam_fz=true,vm_lx=true,vm_ly=true,vm_lz=true,vm_cx=true,vm_cy=true,vm_cz=true,gun_cx=true,gun_cy=true,gun_cz=true,gun_turn=true,head_distance=true}
 local function scalar(v)
     local t=type(v)
     if t=='boolean'then return v end

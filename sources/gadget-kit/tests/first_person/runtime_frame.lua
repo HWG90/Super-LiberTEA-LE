@@ -208,6 +208,26 @@ pin_backend.pin_first_person=false;assert(not actual_view(function()return true 
 assert(actual_view(function()return false end))
 pin_camera.is_pinned=function()error('Retired native camera')end
 assert(not pin_ready(pin_snapshot) and not actual_view(function()return true end))
+-- A weapon swap, vault or dive makes the state unsafe and releases the native
+-- view while the head camera keeps showing first person: the renderer effects
+-- stay suppressed for that stretch, and only while that camera is applied.
+local swap_snapshot={player_identity='swap-player',camera_kind=6,safe=true}
+local swap_enabled,swap_mode=true,'pose_offset'
+replace('backend',{player_snapshot=function()return swap_snapshot end});replace('camera',{})
+replace('controller',{lease={origin={player_identity='swap-player'}},is_enabled=function()return swap_enabled end,
+    result=function()return{mode=swap_mode,phase='running'}end})
+replace('foreign_camera',function()return false end)
+assert(actual_view(function()return false end))
+swap_snapshot.camera_kind=4;swap_snapshot.safe=false
+assert(actual_view(function()return true end))
+assert(not actual_view(function()return false end))
+swap_snapshot.camera_kind=6;assert(not actual_view(function()return true end))
+swap_snapshot.camera_kind=9;assert(not actual_view(function()return true end));swap_snapshot.camera_kind=4
+swap_snapshot.player_identity='other-player';assert(not actual_view(function()return true end));swap_snapshot.player_identity='swap-player'
+swap_enabled=false;assert(not actual_view(function()return true end));swap_enabled=true
+swap_mode='native';assert(not actual_view(function()return true end));swap_mode='pose_offset'
+replace('foreign_camera',function()return true end);assert(not actual_view(function()return true end));replace('foreign_camera',function()return false end)
+assert(actual_view(function()return true end))
 -- Camera pin/raw-look sampling is retired. No input token remains in the
 -- operational runtime; native pose/effects cleanup is covered above.
 assert(backend.camera_update_token==nil)
@@ -215,3 +235,4 @@ print('Ready-pose qualified Update, deferred disable, foreign ownership and reta
 print('Held-fire disarm precedes stance restore; pending SDK slot cleanup retains runtime and drains independently')
 print('Refused held-fire publication drains during Update and permits a later healthy reservation')
 print('Persistent eye camera owns effects through seated/action cameras and yields on Photo, disable or body retirement')
+print('Renderer effects stay suppressed through a weapon swap while the head camera is applied')

@@ -81,3 +81,8 @@ Linux HD2 Mods `builds/26251122/maps/bridge/holds_probe.py`.
 literal and witness rewrite, new warm-up sites, rebuilt DLL, 110 DLL fixture modes, 35 Lua fixtures). The generator
 chain above still produces the 26251122 state; rerun `port.py` after changing it. Maps, evidence and README:
 `builds/26568081/maps/bridge/`. Stage and install: `builds/26568081/mods/bridge-combat/`.
+`0.1.17-experimental-26568081.2` (2026-11-12) is the same tree with two Lua lines changed in `port.py` itself: while
+the observation cannot start (Photo Mode, a fixed pose, a ship menu) the animation status and the UI assets status carry
+the observation's own reason, where `.1` logged the lease wait ("Waiting for acknowledged bridge controls") and "Waiting
+for solo bridge gameplay". The `.1` DLL is kept (`--keep`); the tests (`photo_reason_tests.lua`, `ui_reason_tests.lua`
+beside `port.py`) are appended to the runtime and UI assets fixtures by `port.py`.

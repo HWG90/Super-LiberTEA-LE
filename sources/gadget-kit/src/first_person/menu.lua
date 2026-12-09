@@ -160,6 +160,10 @@ function M.new(controller, log, editor, actions)
             if PORT51.kind(n)~='number'or n~=n or n<row[4]or n>row[5]then n=row[6]end
             value[row[1]]=preset and preset[row[1]]or n/100
         end
+        -- Each part has its own switch; off is that part's strength at zero, whatever the preset or slider says.
+        for _,row in ipairs({{'motion_bob_enabled','bob_strength'},{'motion_sway_enabled','sway_strength'},{'motion_sprint_enabled','sprint_strength'}})do
+            if plain(self.handle,'get',row[1])==false then value[row[2]]=0 end
+        end
         motion_cache,motion_dirty=value,false;return value
     end
     -- Centimetres in storage; 5 is the game's own distance (off). A weapon
@@ -230,6 +234,9 @@ function M.new(controller, log, editor, actions)
         end end
     end
     function self:native_ads()return plain(self.handle,'get','true_native_ads')==true end
+    function self:show_torso()return plain(self.handle,'get','show_torso')==true end
+    -- On unless switched off: a value not stored yet reads as the default.
+    function self:fird_person_arms()return plain(self.handle,'get','fird_person_arms')~=false end
     function self:ads_mode()
         return plain(self.handle,'get','ads_mode')==2 and'native'or'fird'
     end
@@ -361,6 +368,10 @@ function M.new(controller, log, editor, actions)
                       description = 'Default F11. Toggle True First Person; it stays enabled when changing weapons.' },
                     {id='true_native_ads',type='toggle',presentation='checkbox',label='True First Person: native ADS',default=false,
                       description='Use the game\'s native sights and zoom while aiming in True First Person.'},
+                    {id='show_torso',type='toggle',presentation='checkbox',label='True First Person: show torso',default=false,
+                      description='Keep your torso armour visible in the moments without the first-person arms: holding a stratagem, turning a valve, swapping weapons. While the first-person arms are up the torso is always hidden. The head and shoulders stay hidden.'},
+                    {id='fird_person_arms',type='toggle',presentation='checkbox',label='Fird Person Arms',default=true,
+                      description='Dress the first-person arms like your body: sleeves and shoulders follow your torso, and the left hand holds the weapon grip the way it does in third person. Off leaves the game\'s own first-person arms and hand animation untouched.'},
                     -- {id='ads_mode',type='choice',presentation='dropdown',label='Fird Person: ADS behavior',
                     -- choices={'Third-person aim at the eye camera','Native first-person ADS'},default=1,
                     -- description='Keep the game\'s natural third-person aim motion at the eye camera, or use native first-person ADS while aiming.'},
@@ -378,6 +389,12 @@ function M.new(controller, log, editor, actions)
                     {id='motion_enabled',type='toggle',label='Weapon movement',default=true,
                       description='Walking bob, turn inertia and a lowered sprint position. ADS remains steady.'},
                     {id='motion_strength',type='slider',label='Weapon movement strength',min=0,max=200,step=5,default=100},
+                    {id='motion_bob_enabled',type='toggle',presentation='checkbox',label='Weapon movement: walking bob',default=true,
+                      description='The weapon bobbing with your steps.'},
+                    {id='motion_sway_enabled',type='toggle',presentation='checkbox',label='Weapon movement: sway',default=true,
+                      description='The weapon lagging behind when you turn or strafe.'},
+                    {id='motion_sprint_enabled',type='toggle',presentation='checkbox',label='Weapon movement: sprint pose',default=true,
+                      description='The weapon lowering and turning while you sprint.'},
                     {id='near_clip_cm',type='slider',label='Near clip distance (cm)',min=5,max=40,step=1,default=15,
                       description='Hides anything closer to the first-person camera than this, such as armor edges. 5 is the game\'s own distance (off). Full ADS always uses the game\'s distance.'},
                     {id='near_clip_aim',type='toggle',label='Near clip while aiming',default=false,

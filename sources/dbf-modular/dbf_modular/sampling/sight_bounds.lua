@@ -8,7 +8,7 @@ Sight.__index = Sight
 -- WJ freecam/subject_backend.lua33..54,414..433, build26251122. Native's
 -- geometry_ready independently pins the registry/children getter witnesses.
 local L = {
-    registry = 0x1ab76f8,
+    registry = 0x1ac08b8,
     slots = 0x88,
     capacity = 0x98,
     generations = 0xa0,
@@ -16,9 +16,9 @@ local L = {
     parent = 0x1d0,
     child = 0x1d8,
     sibling = 0x1e0,
-    type_c8 = 0x293600,
-    type_f8 = 0x28d3e0,
-    type_1e8 = 0x28e700,
+    type_c8 = 0x2937a0,
+    type_f8 = 0x28d560,
+    type_1e8 = 0x28e880,
 }
 local MAX_UNITS, MAX_DEPTH, FINISH_RESERVE = 8, 4, 64
 local function finite(v)

@@ -1,30 +1,36 @@
-"""Run Super LiberTEA - LE's boot install blocks (out/work/install-blocks-<dbf>.lua: LLL R38-26568081-luajit.1's block,
-then the mods block of that DBF variant) under Wine with LLL's Windows Lua 5.1.4 (the 26251122 line's
-lll/work/wine-lua/lua51.exe), as the game runs them at boot.
+"""Run Super LiberTEA - LE's boot install blocks (out/work/install-blocks.lua: LLL R38-26926980-luajit.1's block, then
+the mods block) under Wine with LLL's Windows Lua 5.1.4 (LUA: the lua51.exe LLL's own drop-in tests use), as the game
+runs them at boot.
 
 The blocks write into the scratch prefix's own LOCALAPPDATA, from a fake game folder with a space in its path (the
-real layout by name). Cases: fresh install, repeat start, a missing mod file, a file you changed, another build of a
-mod installed over this one, receipts lost (folders adopted), a foreign mod folder on a fresh install, the first
-start after an earlier release of this package, files an earlier release wrote and this one no longer ships (removed
-unless you changed them), a development shim in place of a mod (set aside to Backups, the mod installed), a DBF
-installed another way beside the chosen one (left alone, reported), switching the DBF choice both ways (the other DBF
-goes to Backups), and the upgrades from the two published releases a player can come from, each run from that
-release's own install blocks into each DBF choice of this one: 1.0.4 (game build 26251122, both of its DBF choices:
-LLL's runtime marker moves to the new runtime, every mod follows, the old build's files leave the mod folders) and
-1.0.5 (26568081, DBF Modular only: LLL's files stay, the mods are in place).
+real layout by name, as ../lll/test_dropin_install.py builds it). Cases: fresh install, repeat start, a missing mod
+file, a file you changed, another build of a mod installed over this one, receipts lost (folders adopted), a
+foreign mod folder on a fresh install, the first start after an earlier release of this package, files an earlier
+release wrote and this one no longer ships (removed unless you changed them), a development shim in place of a
+mod (set aside to Backups, the mod installed), a DBF installed another way beside DBF Modular (left alone, reported),
+mods an earlier release wrote and this one does not ship (Diver's Best Friend R46 LE, Nova Weapon FOV: set aside to
+Backups with the reason; copies installed another way are left alone), and the upgrades from the three published
+releases a player can come from, each run first from that release's own install blocks (checked against its receipt,
+whose zip is the published asset) and then this release's over what it left:
+  1.0.4 (game build 26251122), both DBF choices: LLL's block keeps 1.0.4's LuaJIT switch, the mods block moves it to
+        this release's runtime (STALE_SWITCH);
+  1.0.5 (26568081, DBF Modular only) and 1.0.6 (26568081), both DBF choices: LLL's block moves the switch.
+Every mod follows, files the old release wrote and this one does not ship leave the mod folders, and R46 LE and Nova
+Weapon FOV go to Backups with the reason in the log; with R46 LE picked, DBF Modular is installed in its place.
   /usr/bin/python3 -I test_install.py --prefix <scratch WINEPREFIX> --scratch <scratch dir>
 """
-import argparse, hashlib, json, os, shutil, subprocess, zlib
+import argparse, hashlib, json, os, shutil, subprocess, zipfile, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-# The 26251122 line of this package (releases 1.0.0 to 1.0.4): its Wine Lua and 1.0.4's install blocks as built.
-OLD_LINE = Path("/home/goose/Projects/Linux HD2 Mods/.claude/worktrees/democracy-overlord-arsenal-0a3429/builds/26251122")
-LUA = OLD_LINE / "lll" / "work" / "wine-lua" / "lua51.exe"
-OLD_RELEASE = OLD_LINE / "super-libertea"
-# 1.0.5 of this line, as published: its install block and staged mods, kept by hand before 1.0.6 was built
-# (out/ is not tracked: out/released/1.0.5/), checked here against RECEIPT-1.0.5.json.
-RELEASED_105 = HERE / "out" / "released" / "1.0.5"
+# LLL R38's Windows Lua 5.1.4 build (sha256 checked), kept with the 26251122 LLL drop-in tests.
+LUA = Path("/home/goose/Projects/Linux HD2 Mods/.claude/worktrees/democracy-overlord-arsenal-0a3429/builds/26251122/lll/work/wine-lua/lua51.exe")
+LUA_SHA256 = "0a46e19a53547442867a1048d2cbb1435d068a069e2bcb4deb89bf0113b304d6"
+# The published releases an upgrade can start from. 1.0.4: the 26251122 line's builder (its out/work install blocks and
+# out/stage). 1.0.5 and 1.0.6: the 26568081 line's builder, which kept 1.0.5's install block and stage in
+# out/released/1.0.5 and holds 1.0.6's in out/work and out/stage, beside the published zips and PUBLISHED.json.
+LINE_104 = Path("/home/goose/Projects/Linux HD2 Mods/.claude/worktrees/democracy-overlord-arsenal-0a3429/builds/26251122/super-libertea")
+LINE_106 = Path("/home/goose/Projects/Linux HD2 Mods/.claude/worktrees/libertea-mods-build-update-17f8f8/builds/26568081/super-libertea")
 
 
 def main():
@@ -40,20 +46,15 @@ def main():
     tools = args.scratch / "superlibertea-tools"
     shutil.rmtree(tools, ignore_errors=True)
     tools.mkdir(parents=True)
+    assert hashlib.sha256(LUA.read_bytes()).hexdigest() == LUA_SHA256, LUA
     shutil.copyfile(LUA, tools / "lua51.exe")
-    mods, total = {}, 0
-
-    def use(dbf):
-        # The boot install of one DBF variant: its mods are what same() and the counts check.
-        nonlocal mods, total
-        shutil.copyfile(HERE / "out" / "work" / ("install-blocks-%s.lua" % dbf), tools / "blocks.lua")
-        mods = {m: every[m] for m in receipt["variants"][dbf]["mods"]}
-        total = sum(len(f) for f in mods.values())
-
-    default, alternative = list(receipt["variants"])
-    lll_release = receipt["variants"][default]["boot"]["lll_release"]
-    marker = receipt["variants"][default]["boot"]["marker"]
-    use(default)
+    shutil.copyfile(HERE / "out" / "work" / "install-blocks.lua", tools / "blocks.lua")
+    (variant,) = receipt["variants"].values()
+    boot = variant["boot"]
+    mods = {m: every[m] for m in variant["mods"]}
+    total = sum(len(f) for f in mods.values())
+    lll_release, marker = boot["lll_release"], boot["marker"]
+    blocks_now = (HERE / "out" / "work" / "install-blocks.lua").read_bytes()
     game = args.scratch / "Steam Library" / "Helldivers 2"
     shutil.rmtree(game.parent, ignore_errors=True)
     (game / "data" / "game").mkdir(parents=True)
@@ -78,7 +79,13 @@ def main():
     def check(case, line, want):
         ok = want in line
         print("%-40s %s\n%40s %s" % (case, "PASS" if ok else "FAIL", "", line[:400]))
-        assert ok, case
+        assert ok, "%s: wanted %s" % (case, want)
+
+    reasons = receipt["retired"]
+    assert list(reasons) == variant["sets_aside"] == ["divers_best_friend", "goose_nova_weapon_fov"]
+
+    def aside_text(m):
+        return "%s (not in this release: %s; now Backups/%s-superlibertea-" % (m, reasons[m], m)
 
     def same(skip=()):
         for mod, files in mods.items():
@@ -89,7 +96,6 @@ def main():
     shutil.rmtree(home.parent, ignore_errors=True)
     lll, line = start()
     check("fresh install: LLL's files", lll, "%s files: 7 written, 0 in place" % lll_release)
-    assert (home / "Native/luajit-boot.enable").read_bytes() == (marker + "\n").encode()
     check("fresh install: the mods", line, "Super LiberTEA - LE %s mods: %d written, 0 in place" % (version, total))
     assert "left alone" not in line and "problems" not in line
     same()
@@ -180,90 +186,135 @@ def main():
     check("fresh install beside your own WJ", line, "mods: %d written, 0 in place; left alone: dbf_freecam (another build is installed)"
           % (total - len(mods["dbf_freecam"])))
 
-    # A development shim in place of ASS, as on the porting machine: R46's manifest beside a main.lua that loads the
-    # mod from an Arsenal folder by drive path. It is not a build: its folder goes to Backups as it is. This is also
-    # the fresh install of the other DBF choice.
-    use(alternative)
+    # A development shim in place of a mod, as on the porting machine: the mod's manifest beside a main.lua that
+    # loads it from an Arsenal folder by drive path. It is not a build: its folder goes to Backups as it is.
     shutil.rmtree(home.parent, ignore_errors=True)
-    dbf = home / "Mods/divers_best_friend"
+    dbf = home / "Mods/dbf_modular"
     (dbf / "config").mkdir(parents=True)
-    (dbf / "manifest.json").write_bytes(b'{"id":"divers_best_friend","version":"R46"}\n')
+    (dbf / "manifest.json").write_bytes(b'{"id":"dbf_modular","version":"dev"}\n')
     shim = (b"-- Exact archive-code acceptance through LLL's supported lifecycle.\n"
-            b"local f=assert(io.open('Z:/home/goose/.config/hd2arsenal/mods/DBF-ASS-R46-LuaJIT-26251122/Addon/63ab3b8f046c401d.lua','rb'));"
+            b"local f=assert(io.open('Z:/home/goose/.config/hd2arsenal/mods/DBF-Modular-26926980/Addon/63ab3b8f046c401d.lua','rb'));"
             b"local data=f:read('*a');f:close()\n"
-            b"return assert(loadstring(data,'@DBF-ASS-current-archive'))()\n")
+            b"return assert(loadstring(data,'@DBF-current-archive'))()\n")
     (dbf / "main.lua").write_bytes(shim)
     _, line = start()
-    check("a development shim in place of ASS", line, "mods: %d written, 0 in place; set aside: divers_best_friend "
-          "(development shim, now Backups/divers_best_friend-shim-" % total)
+    check("a development shim in place of DBF Modular", line, "mods: %d written, 0 in place; set aside: dbf_modular "
+          "(development shim, now Backups/dbf_modular-shim-" % total)
     assert "left alone" not in line and "problems" not in line
     same()
-    assert not (home / "Mods/dbf_modular").exists()
-    backups = list((home / "Backups").glob("divers_best_friend-shim-*"))
+    backups = list((home / "Backups").glob("dbf_modular-shim-*"))
     assert len(backups) == 1 and (backups[0] / "main.lua").read_bytes() == shim and (backups[0] / "config").is_dir(), backups
     _, line = start()
     check("... next start", line, "mods: 0 written, %d in place" % total)
     assert "set aside" not in line
 
-    # A DBF installed another way beside the variant's DBF: left alone and reported, never moved.
-    use(default)
+    # A DBF installed another way beside DBF Modular: left alone and reported, never moved.
     shutil.rmtree(home.parent, ignore_errors=True)
     (home / "Mods/divers_best_friend").mkdir(parents=True)
     (home / "Mods/divers_best_friend/manifest.json").write_bytes(b'{"id":"divers_best_friend","version":"own"}\n')
+    (home / "Mods/goose_nova_weapon_fov").mkdir(parents=True)
+    (home / "Mods/goose_nova_weapon_fov/manifest.json").write_bytes(b'{"id":"goose_nova_weapon_fov","version":"own"}\n')
     _, line = start()
-    check("a DBF you installed beside the choice", line, "mods: %d written, 0 in place; left alone: divers_best_friend "
+    check("a DBF you installed beside DBF Modular", line, "mods: %d written, 0 in place; left alone: divers_best_friend "
           "(another DBF provider is installed; set one to false in LLL.cfg)" % total)
+    assert "goose_nova_weapon_fov" not in line, "your own Nova Weapon FOV is left alone without a word"
     assert (home / "Mods/divers_best_friend/manifest.json").read_bytes() == b'{"id":"divers_best_friend","version":"own"}\n'
+    assert (home / "Mods/goose_nova_weapon_fov/manifest.json").read_bytes() == b'{"id":"goose_nova_weapon_fov","version":"own"}\n'
 
-    # Switching the DBF choice in Arsenal: the next start installs the chosen DBF and moves the one this package wrote.
+    # Mods an earlier release wrote and this one does not ship: Diver's Best Friend R46 LE (the other DBF choice) and
+    # Nova Weapon FOV with their receipts. Both leave Mods for Backups as they are, with the reason in the log.
     shutil.rmtree(home.parent, ignore_errors=True)
     start()
-    first = next(m for m in receipt["variants"][alternative]["sets_aside"])
-    use(alternative)
-    second = receipt["variants"][default]["sets_aside"][0]
+    (home / "SuperLiberTEA").mkdir(exist_ok=True)
+    gone = {}
+    for mod_id, mod_version in (("divers_best_friend", "R46-luajit.2-26251122-le.2"), ("goose_nova_weapon_fov", "0.1.0-26251122")):
+        files = {"manifest.json": json.dumps({"id": mod_id, "version": mod_version}).encode() + b"\n", "main.lua": b"-- 1.0.4\n"}
+        for name, data in files.items():
+            (home / "Mods" / mod_id / name).parent.mkdir(parents=True, exist_ok=True)
+            (home / "Mods" / mod_id / name).write_bytes(data)
+        rows = ["%d\t%d\t%s" % (len(files[n]), zlib.adler32(files[n]), n) for n in ("main.lua", "manifest.json")]
+        (home / "SuperLiberTEA" / (mod_id + ".txt")).write_text("release\t1.0.4\n" + "\n".join(rows) + "\n")
+        gone[mod_id] = files
     _, line = start()
-    check("switch to %s" % alternative, line, "mods: %d written, %d in place; set aside: %s (the other DBF choice, now Backups/%s-superlibertea-"
-          % (len(every[second]), total - len(every[second]), first, first))
-    assert not (home / "Mods" / first).exists() and not (home / "SuperLiberTEA" / (first + ".txt")).exists()
-    same()
-    use(default)
-    _, line = start()
-    check("... and back to %s" % default, line, "mods: %d written, %d in place; set aside: %s (the other DBF choice"
-          % (len(every[first]), total - len(every[first]), second))
+    check("mods this release no longer ships", line, "mods: 0 written, %d in place; set aside: %s" % (total, aside_text("divers_best_friend")))
+    assert aside_text("goose_nova_weapon_fov") in line, line
+    assert "left alone" not in line and "problems" not in line
+    for mod_id, files in gone.items():
+        assert not (home / "Mods" / mod_id).exists() and not (home / "SuperLiberTEA" / (mod_id + ".txt")).exists(), mod_id
+        backup = list((home / "Backups").glob(mod_id + "-superlibertea-*"))
+        assert len(backup) == 1 and all((backup[0] / n).read_bytes() == d for n, d in files.items()), backup
     same()
     _, line = start()
     check("... next start", line, "mods: 0 written, %d in place" % total)
     assert "set aside" not in line and "left alone" not in line
 
-    def upgrade(label, blocks, old_version, variant, old_stage, target):
-        """A start of an earlier published release from its own install blocks, then this release's start (DBF choice
-        target) over what it left."""
+    def published(blocks, old, choice):
+        """The blocks are that release's own: LLL's install block, then its mods block, by the hashes in its receipt."""
+        b = old["variants"][choice]["boot"]
+        cut = blocks.index(("do -- Super LiberTEA - LE %s:" % old["version"]).encode())
+        assert hashlib.sha256(blocks[:cut]).hexdigest() == b["lll_install_block_sha256"], old["version"]
+        assert hashlib.sha256(blocks[cut:]).hexdigest() == b["mods_block_sha256"], "not %s's published mods block (%s)" % (old["version"], choice)
+
+    def released_zips(old, folder):
+        """Each mod of the stage equals its folder in the release's published separate zip (sha256 in PUBLISHED.json)."""
+        assets = next(r for r in json.loads((LINE_106 / "PUBLISHED.json").read_text())["releases"] if r["version"] == old["version"])["assets"]
+        assert assets["Super-LiberTEA-LE-%s-%s.zip" % (old["version"], old["game_build"])]["sha256"] == old["zip_sha256"], "receipt is not the published build"
+        for name, row in old["separate"].items():
+            assert assets[name]["sha256"] == row["sha256"] and hashlib.sha256((folder / name).read_bytes()).hexdigest() == row["sha256"], name
+        seen = set()
+        for name in old["separate"]:
+            with zipfile.ZipFile(folder / name) as z:
+                for info in z.infolist():
+                    mod, _, rel = info.filename.partition("/")
+                    if rel and mod in old["mods"]:
+                        seen.add(mod)
+                        yield mod, rel, z.read(info)
+        assert seen == set(old["mods"]), seen ^ set(old["mods"])
+
+    def upgrade(label, blocks, old, choice, old_stage):
+        """A start of an earlier published release (DBF choice) from its own install blocks, then this release's."""
+        v = old["variants"][choice]
         shutil.rmtree(home.parent, ignore_errors=True)
         (tools / "blocks.lua").write_bytes(blocks)
         lll, line = start()
-        before = {m: {p.relative_to(old_stage / m).as_posix() for p in (old_stage / m).rglob("*") if p.is_file()} for m in variant["mods"]}
-        check("%s: its own start" % label, line, "Super LiberTEA - LE %s mods: %d written, 0 in place" % (old_version, sum(map(len, before.values()))))
-        check("%s: LLL" % label, lll, "%s files: 7 written, 0 in place" % variant["boot"]["lll_release"])
-        assert (home / "Native/luajit-boot.enable").read_bytes() == (variant["boot"]["marker"] + "\n").encode()
-        use(target)
+        before = {m: {p.relative_to(old_stage / m).as_posix() for p in (old_stage / m).rglob("*") if p.is_file()} for m in v["mods"]}
+        check("%s: its own start" % label, line, "Super LiberTEA - LE %s mods: %d written, 0 in place" % (old["version"], sum(map(len, before.values()))))
+        check("%s: LLL" % label, lll, "%s files: 7 written, 0 in place" % v["boot"]["lll_release"])
+        assert "set aside" not in line and "left alone" not in line and "problems" not in line
+        assert (home / "Native/luajit-boot.enable").read_bytes() == (v["boot"]["marker"] + "\n").encode()
+        for m, names in before.items():
+            on_disk = {p.relative_to(home / "Mods" / m).as_posix() for p in (home / "Mods" / m).rglob("*") if p.is_file()}
+            assert on_disk == names and all((home / "Mods" / m / n).read_bytes() == (old_stage / m / n).read_bytes() for n in names), m
+        (tools / "blocks.lua").write_bytes(blocks_now)
         lll, line = start()
-        label = "upgrade from %s to %s" % (label, target)
-        if variant["boot"]["lll_release"] == lll_release:
-            check("%s: LLL" % label, lll, "%s files: 0 written, 7 in place" % lll_release)
+        label = "upgrade from %s" % label
+        stale = [s for s in boot["stale_switch"] if s["from_marker"] == v["boot"]["marker"]]
+        if stale:
+            # LLL's block writes the five new files and keeps the switch and the game folder note; the mods block
+            # then names this release's runtime.
+            check("%s: LLL" % label, lll, "%s files: 5 written, 2 in place" % lll_release)
+            assert "luajit-boot.enable" not in lll
         else:
-            # LLL: the five new files and the marker; the game folder note stays. The old release's files stay beside them.
+            # LLL's block moves the switch itself: the five new files and the switch; the game folder note stays.
             check("%s: LLL" % label, lll, "%s files: 6 written, 1 in place" % lll_release)
-            assert "Native/luajit-boot.enable" in lll and (home / "Native" / variant["boot"]["marker"]).is_file()
-        assert "problems" not in lll and (home / "Native/luajit-boot.enable").read_bytes() == (marker + "\n").encode()
+            assert "Native/luajit-boot.enable" in lll
+        assert "problems" not in lll and (home / "Native" / v["boot"]["marker"]).is_file(), "the old runtime stays beside the new one"
+        assert (home / "Native/luajit-boot.enable").read_bytes() == (marker + "\n").encode(), "LuaJIT does not name this release's runtime"
         shared = [m for m in mods if m in before]
         unchanged = sum(1 for m in shared for n, d in mods[m].items() if n in before[m] and (old_stage / m / n).read_bytes() == d)
         gone = sum(len(before[m] - set(mods[m])) for m in shared)
-        aside = [m for m in receipt["variants"][target]["sets_aside"] if m in before]
+        aside = [m for m in variant["sets_aside"] if m in before]
         want = "Super LiberTEA - LE %s mods: %d written, %d in place" % (version, total - unchanged, unchanged)
         want += ", %d removed" % gone if gone else ""
-        want += "".join("; set aside: %s (the other DBF choice, now Backups/%s-superlibertea-" % (m, m) for m in aside)
+        want += "; set aside: " + aside_text(aside[0]) if aside else ""
         check("%s: the mods" % label, line, want)
-        assert "left alone" not in line and "problems" not in line and (aside or "set aside" not in line) and (gone or "removed" not in line)
+        for m in aside:
+            assert aside_text(m) in line, (m, line)
+        if stale:
+            assert line.endswith("; LuaJIT switch: %s runtime -> %s" % (stale[0]["from_release"], marker)), line
+        else:
+            assert "LuaJIT switch" not in line
+        assert "left alone" not in line and "problems" not in line and (gone or "removed" not in line)
         same()
         for m in shared:
             left = {p.relative_to(home / "Mods" / m).as_posix() for p in (home / "Mods" / m).rglob("*") if p.is_file()}
@@ -277,44 +328,45 @@ def main():
         lll, line = start()
         check("... next start", line, "mods: 0 written, %d in place" % total)
         check("... next start: LLL", lll, "files: 0 written, 7 in place")
-        assert "set aside" not in line and "left alone" not in line and "removed" not in line
-
-    def published(blocks, old_version, variant):
-        # The blocks are that release's own: LLL's install block, then its mods block, by the hashes in its receipt.
-        cut = blocks.index(("do -- Super LiberTEA - LE %s:" % old_version).encode())
-        assert hashlib.sha256(blocks[:cut]).hexdigest() == variant["boot"]["lll_install_block_sha256"]
-        assert hashlib.sha256(blocks[cut:]).hexdigest() == variant["boot"]["mods_block_sha256"], "not %s's published mods block" % old_version
+        assert "set aside" not in line and "left alone" not in line and "removed" not in line and "LuaJIT switch" not in line
 
     # From the published 1.0.4 (game build 26251122), with each of its DBF choices.
-    old = json.loads((OLD_RELEASE / "RECEIPT.json").read_text())
-    assert old["version"] == "1.0.4" and old["game_build"] == "26251122"
-    for choice, variant in old["variants"].items():
-        blocks = (OLD_RELEASE / "out" / "work" / ("install-blocks-%s.lua" % choice)).read_bytes()
-        published(blocks, "1.0.4", variant)
-        for target in receipt["variants"]:
-            upgrade("1.0.4 (%s)" % choice, blocks, "1.0.4", variant, OLD_RELEASE / "out" / "stage", target)
+    old = json.loads((LINE_104 / "RECEIPT.json").read_text())
+    assert old["version"] == "1.0.4" and old["game_build"] == "26251122" and list(old["variants"]) == ["modular", "r46"]
+    for choice in old["variants"]:
+        blocks = (LINE_104 / "out" / "work" / ("install-blocks-%s.lua" % choice)).read_bytes()
+        published(blocks, old, choice)
+        upgrade("1.0.4 (%s)" % choice, blocks, old, choice, LINE_104 / "out" / "stage")
 
-    # From the published 1.0.5 (this game build, DBF Modular only).
-    old = json.loads((HERE / "RECEIPT-1.0.5.json").read_text())
-    assert old["version"] == "1.0.5" and old["game_build"] == receipt["game_build"] and list(old["variants"]) == ["modular"]
-    assert (RELEASED_105 / "install-blocks-modular.lua").is_file(), "%s is missing: 1.0.5's install block as built (see README.md)" % RELEASED_105
-    blocks = (RELEASED_105 / "install-blocks-modular.lua").read_bytes()
-    published(blocks, "1.0.5", old["variants"]["modular"])
-    for m, row in old["mods"].items():
-        staged = [q for q in (RELEASED_105 / "stage" / m).rglob("*") if q.is_file()]
-        assert len(staged) == row["files"] and hashlib.sha256((RELEASED_105 / "stage" / m / "manifest.json").read_bytes()).hexdigest() == row["manifest_sha256"], m
-    for target in receipt["variants"]:
-        upgrade("1.0.5", blocks, "1.0.5", old["variants"]["modular"], RELEASED_105 / "stage", target)
-
-    # LuaJIT switched off by hand ("off" in the marker) stays off through the upgrade from 1.0.4.
-    shutil.rmtree(home.parent, ignore_errors=True)
-    (tools / "blocks.lua").write_bytes((OLD_RELEASE / "out" / "work" / "install-blocks-modular.lua").read_bytes())
-    start()
-    (home / "Native/luajit-boot.enable").write_bytes(b"off\n")
-    use(default)
-    lll, _ = start()
-    check("upgrade from 1.0.4 with LuaJIT off", lll, "%s files: 5 written, 2 in place" % lll_release)
-    assert (home / "Native/luajit-boot.enable").read_bytes() == b"off\n"
+    # From the published 1.0.5 (26568081, DBF Modular only) and 1.0.6 (26568081, both DBF choices): their receipts'
+    # zips are the published assets, and each staged mod is its published separate zip's folder, byte for byte.
+    for old_version, receipt_file, folder, stage_dir, blocks_dir in (
+            ("1.0.5", "RECEIPT-1.0.5.json", LINE_106 / "out", LINE_106 / "out" / "released" / "1.0.5" / "stage", LINE_106 / "out" / "released" / "1.0.5"),
+            ("1.0.6", "RECEIPT.json", LINE_106 / "out", LINE_106 / "out" / "stage", LINE_106 / "out" / "work")):
+        old = json.loads((LINE_106 / receipt_file).read_text())
+        assert old["version"] == old_version and old["game_build"] == "26568081"
+        checked = 0
+        for mod, rel, data in released_zips(old, folder):
+            assert (stage_dir / mod / rel).read_bytes() == data, (old_version, mod, rel)
+            checked += 1
+        for mod, row in old["mods"].items():
+            assert len([q for q in (stage_dir / mod).rglob("*") if q.is_file()]) == row["files"], (old_version, mod)
+        assert checked == sum(r["files"] for r in old["mods"].values()), (old_version, checked)
+        print("%40s %s: %d staged files = the published zips" % ("", old_version, checked))
+        for choice in old["variants"]:
+            blocks = (blocks_dir / ("install-blocks-%s.lua" % choice)).read_bytes()
+            published(blocks, old, choice)
+            upgrade("%s (%s)" % (old_version, choice), blocks, old, choice, stage_dir)
+    # A LuaJIT switch set by hand after 1.0.4 ("off", or another runtime name) is never moved.
+    for hand in (b"off\n", b"hd2_luajit_runtime_capture.dll\n"):
+        shutil.rmtree(home.parent, ignore_errors=True)
+        (tools / "blocks.lua").write_bytes((LINE_104 / "out" / "work" / "install-blocks-modular.lua").read_bytes())
+        start()
+        (home / "Native/luajit-boot.enable").write_bytes(hand)
+        (tools / "blocks.lua").write_bytes(blocks_now)
+        _, line = start()
+        check("1.0.4 with the switch set to %s" % hand.decode().strip(), line, "Super LiberTEA - LE %s mods:" % version)
+        assert "LuaJIT switch" not in line and (home / "Native/luajit-boot.enable").read_bytes() == hand, line
     print("all cases pass")
 
 

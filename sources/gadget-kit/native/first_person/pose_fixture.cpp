@@ -41,38 +41,38 @@ struct Fixture {
     NADSP_Config c{};uint64_t controller=0,descriptor=0,registry=0,gens=0,objects=0,api=0,object=0,vtable=0,links=0,hashes=0;
     Setter calls[2]{},rig=nullptr;
     Fixture() {
-        c.size=sizeof c;c.abi=1;c.game=allocate(0x3382000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x29fe000);
-        fake_image(c.game,0x6af322c1,0x3382000);fake_image(c.exe,0x6af2d5e6,0x29fe000);
+        c.size=sizeof c;c.abi=1;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
+        fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
         // Independent captured opcode literals, not populated from production constants.
-        literal(c.exe+0x1f25e0,"48895c24084889742410574883ec20498bf08bfa8bd9e8d5e0eaff4c8b5018b801000000f0410fc182380017008bc04c");
-        literal(c.exe+0x1f2740,"48895c24084889742410574883ec20498bf08bfa8bd9e875dfeaff4c8b5018b801000000f0410fc182380017008bc04c");
-        literal(c.exe+0x28d3c0,"488d4160c3");
+        literal(c.exe+0x1f23d0,"48895c240848896c24104889742418574883ec20498be88bf28bf9e860e2eaff488bc8488bd84c8b0841ff91e8000000");
+        literal(c.exe+0x1f2550,"48895c240848896c24104889742418574883ec20498be88bf28bf9e8e0e0eaff488bc8488bd84c8b0841ff91e8000000");
+        literal(c.exe+0x28d540,"488d4160c3");
         c.context=allocate(0x3000);c.avatar_owner=allocate(0x540000);controller=allocate(0x1000);descriptor=allocate(0x1000);
         c.avatar_index=0;c.avatar=0x333;c.weapon=0x444;c.body=0x222;c.viewmodel=0x400003;c.duration_ms=1000;
         c.weapon_descriptor=allocate(0x1000);c.weapon_unit=0x400004;c.blend_ms=150;c.offset_x=.15f;c.offset_z=-.12f;
         put<uint32_t>(c.weapon_descriptor+8,c.weapon);put<uint32_t>(c.weapon_descriptor+12,c.weapon_unit);
-        put<uint64_t>(c.game+0x2e287d0,c.context);put<uint64_t>(c.game+0x2ce1ee0,c.avatar_owner);
-        put<uint64_t>(c.game+0x2e381a8,controller);put<uint64_t>(c.context,allocate(0x1000));
+        put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.game+0x2ec5180,c.avatar_owner);
+        put<uint64_t>(c.game+0x301c108,controller);put<uint64_t>(c.context,allocate(0x1000));
         put<uint32_t>(c.avatar_owner+0x6C,1);put<uint64_t>(c.avatar_owner+0x110,descriptor);
-        put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);put<uint32_t>(c.avatar_owner+0x53e9c0,c.viewmodel);
+        put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);put<uint32_t>(c.avatar_owner+0x53e9f8,c.viewmodel);
         registry=allocate(0x1000);gens=allocate(0x1000);objects=allocate(0x1000);object=allocate(0x1000);
-        put<uint64_t>(c.exe+0x1ab76f8,registry);put<uint32_t>(registry+0x98,16);
+        put<uint64_t>(c.exe+0x1ac08b8,registry);put<uint32_t>(registry+0x98,16);
         put<uint64_t>(registry+0xA0,gens);put<uint8_t>(gens+3,1);put<uint64_t>(registry+0x88,objects);
         put<uint64_t>(objects+3*8,object);put<uint8_t>(gens+4,1);put<uint64_t>(objects+4*8,allocate(0x1000));
         vtable=allocate(0x1000);links=allocate(0x1000);hashes=allocate(0x1000);
-        put<uint64_t>(object,vtable);put<uint64_t>(vtable+0xE8,c.exe+0x28d3c0);put<uint32_t>(object+0x70,63);
+        put<uint64_t>(object,vtable);put<uint64_t>(vtable+0xE8,c.exe+0x28d540);put<uint32_t>(object+0x70,63);
         put<uint64_t>(object+0x98,links);put<uint64_t>(object+0xA0,hashes);
         // Independent full captured graph: uint32 parent/flag links and hash rows.
         literal(links,"000000000100000001000100010002000100030001000400010005000100050001000700010008000100070001000a0001000a0001000c0001000d0001000e0001000f0001000d00010011000100120001000d00010014000100150001000d00010017000100180001000d0001001a0001001b0001000c000100070001001e0001001e000100200001002000010022000100230001002400010022000100260001002700010022000100290001002a000100220001002c0001002d000100220001002f0001003000010004000100020001000200010034000100340001003400010034000100340001000c000100040001003b0001003b0001003b00");
         literal(hashes,"4127184a1ce6307fb23e6232bdeb5c97e591cfbc6355119b9d39944121d03b6f3733dd4f1e3b7289982c750398c74c1566cda21cd3680c5c54e0197a861e37d5b95c543040f6817864f9b82dea7e91a2757876e494c96cda7760e18328ffd1c798ab5bb10d94d76cf09fd8b7635d23c2925d1fdf3c6e78f6ceb22016123d4082ac4de3316cb31093f50480245fdeabaeea3b99735cb8af37d3e547e5e240ec9f427da945e9901568ae3ee464baabf19fe64a0b4677be9f43c6020ac0b53ec1d696b255f346436e6f398ced60d191d4a361d15c315675f12026d589f5d02a5069129de14412170ecb5b11c8a52008ef3739d8bcb24e7b78c466af7877");
-        uint64_t root=allocate(0x1000);api=allocate(0x1000);put<uint64_t>(c.game+0x2ce14c8,root);put<uint64_t>(root+0x18,api);
+        uint64_t root=allocate(0x1000);api=allocate(0x1000);put<uint64_t>(c.game+0x2ec46e0,root);put<uint64_t>(root+0x18,api);
         fixture_targets[0]=synthetic_position;fixture_targets[1]=synthetic_rotation;
         put<uint64_t>(api+0x38,reinterpret_cast<uint64_t>(synthetic_position));put<uint64_t>(api+0x48,reinterpret_cast<uint64_t>(synthetic_rotation));
-        calls[0]=stub(c.game+0x111a809,0,api);calls[1]=stub(c.game+0x111a829,1,api);rig=stub(c.game+0x111a460,0,api);normal();
+        calls[0]=stub(c.game+0x129d615,0,api);calls[1]=stub(c.game+0x129d635,1,api);rig=stub(c.game+0x129d26c,0,api);normal();
     }
     void normal() {
         put<uint32_t>(c.context+0x1F8,0);put<uint32_t>(c.context+0x1FC,1);put<uint32_t>(c.context+0x200,4);put<uint32_t>(c.context+0x204,c.avatar);
-        c.request=c.context+0x200+0xE8;put<uint8_t>(c.avatar_owner+0x53e88e,0);std::memset(reinterpret_cast<void*>(controller),0,6);
+        c.request=c.context+0x200+0xE8;put<uint8_t>(c.avatar_owner+0x53e8c6,0);std::memset(reinterpret_cast<void*>(controller),0,6);
     }
     float* source() {return reinterpret_cast<float*>(c.request+0x48);}
     void pose(float x,float y,float z,uint32_t w=0x80000000) {const float xyz[3]={x,y,z};std::memcpy(source(),xyz,12);put<uint32_t>(c.request+0x54,w);}
@@ -104,9 +104,9 @@ int main() {
     fixture_now=1150;f.match();CHECK(approximately(component(0),1.15f) && approximately(component(2),2.88f));
     f.match();CHECK(approximately(component(0),1.15f));f.pose(4,5,6);f.match();CHECK(approximately(component(0),4.15f) && approximately(component(2),5.88f));
     pass("changing native movement retained without accumulation");
-    put<uint8_t>(f.c.avatar_owner+0x53e88e,1);fixture_now=1160;f.match();CHECK(NADSP_ReadStats(&stats)==1 && stats.armed==1 && stats.target_weight==0);
+    put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);fixture_now=1160;f.match();CHECK(NADSP_ReadStats(&stats)==1 && stats.armed==1 && stats.target_weight==0);
     fixture_now=1235;f.match();CHECK(approximately(component(0),4.075f));fixture_now=1310;f.match();CHECK(approximately(component(0),4) && records[actual_calls-1].pointer==f.source());
-    put<uint8_t>(f.c.avatar_owner+0x53e88e,0);put<uint8_t>(f.controller+4,1);fixture_now=1320;f.match();CHECK(NADSP_ReadStats(&stats)==1 && stats.armed==1 && stats.target_weight==0);
+    put<uint8_t>(f.c.avatar_owner+0x53e8c6,0);put<uint8_t>(f.controller+4,1);fixture_now=1320;f.match();CHECK(NADSP_ReadStats(&stats)==1 && stats.armed==1 && stats.target_weight==0);
     put<uint8_t>(f.controller+4,0);fixture_now=1330;f.match();fixture_now=1480;f.match();CHECK(approximately(component(0),4.15f));
     pass("real ADS and controller blend to stock without disarming");
     CHECK(NADSP_ReadStats(&stats)==1 && stats.forwarded_position==stats.seen_position && stats.forwarded_rotation==stats.seen_rotation);
@@ -134,8 +134,8 @@ int main() {
     f.begin_at(8000);fixture_now=8150;f.match();start=actual_calls;fixture_now=9000;CHECK(NADSP_ReadStats(&stats)==1 && stats.zero_restores==1 && actual_calls==start+1);
     CHECK(std::memcmp(records[start].bits,f.source(),16)==0 && NADSP_End()==1 && actual_calls==start+1);pass("stats TTL restores cached native baseline once");
     f.normal();fixture_cas_calls=0;put<uint32_t>(f.object+0x70,62);CHECK(NADSP_Validate(&f.c)==0 && NADSP_Error()==GRAPH_MISMATCH && NADSP_Begin(&f.c)==0 && fixture_cas_calls==0);put<uint32_t>(f.object+0x70,63);
-    put<uint8_t>(f.c.exe+0x28d3c0,0x90);CHECK(NADSP_Validate(&f.c)==0 && NADSP_Error()==GRAPH_MISMATCH);put<uint8_t>(f.c.exe+0x28d3c0,0x48);
-    put<uint8_t>(f.c.game+0x111a460,0x90);CHECK(NADSP_Validate(&f.c)==0 && NADSP_Error()==CODE_MISMATCH);put<uint8_t>(f.c.game+0x111a460,0x41);
+    put<uint8_t>(f.c.exe+0x28d540,0x90);CHECK(NADSP_Validate(&f.c)==0 && NADSP_Error()==GRAPH_MISMATCH);put<uint8_t>(f.c.exe+0x28d540,0x48);
+    put<uint8_t>(f.c.game+0x129d26c,0x90);CHECK(NADSP_Validate(&f.c)==0 && NADSP_Error()==CODE_MISMATCH);put<uint8_t>(f.c.game+0x129d26c,0x41);
     pass("count/getter/callsite drift rejects before CAS");
     const uint32_t selected[]={0,1,2,3,4,5,7,8,10,12,13,30,32,34,50};
     for(uint32_t node:selected)for(unsigned table=0;table<2;++table) {

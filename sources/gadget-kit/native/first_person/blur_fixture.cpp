@@ -66,36 +66,36 @@ struct Fixture {
     uint64_t system=0,object=0,table=0,pool=0,param_descriptor=0,param_rows=0,buckets=0,ids=0,classes=0,chains=0,blobs=0,blob=0,other_blob=0;
     uint64_t packed=0;Setter invoke=nullptr;uint8_t input[24]{};
     Fixture() {
-        c.size=sizeof c;c.abi=1;c.game=allocate(0x3382000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x29fe000);
-        fake_image(c.game,0x6af322c1,0x3382000);fake_image(c.exe,0x6af2d5e6,0x29fe000);
+        c.size=sizeof c;c.abi=1;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
+        fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
         // Literal current captures, independently transcribed from batches2033/2058/2059.
-        literal(c.exe+0x2df740,"48895c24084889742410574883ec404c8b11498bd94c8bca418bf8448bc249c1e920488d542460488bf141ff5238");
-        literal(c.exe+0x2df6b0,"418bc048c1e0208bca480bc1c3");
-        literal(c.exe+0x66a170,"405383b9a8000000004c8bda48897c2418488bd9c744241000000000");
-        literal(c.exe+0x2df830,"e94b9c3800");
-        literal(c.exe+0x669480,"48895c2408574883ec200fb60133ff488bd984c0743e3c2e752f8bd34533c02bd1e89abcfaff48c1e82069c895e9d15b");
+        literal(c.exe+0x2dfab0,"48895c24084889742410574883ec404c8b11498bd94c8bca418bf8448bc249c1e920488d542460488bf141ff5238");
+        literal(c.exe+0x2dfa20,"418bc048c1e0208bca480bc1c3");
+        literal(c.exe+0x66ce30,"405383b9a8000000004c8bda48897c2418488bd9c744241000000000");
+        literal(c.exe+0x2dfba0,"e99bc53800");
+        literal(c.exe+0x66c140,"48895c2408574883ec200fb60133ff488bd984c0743e3c2e752f8bd34533c02bd1e89ab6faff48c1e82069c895e9d15b");
         c.context=allocate(0x3000);c.camera=allocate(0x1000);c.avatar_owner=allocate(0x540000);
         c.avatar=0x333;c.body=0x400003;c.weapon=0x444;
         controller=allocate(0x1000);descriptor=allocate(0x1000);registry=allocate(0x1000);units=allocate(0x1000);
         generations=allocate(0x1000);body_object=allocate(0x1000);
-        put<uint64_t>(c.game+0x2e287d0,c.context);put<uint64_t>(c.context,c.camera);
-        put<uint64_t>(c.game+0x2ce1ee0,c.avatar_owner);put<uint64_t>(c.game+0x2e381a8,controller);
+        put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.context,c.camera);
+        put<uint64_t>(c.game+0x2ec5180,c.avatar_owner);put<uint64_t>(c.game+0x301c108,controller);
         put<uint32_t>(c.avatar_owner+0x6C,1);put<uint64_t>(c.avatar_owner+0x110,descriptor);
         put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);
-        put<uint64_t>(c.exe+0x1ab76f8,registry);put<uint32_t>(registry+0x98,16);
+        put<uint64_t>(c.exe+0x1ac08b8,registry);put<uint32_t>(registry+0x98,16);
         put<uint64_t>(registry+0x88,units);put<uint64_t>(registry+0xA0,generations);
         put<uint8_t>(generations+3,1);put<uint64_t>(units+3*8,body_object);
         system=allocate(0x32000);object=allocate(0x1000);const uint64_t root=allocate(0x1000),apis=allocate(0x1000),hash_api=allocate(0x1000);
-        put<uint64_t>(c.game+0x2ce1618,root);put<uint64_t>(root+0x18,system);put<uint64_t>(system+0xDC8,object);
-        put<uint64_t>(c.game+0x2ce14c8,apis);put<uint64_t>(apis+0xC0,hash_api);put<uint64_t>(hash_api+0x28,c.exe+0x2df830);
-        put<uint64_t>(object,c.exe+0x1715c40);put<uint64_t>(c.exe+0x1715c40+0x38,c.exe+0x66a170);
-        put<uint64_t>(c.exe+0x1715c40+0x28,c.exe+0x2ad330);
-        put<uint64_t>(system+0xDD8,c.exe+0x2873ac0);put<uint64_t>(c.exe+0x2873ac0+0x28,c.exe+0x2df6b0);
-        table=c.exe+0x2873b18;put<uint64_t>(system+0xDE8,table);put<uint64_t>(table,reinterpret_cast<uint64_t>(synthetic_setter));
-        put<uint64_t>(table+8,c.exe+0x2df7b0);fixture_target=synthetic_setter;
+        put<uint64_t>(c.game+0x2ec4898,root);put<uint64_t>(root+0x18,system);put<uint64_t>(system+0xDC8,object);
+        put<uint64_t>(c.game+0x2ec46e0,apis);put<uint64_t>(apis+0xC0,hash_api);put<uint64_t>(hash_api+0x28,c.exe+0x2dfba0);
+        put<uint64_t>(object,c.exe+0x171e1b0);put<uint64_t>(c.exe+0x171e1b0+0x38,c.exe+0x66ce30);
+        put<uint64_t>(c.exe+0x171e1b0+0x28,c.exe+0x2ad530);
+        put<uint64_t>(system+0xDD8,c.exe+0x287cde0);put<uint64_t>(c.exe+0x287cde0+0x28,c.exe+0x2dfa20);
+        table=c.exe+0x287ce38;put<uint64_t>(system+0xDE8,table);put<uint64_t>(table,reinterpret_cast<uint64_t>(synthetic_setter));
+        put<uint64_t>(table+8,c.exe+0x2dfb20);fixture_target=synthetic_setter;
         pool=allocate(0x1000);const uint64_t param_buckets=allocate(0x1000),param_descriptors=allocate(0x1000);
         param_descriptor=allocate(0x1000);param_rows=allocate(0x1000);
-        put<uint64_t>(c.game+0x2ce1bf8,pool);put<uint64_t>(pool+0x278,param_buckets);put<uint32_t>(pool+0x280,8);
+        put<uint64_t>(c.game+0x2ec4e90,pool);put<uint64_t>(pool+0x278,param_buckets);put<uint32_t>(pool+0x280,8);
         put<uint32_t>(pool+0x284,UINT32_MAX);put<uint32_t>(pool+0x288,1);
         for(unsigned i=0;i<8;++i)put<uint32_t>(param_buckets+i*8,UINT32_MAX);
         put<uint32_t>(param_buckets+(c.weapon%8)*8,c.weapon);put<uint32_t>(param_buckets+(c.weapon%8)*8+4,1);
@@ -125,7 +125,7 @@ struct Fixture {
         }
         packed=0xF7A3101F0000006CULL;
         // sub rsp,28; mov r11,table; call [r11]; add rsp,28; ret.
-        const uint64_t site=c.game+0xe9ac4b;literal(site-14,"4883ec2849bb");put<uint64_t>(site-8,table);
+        const uint64_t site=c.game+0xf5c7cb;literal(site-14,"4883ec2849bb");put<uint64_t>(site-8,table);
         literal(site,"41ff134883c428c3");CHECK(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(site-14),22));
         invoke=reinterpret_cast<Setter>(site-14);normal();
     }
@@ -137,7 +137,7 @@ struct Fixture {
         c.request=c.context+0x200+((tail+31)%32)*0xE8;
         put<uint32_t>(c.request,kind);put<uint32_t>(c.request+4,c.avatar);put<uint32_t>(c.request+8,c.weapon);put<uint32_t>(c.request+12,c.body);
     }
-    void normal() {controls();put<uint8_t>(c.avatar_owner+0x53e88e,0);put<uint8_t>(c.avatar_owner+0x53e896,0);top(4);variant();}
+    void normal() {controls();put<uint8_t>(c.avatar_owner+0x53e8c6,0);put<uint8_t>(c.avatar_owner+0x53e8ce,0);top(4);variant();}
     void variant(float f=1.5f,uint32_t type=2) {for(unsigned i=0;i<24;++i)input[i]=static_cast<uint8_t>(i+0x80);std::memcpy(input,&type,4);std::memcpy(input+8,&f,4);}
     void begin() {normal();top();CHECK(begin_current(&c)==1);}
     void sample(uint32_t hash=0xF07FC12E) {invoke(reinterpret_cast<void*>(object),packed,hash,input);}
@@ -184,10 +184,10 @@ static void owner_read_failures(Fixture& f) {
     CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==OWNER_MISMATCH && fixture_rpm_failure_remaining==0);
     DWORD discarded=0;CHECK(VirtualProtect(reinterpret_cast<void*>(f.controller),0x1000,PAGE_READWRITE,&discarded));clear_rpm_failure();
     const auto unsafe_queries=fixture_failure_queries;
-    put<uint64_t>(f.c.game+0x2e381a8,1);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==OWNER_MISMATCH);
+    put<uint64_t>(f.c.game+0x301c108,1);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==OWNER_MISMATCH);
     const uint64_t gone=allocate(0x1000);CHECK(VirtualFree(reinterpret_cast<void*>(gone),0,MEM_RELEASE));
-    put<uint64_t>(f.c.game+0x2e381a8,gone);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==OWNER_MISMATCH);
-    put<uint64_t>(f.c.game+0x2e381a8,f.controller);
+    put<uint64_t>(f.c.game+0x301c108,gone);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==OWNER_MISMATCH);
+    put<uint64_t>(f.c.game+0x301c108,f.controller);
     put<uint32_t>(f.c.avatar_owner+0x6C,9);const auto semantic_queries=fixture_failure_queries;
     CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==OWNER_MISMATCH && fixture_failure_queries==semantic_queries);
     put<uint32_t>(f.c.avatar_owner+0x6C,1);CHECK(fixture_failure_queries>=unsafe_queries);
@@ -210,7 +210,7 @@ static void owner_read_failures(Fixture& f) {
     const uint64_t copy=allocate(0x1000);put(copy,f.c);fail_rpm_once(copy);
     CHECK(NADSB_Validate(reinterpret_cast<const NADSB_Config*>(copy))==0 && NADSB_Error()==INVALID_CONFIG);
     CHECK(fixture_rpm_failure_remaining==0 && fixture_failure_queries==nonowner_queries);clear_rpm_failure();
-    fail_rpm_once(f.c.exe+0x2df740);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==CODE_MISMATCH);
+    fail_rpm_once(f.c.exe+0x2dfab0);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==CODE_MISMATCH);
     CHECK(fixture_failure_queries==nonowner_queries);clear_rpm_failure();
     fail_rpm_once(f.param_descriptor);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==SOURCE_INVALID);
     CHECK(fixture_failure_queries==nonowner_queries);clear_rpm_failure();
@@ -255,12 +255,12 @@ int main() {
     f.invoke(reinterpret_cast<void*>(f.object+8),f.packed,0xF07FC12E,f.input);CHECK(records[calls-1].input==f.input);
     for(uint64_t packed:{f.packed+1,static_cast<uint64_t>(0x8D346F4B0000006CULL)}) {f.invoke(reinterpret_cast<void*>(f.object),packed,0xF07FC12E,f.input);CHECK(records[calls-1].input==f.input);}
     CHECK(armed.load()==1);pass("wrong caller provider entity or concrete component class is exact pass-through");
-    put<uint8_t>(f.c.avatar_owner+0x53e88e,1);f.sample();CHECK(last()==0);f.controls(0,true);f.sample();CHECK(last()==0);
-    f.controls();put<uint8_t>(f.c.avatar_owner+0x53e88e,0);pass("hip shoulder and full ADS all remove only the same DoF maxima");
+    put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);f.sample();CHECK(last()==0);f.controls(0,true);f.sample();CHECK(last()==0);
+    f.controls();put<uint8_t>(f.c.avatar_owner+0x53e8c6,0);pass("hip shoulder and full ADS all remove only the same DoF maxima");
     for(uint32_t mask:{1u,4u,8u,0x20u,0x40u}) {f.controls(mask);f.sample();CHECK(records[calls-1].input==f.input && armed.load()==1);}
     f.controls(2);f.sample();CHECK(last()==0);f.controls(2,false,true);f.sample();CHECK(records[calls-1].input==f.input);
-    f.controls();put<uint8_t>(f.c.avatar_owner+0x53e896,4);f.sample();CHECK(records[calls-1].input==f.input);
-    put<uint8_t>(f.c.avatar_owner+0x53e896,0);pass("unsafe masks seated state and guard preserve native effects");CHECK(end_current()==1);
+    f.controls();put<uint8_t>(f.c.avatar_owner+0x53e8ce,4);f.sample();CHECK(records[calls-1].input==f.input);
+    put<uint8_t>(f.c.avatar_owner+0x53e8ce,0);pass("unsafe masks seated state and guard preserve native effects");CHECK(end_current()==1);
     for(unsigned mode=0;mode<3;++mode) {f.begin();if(mode==0)f.top(4);if(mode==1)put<uint32_t>(f.c.request+8,f.c.weapon+1);if(mode==2)f.top(6,3);
         f.sample();CHECK(armed.load()==0 && NADSB_Error()==OWNER_MISMATCH && records[calls-1].input==f.input);CHECK(end_current()==1);}
     pass("retired replaced or foreign camera requests disarm without touching any effect");
@@ -293,7 +293,7 @@ int main() {
     CHECK(policy.source_count==2 && calls==start+6);f.invoke(reinterpret_cast<void*>(f.object),0xF7A3101F0000006BULL,0xA7990477,f.input);CHECK(last()==0);
     CHECK(end_current()==1);put<uint32_t>(f.classes+6*4,0xC823B21C);put<uint64_t>(f.blobs+6*8,0);
     pass("two independently eligible weapon rows are scoped separately without assuming both exist");
-    for(uint64_t at:{f.c.exe+0x2df740,f.c.exe+0x2df6b0,f.c.exe+0x66a170,f.c.exe+0x2df830,f.c.exe+0x669480,f.c.game+0xe9ac4b}) {
+    for(uint64_t at:{f.c.exe+0x2dfab0,f.c.exe+0x2dfa20,f.c.exe+0x66ce30,f.c.exe+0x2dfba0,f.c.exe+0x66c140,f.c.game+0xf5c7cb}) {
         f.normal();uint8_t old=0;CHECK(value(at,old));put<uint8_t>(at,old^1);CHECK(NADSB_Validate(&f.c)==0 && NADSB_Error()==CODE_MISMATCH);put<uint8_t>(at,old);
     }pass("independent current setter lookup packer parameter-hash and exact callsite fingerprints are mandatory");
     f.begin();const auto stale=active_generation;CHECK(end_current()==1);f.begin();uint64_t busy=99;

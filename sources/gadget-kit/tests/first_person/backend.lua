@@ -117,6 +117,8 @@ local function fixture()
             if f.on_executable then f:on_executable() end
             return f.executable
         end,
+        write_byte = function(address, value) f.byte_writes = (f.byte_writes or 0) + 1; f:write(address, string.char(value)) end,
+        write_bytes = function(address, value) f.sight_clears = (f.sight_clears or 0) + 1; f.sight_clear = { address, value } end,
         read = function(address, size)
             if f.read_failure and f:read_failure(address, size) then return nil end
             return f:read(address, size)
@@ -290,12 +292,12 @@ test('snapshot validates actual ownership and derives native aim', function()
     equal(s.avatar, f.avatar); equal(s.weapon, f.weapon); equal(s.body, f.body)
     equal(s.camera_kind, 4); equal(s.aiming, false); equal(s.safe, true)
     equal(#f.calls, 0)
-    f:write(f.owner + 0x53e880 + 6, '\1'); equal(f:snapshot().aiming, true)
+    f:write(f.owner + 0x53e880 + 6, '\2'); equal(f:snapshot().aiming, true)
     f:write(f.owner + 0x53e880 + 6, '\0')
     f:write(f.controller + 4, '\1'); equal(f:snapshot().controller_active, true)
-    f:write(f.owner + 0x53e880 + 14, '\4'); equal(f:snapshot().safe, false)
+    f:write(f.owner + 0x53e880 + 14, '\16'); equal(f:snapshot().safe, false)
 end)
-test('normal aim requires the observed82/125 pair independently of legacy48 and adds no reads',function()
+test('normal aim requires the observed 83/127 pair (26568081: 82/125) independently of 49 (was 48) and adds no reads',function()
     local f=fixture();local reader=f.backend.io.read;local reads=0
     f.backend.io.read=function(...)reads=reads+1;return reader(...)end
     local baseline=f:snapshot();local count=reads
@@ -305,9 +307,9 @@ test('normal aim requires the observed82/125 pair independently of legacy48 and 
         {true,true,false,false,true},{false,false,true,false,false},{true,true,true,false,true},
         {true,true,false,true,false},{true,true,true,true,false},
     })do
-        f:write(f.owner+0x53e880+10,case[1]and'\4'or'\0')
-        f:write(f.owner+0x53e880+15,case[2]and'\32'or'\0')
-        f:write(f.owner+0x53e880+6,case[3]and'\1'or'\0')
+        f:write(f.owner+0x53e880+10,case[1]and'\8'or'\0')
+        f:write(f.owner+0x53e880+15,case[2]and'\128'or'\0')
+        f:write(f.owner+0x53e880+6,case[3]and'\2'or'\0')
         f:write(f.controller+4,case[4]and'\1'or'\0')
         reads=0;local s=f:snapshot()
         equal(s.shoulder_aim,case[5]);equal(s.aiming,case[3]);equal(s.controller_active,case[4])
@@ -329,7 +331,7 @@ test('animation indices are diagnostic and cannot self-latch native camera eligi
         end
     end
     f:u32(f.controller,2);equal(f:snapshot().safe,false);equal(f:snapshot().native_pose_eligible,false)
-    f:u32(f.controller,0);f:write(f.owner+0x53e880+14,'\4');equal(f:snapshot().safe,false)
+    f:u32(f.controller,0);f:write(f.owner+0x53e880+14,'\16');equal(f:snapshot().safe,false)
     f:write(f.owner+0x53e880+14,'\0');f.backend.foreign_camera=function()return true end
     equal(f:snapshot().safe,false);equal(f:snapshot().native_pose_eligible,false);equal(#f.calls,0)
 end)
@@ -410,7 +412,7 @@ test('high pointer identity retains exact integer precision', function()
 end)
 test('preflight changes during allowed predicate refuse mutation', function()
     for _, mutate in ipairs({
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
         function(f) f:move_context(0x21000000) end,
     }) do
@@ -438,7 +440,7 @@ test('uncertain native entry never discards cleanup lease', function()
 end)
 test('entry-induced aim changes restore own request through native exit', function()
     for _, mutate in ipairs({
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
     }) do
         local f = fixture(); f.on_enter = mutate
@@ -463,39 +465,6 @@ test('native exit error and unchanged request retain lease', function()
     f.exit_stays = true; assert(not f.backend:release(lease)); equal(lease.done, nil)
     f.exit_stays = false; assert(f.backend:release(lease)); equal(f.exits, 3)
 end)
-test('transition hold keeps the owned request only under the exact put-away mask', function()
-    local f = fixture(); local lease = f:enter()
-    f:u32(f.controller, 2)
-    -- Off by default: the exit is requested at once, as before.
-    assert(f.backend:release(lease)); equal(f.exits, 1); equal(f.backend.holds, 0)
-    f:u32(f.controller, 0)
-    f = fixture(); lease = f:enter(); f.backend.hold_transition = true
-    f:u32(f.controller, 2)
-    local done, why = f.backend:release(lease)
-    assert(not done); contains(why, 'Holding'); equal(f.exits, 0); equal(lease.done, nil)
-    assert(not f.backend:release(lease)); equal(f.exits, 0); equal(f.backend.holds, 1); equal(lease.hold_polls, 2)
-    equal(f.backend.io.read(f.context + 0x200 + 0xe8, 1):byte(), 6)
-    -- The first poll after the mask clears performs the ordinary exit.
-    f:u32(f.controller, 0)
-    assert(f.backend:release(lease)); equal(f.exits, 1); equal(lease.done, true)
-    -- Vault/dive masks, full ADS and the guard byte are never held.
-    for _, bytes in ipairs({ pack(0x22, 4), pack(0x20, 4), pack(2, 4) .. '\1', pack(2, 4) .. '\0\1' }) do
-        f = fixture(); lease = f:enter(); f.backend.hold_transition = true
-        f:write(f.controller, bytes)
-        local released, problem = f.backend:release(lease)
-        assert(not tostring(problem):find('Holding', 1, true), tostring(problem)); equal(f.backend.holds, 0)
-        assert(released ~= nil)
-    end
-    -- A mask that never clears cannot hold a retired lease forever.
-    f = fixture(); lease = f:enter(); f.backend.hold_transition = true; f.backend.hold_limit = 3
-    f:u32(f.controller, 2)
-    for _ = 1, 3 do assert(not f.backend:release(lease)) end
-    assert(f.backend:release(lease)); equal(f.exits, 1)
-    -- A replaced request is acknowledged without holding.
-    f = fixture(); lease = f:enter(); f.backend.hold_transition = true
-    f:u32(f.controller, 2); f:top(4)
-    assert(f.backend:release(lease)); equal(f.exits, 0); equal(f.backend.holds, 0)
-end)
 test('exit readback failure remains pending without duplicate foreign exit', function()
     local f = fixture(); local lease = f:enter()
     f.on_exit = function(self)
@@ -504,9 +473,69 @@ test('exit readback failure remains pending without duplicate foreign exit', fun
     assert(not f.backend:release(lease)); equal(lease.done, nil); equal(f.exits, 1)
     f.read_failure = nil; assert(f.backend:release(lease)); equal(f.exits, 1)
 end)
+test('aim release keeps the native view: the aim-active byte is cleared only in the owned, unblocked native aim state', function()
+    local f = fixture(); local lease = f:enter()
+    local s = f.backend:snapshot()
+    local shipped = Profile.camera.keep_aim_view; equal(shipped, true)
+    Profile.camera.keep_aim_view = false -- the profile switch alone turns it off
+    f:write(f.controller + 4, '\1'); assert(not f.backend:keep_aim_view(f.backend:snapshot())); equal(f.byte_writes, nil)
+    f:write(f.controller + 4, '\0'); Profile.camera.keep_aim_view = true
+    assert(not f.backend:keep_aim_view(s)); equal(f.byte_writes, nil) -- not aiming
+    f:write(f.controller + 4, '\1'); s = f.backend:snapshot(); equal(s.controller_active, true)
+    assert(f.backend:keep_aim_view(s)); equal(f.byte_writes, 1); equal(f:read(f.controller + 4, 1), '\0')
+    -- ...and the sight distance the game's own exit would have cleared goes with it, once.
+    equal(f.sight_clears, 1); equal(f.sight_clear[1], s.record + 0x98); equal(f.sight_clear[2], '\0\0\0\0')
+    equal(f.backend:snapshot().camera_kind, 6); equal(f.exits, 0)
+    -- A stale snapshot, a swap mask, a guard or the normal camera never write.
+    assert(not f.backend:keep_aim_view(s)); equal(f.byte_writes, 1)
+    f:write(f.controller, '\2\0\0\0\1\0'); assert(not f.backend:keep_aim_view(f.backend:snapshot()))
+    f:write(f.controller, '\0\0\0\0\1\1'); assert(not f.backend:keep_aim_view(f.backend:snapshot()))
+    equal(f.byte_writes, 1); assert(not f.backend:keep_aim_view(nil))
+    equal(f.sight_clears, 1)
+    Profile.camera.keep_aim_view = shipped
+end)
+test('the seated camera detach only acts in a seated normal-camera state', function()
+    local f = fixture(); local lease = f:enter()
+    local calls = 0; f.backend.io.detach_camera = function() calls = calls + 1 end
+    assert(not f.backend:detach_seated_camera()); equal(calls, 0) -- native view, not seated
+end)
+test('a request whose weapon was destroyed is exited after four proven polls', function()
+    local f = fixture(); local lease = f:enter()
+    local component = f:read(f.weapon_ep, 20)
+    f:write(f.weapon_ep, string.rep('\0', 20)) -- the weapon component is gone
+    for _ = 1, 3 do assert(not f.backend:release(lease)) end
+    equal(f.exits, 0); equal(lease.done, nil); equal(lease.orphan_polls, 3)
+    assert(f.backend:release(lease)); equal(f.exits, 1); equal(lease.done, true); equal(f.backend:player_snapshot().camera_kind, 4)
+    assert(f.backend:release(lease)); equal(f.exits, 1)
+    -- A weapon that comes back before the delay takes the ordinary exit, once.
+    f = fixture(); lease = f:enter(); component = f:read(f.weapon_ep, 20)
+    f:write(f.weapon_ep, string.rep('\0', 20))
+    for _ = 1, 2 do assert(not f.backend:release(lease)) end
+    f:write(f.weapon_ep, component)
+    assert(f.backend:release(lease)); equal(f.exits, 1); equal(lease.orphan_polls, nil)
+    -- A stim (action mask 64) also hides the weapon from the snapshot: its native view is never forced out.
+    f = fixture(); lease = f:enter(); f:write(f.weapon_ep, string.rep('\0', 20))
+    f:write(f.controller, '\64\0\0\0')
+    for _ = 1, 40 do assert(not f.backend:release(lease)) end
+    equal(f.exits, 0); equal(lease.orphan_polls, nil)
+    -- Any other action mask (dropping a support weapon) still exits after the delay.
+    f = fixture(); lease = f:enter(); f:write(f.weapon_ep, string.rep('\0', 20))
+    f:write(f.controller, '\8\0\0\0')
+    for _ = 1, 3 do assert(not f.backend:release(lease)) end
+    assert(f.backend:release(lease)); equal(f.exits, 1)
+    -- While the player is aiming the game owns that request: never forced.
+    f = fixture(); lease = f:enter(); f:write(f.weapon_ep, string.rep('\0', 20))
+    f:write(f.controller + 4, '\1')
+    for _ = 1, 40 do assert(not f.backend:release(lease)) end
+    equal(f.exits, 0); equal(lease.orphan_polls, nil)
+    -- Another request on top is never ours to exit.
+    f = fixture(); lease = f:enter(); f:write(f.weapon_ep, string.rep('\0', 20))
+    f:top(6, { tail = 3 })
+    assert(f.backend:release(lease)); equal(f.exits, 0)
+end)
 test('native aiming takeover never receives native exit', function()
     for _, mutate in ipairs({
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
     }) do
         local f = fixture(); local lease = f:enter(); mutate(f)
@@ -537,7 +566,7 @@ test('pickup retirement refuses stale generation player viewmodel and real ADS',
     for _,mutate in ipairs({
         function(f) f:write(f.weapon_ep,'\0') end,
         function(f) f:u32(f.owner+0x53e9b8,f.viewmodel+1) end,
-        function(f) f:write(f.owner+0x53e880+6,'\1') end,
+        function(f) f:write(f.owner+0x53e880+6,'\2') end,
         function(f) f:write(f.controller+4,'\1') end,
         function(f) f:u32(f.player+0x3a8,f.light+1) end,
         function(f) f:top(6,{tail=2,body=f.body+1}) end,
@@ -611,7 +640,7 @@ test('body event preparation rejects owner native state or API changes', functio
     for _, mutate in ipairs({
         function(f) f:move_context(0x21000000) end,
         function(f) f:top(6, { tail = 2 }) end,
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
         function(f) f:write(f.controller, '\1') end,
         function(f) f:write(f.executable + 0x201900, '\0') end,
@@ -624,7 +653,7 @@ end)
 test('body event preparation revalidates ownership and API after fingerprint reads', function()
     for _, mutate in ipairs({
         function(f) f:move_context(0x21000000) end,
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
         function(f) f:ptr(f.unit_api + Profile.body_pose.trigger_offset, f.executable + 8) end,
         function(f)
@@ -686,10 +715,10 @@ test('paired exit body event refuses foreign request or unsafe native state', fu
         function(f) f:top(6, { tail = 3 }) end,
         function(f) f:top(6, { tail = 2, body = f.body + 1 }) end,
         function(f) f:write(f.weapon_ep, '\0') end,
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
         function(f) f:write(f.controller, '\1') end,
-        function(f) f:write(f.owner + 0x53e880 + 14, '\4') end,
+        function(f) f:write(f.owner + 0x53e880 + 14, '\16') end,
     }) do
         local f = fixture(); local lease = f:enter(); mutate(f)
         assert(not f.backend:release_body_pose(lease)); equal(f.body_queries, 0); equal(f.body_events, 0)
@@ -739,7 +768,7 @@ test('body event query cannot carry stale ownership into dispatch', function()
     for _, mutate in ipairs({
         function(f) f:move_context(0x21000000) end,
         function(f) f:top(6, { tail = 3 }) end,
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
         function(f) f:ptr(f.unit_api + Profile.body_pose.trigger_offset, f.executable + 8) end,
         function(f) f:write(f.executable + Profile.body_pose.executable.trigger.rva, '\0') end,
@@ -764,7 +793,7 @@ test('uncertain body event dispatch cannot repeat and retains full native exit',
 end)
 test('body event synchronous aim changes do not impersonate human takeover', function()
     for _, mutate in ipairs({
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
     }) do
         local f = fixture(); local lease = f:enter(); f.on_body_event = mutate
@@ -775,7 +804,7 @@ test('body event synchronous aim changes do not impersonate human takeover', fun
 end)
 test('uncertain body event still records synchronous aim mutation for cleanup', function()
     for _, mutate in ipairs({
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
     }) do
         local f = fixture(); local lease = f:enter()
@@ -788,7 +817,7 @@ test('uncertain body event still records synchronous aim mutation for cleanup', 
 end)
 test('unchanged body event preserves later genuine native aim takeover', function()
     for _, mutate in ipairs({
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
     }) do
         local f = fixture(); local lease = f:enter()
@@ -893,7 +922,7 @@ end)
 
 test('native aim or replaced owner disarms before yielding camera ownership', function()
     for _, mutate in ipairs({
-        function(f) f:write(f.owner + 0x53e880 + 6, '\1') end,
+        function(f) f:write(f.owner + 0x53e880 + 6, '\2') end,
         function(f) f:write(f.controller + 4, '\1') end,
         function(f) f:move_context(0x21000000) end,
     }) do
@@ -1070,7 +1099,7 @@ test('player-only snapshot proves safe identity during firearm gaps without perm
     local stable=assert(f.backend:player_snapshot());equal(stable.player_identity,before.player_identity)
     equal(stable.safe,true);equal(stable.weapon,nil);equal(stable.weapon_unit,nil)
     assert(not f.backend:enter(stable));equal(f.entries,0)
-    f:write(f.owner+0x53e880+14,'\4');equal(f.backend:player_snapshot().safe,false)
+    f:write(f.owner+0x53e880+14,'\16');equal(f.backend:player_snapshot().safe,false)
     f:write(f.base,'NO');equal(f.backend:player_snapshot(),nil)
 end)
 
@@ -1088,7 +1117,7 @@ test('only the exact observed weapon inhibit annotates a transition without rela
     end
     f:u32(f.controller,2);f:write(f.controller+5,'\1')
     equal(f:snapshot().weapon_transition,false)
-    f:write(f.controller+5,'\0');f:write(f.owner+0x53e880+14,'\4')
+    f:write(f.controller+5,'\0');f:write(f.owner+0x53e880+14,'\16')
     equal(f:snapshot().weapon_transition,false)
     f:write(f.owner+0x53e880+14,'\0');f:top(5)
     equal(f:snapshot().weapon_transition,false)
@@ -1186,7 +1215,7 @@ end)
 
 test('pose accepts real aim and controller on the exact native request',function()
     local f=pose_fixture();local lease=f:enter_pose()
-    f:write(f.owner+0x53e880+6,'\1');f:write(f.controller+4,'\1');f.pose_target=0
+    f:write(f.owner+0x53e880+6,'\2');f:write(f.controller+4,'\1');f.pose_target=0
     local stats=assert(f.backend:pose_status(lease))
     equal(stats.target_weight,0);equal(stats.armed,true);equal(f.pose_ends,0)
     assert(f.backend:release(lease));equal(f.pose_ends,1);equal(f.exits,0)
@@ -1282,6 +1311,8 @@ test('pose adapter marshals ABI validates cold and distinguishes foreign and par
             return 1
         end,
     }
+    -- The shipped profile uses the zoom-input entry points: same contract, plus the input slot.
+    library.NADSE_ValidateInput,library.NADSE_BeginInput,library.NADSE_BeginSteadyInput=library.NADSE_Validate,library.NADSE_Begin,library.NADSE_Begin
     local fake=setmetatable({load=function() return library end},{__index=ffi})
     package.loaded.ffi=fake
     _G.mod={dir='fixture-only-no-DLL-loaded',scope={}}
@@ -1462,7 +1493,7 @@ end)
 test('frame reuse never caches mutable aiming controller request or descriptor ownership',function()
     local f=fixture();local scans=watch_reads(f,f.base+Profile.checks[1].rva)
     f.backend:begin_frame();equal(f:snapshot().aiming,false)
-    f:write(f.owner+0x53e880+6,'\1');equal(f:snapshot().aiming,true)
+    f:write(f.owner+0x53e880+6,'\2');equal(f:snapshot().aiming,true)
     f:u32(f.controller,2);equal(f:snapshot().safe,false)
     f:u32(f.controller,0);f:top(6,{weapon=f.weapon+1});equal(f.backend:snapshot(),nil)
     f:top(4);f:u32(f.avatar_ep,20);equal(f.backend:snapshot(),nil)
@@ -1686,10 +1717,10 @@ test('weapon resource profiles resolve only on pose acquisition',function()
 end)
 
 local PRESENTATION_CAPTURE={
-    {'game',0x833440,'405641564881ec88000000488b05be1bc8014833c448894424683b1570bc60028bf24c8b1577ea4a02450fb6f04488742430'},
-    {'game',0x833513,'4869d0401200004869c0b8010000498dbab06a54004c896c24784903d24c897c24704889542458'},
-    {'game',0x833540,'4c8daac0e95300498b84ca10010000418bd68b480c488b056cdf4a0244887770894c2434418b4d004c8b481841ff9158060000'},
-    {'game',0x833763,'41ff90f8000000488b0557dd4a02488d4c24344084f68bd3490f45cd4533ff4c8b50084533c944897c2420448b01488b0d200a4b02488b0941ff92d0000000'},
+    {'game',0x8743a0,'405641564881eca8000000488b055efcdf014833c448898424800000003b1565ec7a028bf24c8b15b40d6502450fb6f0448874243089542450'},
+    {'game',0x874469,'8bc84c89a424a00000004c69d8781200004869c0b8010000498dba706c54004c89ac24980000004d03da4c89bc2490000000418bd64c895c24604533c04803f8498b84ca1001000048897c24388b480c498d83f8e9530044887770'},
+    {'game',0x8744c4,'4889442458488b0510026502894c2440418b8bf8e953004c8b481841ff9158060000'},
+    {'game',0x874740,'45397cfe047552418b1cfe85db744a488b058aff6402488b4818488b81200700008bcbffd084c07430488b0570ff6402448bcd488b0dfe2c65024183f10141b8030576f2c6442420008bd34c8b5008488b0941ff9210060000'},
     {'game',0x110fe9e,'488b0d3b20bd0141b101450fb6c18bd70f10000f1144247ce8853572ff'},
     {'game',0x111088b,'418b560441b1014889b424600200'},
     {'game',0x11108e3,'e8582b72ff'},
@@ -1838,7 +1869,7 @@ end)
 
 test('legacy pin flags cannot admit a seated or vehicle request to the camera helper',function()
     local f=fixture();f.backend.pin_first_person=true;f:u32(f.context+8,0x40000a)
-    f:top(12,{avatar=0x999});f:u32(f.controller,0x40);f:write(f.owner+0x53e888+14,string.char(4))
+    f:top(12,{avatar=0x999});f:u32(f.controller,0x40);f:write(f.owner+0x53e888+14,string.char(16))
     assert(not f.backend:snapshot());assert(not f.backend:player_snapshot())
     local pin=assert(f.backend:pin_player_snapshot())
     equal(pin.avatar,f.avatar);equal(pin.body,f.body);equal(pin.camera_kind,12)

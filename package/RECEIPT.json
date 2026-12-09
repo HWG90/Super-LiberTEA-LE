@@ -1,86 +1,59 @@
 {
  "name": "Super LiberTEA - LE (Linux Edition)",
- "version": "1.0.6",
- "game_build": "26568081",
+ "version": "1.1.0",
+ "game_build": "26926980",
  "guid": "ead4c7da-b11f-5bd3-ad93-9fadca551cda",
  "branch": "main",
- "created": "2026-11-11 21:00",
- "zip": "Super-LiberTEA-LE-1.0.6-26568081.zip",
- "zip_sha256": "6b1e7dee7ebd497634051cbddb12af0194ba835538a5cbb325486b7cfba985eb",
- "zip_bytes": 19616106,
+ "created": "2026-12-09 09:30",
+ "zip": "Super-LiberTEA-LE-1.1.0-26926980.zip",
+ "zip_sha256": "7705b1ef06643a17b4be574dfdfb3d250fcbc792bd69529ec562cda3dab0e5db",
+ "zip_bytes": 15119081,
  "variants": {
   "modular": {
-   "option": "with DBF Modular",
-   "folder": "LLL/DBF Modular",
+   "option": "Live Lua Loader R38 (LuaJIT) + LLL mods",
+   "folder": "LLL",
    "mods": [
     "dbf_mcm",
     "dbf_modular",
     "goose_bridge_combat",
     "dbf_freecam",
-    "goose_temporary_unlocks",
-    "goose_nova_weapon_fov"
+    "goose_temporary_unlocks"
    ],
    "sets_aside": [
-    "divers_best_friend"
-   ],
-   "patch_sha256": "e5f6f3b2ce42a4828572b9e15e382370db718da5a12b129adbde43898c5678e0",
-   "patch_bytes": 13908064,
-   "chunk_bytes": 13907862,
-   "boot": {
-    "lll_release": "R38-26568081-luajit.1",
-    "lll_install_block_sha256": "f2dc27f1474dbbc0ab9c9f83aa2df79b0a55c73c31da15a9f9678beea24fdbca",
-    "mods_block_sha256": "e678d17ab1f5fd720b3cf9bd7b8bb37ce862b75b811dceed23aa9ca21c5c4e5f",
-    "prologue_sha256": "3aad53105c0c383524bc898956de5e2eb41213d178388e6f3acf2ef9eecae376",
-    "lll_source_sha256": "6be284a830612486be9c4ac5680cc7c7af2858b0db77724159cee707ca45e6ea",
-    "lll_files": {
-     "Native/hd2_cffi_35ee9bb9bedfeaf9.dll": "35ee9bb9bedfeaf92bfd52ccdd855a2ae5713096c6aa39a6d3bf71ea6d3e3917",
-     "Native/hd2_luajit_runtime_d6c1aec33706b30e.dll": "d6c1aec33706b30ead9d335f0ae759219141af1322770a383e09c6d32b28b309",
-     "Native/hd2_nativeinfo_f375fc4798c33ad5.dll": "f375fc4798c33ad560a5ef0dd7bb2c51c6299e27518377394184625a489b2fef",
-     "Service/lll_steam_launcher_aa4e9d2ad66fc88a.exe": "aa4e9d2ad66fc88a75417f889030e1b2edd3339099745accffd17e8bbbd40fe8",
-     "Service/lll_steam_service_a0263f613a8cc031.exe": "a0263f613a8cc03189a4818908342fda1cecd48819ba924c1a272730043a3ce3"
-    },
-    "marker": "hd2_luajit_runtime_d6c1aec33706b30e.dll",
-    "lll_dropin_patch_sha256": "425edeb2d65a904c75f1a8e4daa969dd306a97df00f220cfca8a3bcb0eff68b9"
-   }
-  },
-  "r46": {
-   "option": "with Diver's Best Friend R46 LE",
-   "folder": "LLL/DBF R46 LE",
-   "mods": [
-    "dbf_mcm",
     "divers_best_friend",
-    "goose_bridge_combat",
-    "dbf_freecam",
-    "goose_temporary_unlocks",
     "goose_nova_weapon_fov"
    ],
-   "sets_aside": [
-    "dbf_modular"
-   ],
-   "patch_sha256": "d50848043f3cde0df709e701d5d29c7762417be744815ee264feae909e37148e",
-   "patch_bytes": 13401872,
-   "chunk_bytes": 13401661,
+   "patch_sha256": "974a6cf70fdfc7ab1e28e20f849115b576e47c554bdfd96986e24b6611be97bb",
+   "patch_bytes": 14146240,
+   "chunk_bytes": 14146031,
    "boot": {
-    "lll_release": "R38-26568081-luajit.1",
-    "lll_install_block_sha256": "f2dc27f1474dbbc0ab9c9f83aa2df79b0a55c73c31da15a9f9678beea24fdbca",
-    "mods_block_sha256": "cbf6fdc184e1b71c82c42f151f588c13493cc839bbd7b10f1660992ebec6a1b2",
+    "lll_release": "R38-26926980-luajit.1",
+    "lll_commit": "e44a94c3f4bbbbe3d0ae9ed2ad76be240bb257ad",
+    "lll_install_block_sha256": "29b5400989f61bf3a142dc9660d2d161b590e743aa3694cdae96c484b219dbd5",
+    "mods_block_sha256": "3797d7381ae6f5d6324e83cd0706c44877893975ecbac90fad2ba4def6dce8c4",
     "prologue_sha256": "3aad53105c0c383524bc898956de5e2eb41213d178388e6f3acf2ef9eecae376",
-    "lll_source_sha256": "6be284a830612486be9c4ac5680cc7c7af2858b0db77724159cee707ca45e6ea",
+    "lll_source_sha256": "8f6d3c523d779b8571f367ea19d5840bdc6ea3b9ed3abc87312774789529e29d",
     "lll_files": {
-     "Native/hd2_cffi_35ee9bb9bedfeaf9.dll": "35ee9bb9bedfeaf92bfd52ccdd855a2ae5713096c6aa39a6d3bf71ea6d3e3917",
-     "Native/hd2_luajit_runtime_d6c1aec33706b30e.dll": "d6c1aec33706b30ead9d335f0ae759219141af1322770a383e09c6d32b28b309",
-     "Native/hd2_nativeinfo_f375fc4798c33ad5.dll": "f375fc4798c33ad560a5ef0dd7bb2c51c6299e27518377394184625a489b2fef",
-     "Service/lll_steam_launcher_aa4e9d2ad66fc88a.exe": "aa4e9d2ad66fc88a75417f889030e1b2edd3339099745accffd17e8bbbd40fe8",
-     "Service/lll_steam_service_a0263f613a8cc031.exe": "a0263f613a8cc03189a4818908342fda1cecd48819ba924c1a272730043a3ce3"
+     "Native/hd2_cffi_9228defe362d8c0a.dll": "9228defe362d8c0a2b8dd15b002898fa3cfc36837ca561f7233287dbaaf3b6af",
+     "Native/hd2_luajit_runtime_3b1e2752f6a3140f.dll": "3b1e2752f6a3140f1c21ef08cf0fa8a11f487126bb7e2cea414622fed29d2e76",
+     "Native/hd2_nativeinfo_24c4dc507c3399f8.dll": "24c4dc507c3399f847574f7b6829fd1d9ecfe2540e389d8bc3f4c2c802cd1825",
+     "Service/lll_steam_launcher_d718af2ea9f42b94.exe": "d718af2ea9f42b94a55dd868df19e9dee8ae938f2dfbd6cf5e6a918903afe0b7",
+     "Service/lll_steam_service_9b61cbc77c1c9012.exe": "9b61cbc77c1c9012d9b08740ec65a33c0d7dd5ca58a1331c8b4626e18d3493f8"
     },
-    "marker": "hd2_luajit_runtime_d6c1aec33706b30e.dll",
-    "lll_dropin_patch_sha256": "425edeb2d65a904c75f1a8e4daa969dd306a97df00f220cfca8a3bcb0eff68b9"
+    "marker": "hd2_luajit_runtime_3b1e2752f6a3140f.dll",
+    "lll_luajit1_patch_sha256": "466b654a824cd6c76a013d2fadb76d4261fe9bf832c50a5b70daef78efde8992",
+    "stale_switch": [
+     {
+      "from_release": "R38-26251122-luajit.2",
+      "from_marker": "hd2_luajit_runtime_9a596e2f766ff92c.dll"
+     }
+    ]
    }
   }
  },
  "options": [
   "War Journalist assets 1.2.0",
-  "DiverKit 8.14.31 r11",
+  "DiverKit 8.14.31 r15",
   "Guard Dogs · Smarter Guard Dogs and Sentries",
   "Guard Dogs · Guard Dogs",
   "Guard Dogs · Sentries",
@@ -181,130 +154,113 @@
    "options/StratagemHeroExpanded/9ba626afa44a3aa3.patch_0"
   ]
  },
- "ass_weapon_readout_removed": [
-  "src/weapon_status.lua",
-  "src/weapon_status_memory.lua",
-  "src/weapon_status_layouts.lua",
-  "src/weapon_status_ammo.lua",
-  "src/weapon_status_reader.lua",
-  "src/weapon_status_strip.lua"
+ "gadget_kit_le_dropped": [
+  "src/core.lua",
+  "src/controller.lua",
+  "src/freezes.lua",
+  "src/passive_ai.lua",
+  "src/equipment.lua",
+  "src/equipment_backend.lua",
+  "src/extraction.lua",
+  "src/objectives.lua",
+  "src/rapid_vent.lua"
  ],
- "not_ported": {},
+ "not_ported": {
+  "divers_best_friend": "Diver's Best Friend (ASS) R46 LE, 1.0.6's second DBF choice (R46-luajit.2-26568081-le.1)",
+  "hud-plus": "HudPlusPlus Modular r1 (LuaJIT 26568081), a separate download of 1.0.6"
+ },
+ "retired": {
+  "divers_best_friend": "no build for game build 26926980 yet; DBF Modular is installed in its place",
+  "goose_nova_weapon_fov": "no longer needed; the Nova needs no FOV change any more"
+ },
  "mods": {
   "dbf_mcm": {
-   "version": "0.1.74-luajit.8",
+   "version": "0.1.74-luajit.10",
    "files": 27,
-   "bytes": 296613,
-   "manifest_sha256": "7529ca55e7139e131cb9af1635fa26e0d6aa72f24f15b9391738f61c4be9c139"
-  },
-  "divers_best_friend": {
-   "version": "R46-luajit.2-26568081-le.1",
-   "files": 35,
-   "bytes": 323676,
-   "manifest_sha256": "2d1f02c39e381522ba352aadf368921fb0194395f3ba09b4d04b02ce583acc3b"
+   "bytes": 299186,
+   "manifest_sha256": "fe0743d18e02fcd2772032f2c3985bec73ee091ab9b085b5897f4d11787dbf57"
   },
   "dbf_modular": {
-   "version": "0.1.0-dev.25-26568081",
-   "files": 68,
-   "bytes": 832687,
-   "manifest_sha256": "fc9b66da26baca16df761e039b5bd9da18bb0caa6a66fcf03e21bad1308d104f"
+   "version": "0.1.0-dev.31-26926980",
+   "files": 69,
+   "bytes": 871135,
+   "manifest_sha256": "e90c3abc0c21aa6c843bae169fe0d43309eaca303f435cf13d1b9d8bd939b1b9"
   },
   "goose_bridge_combat": {
-   "version": "0.1.17-experimental-26568081.1",
+   "version": "0.1.17-experimental-26926980.2",
    "files": 54,
-   "bytes": 1323483,
-   "manifest_sha256": "70bbf6772be9cacddc4fc4564250c6a4e0f127cacfa7f38f12c6ff694d26e016"
+   "bytes": 1324250,
+   "manifest_sha256": "cc0b5eed60227d0182e5b1d684da33c440b60bf37f78251b63264b1f7286b5fb"
   },
   "dbf_freecam": {
    "version": "1.4.0-proton",
-   "files": 88,
-   "bytes": 2612347,
-   "manifest_sha256": "641cbfc9a3983599434919711a613febd1f343c93fd401036c1a034d0e2e861a"
+   "files": 89,
+   "bytes": 2623626,
+   "manifest_sha256": "9cdce65af135f18a49bc6897d8415451a2bd434a3405a2adc65fc0b891319372"
   },
   "goose_temporary_unlocks": {
-   "version": "0.5.42-shear.1-cffi-26568081-le.1",
-   "files": 99,
-   "bytes": 3922803,
-   "manifest_sha256": "4b986270730056bb8999d5c55768bfc26feb80fa6e88eca9bf45d50bc2aa5f21"
-  },
-  "goose_nova_weapon_fov": {
-   "version": "0.1.0-26568081",
-   "files": 5,
-   "bytes": 13324,
-   "manifest_sha256": "6eedd5712e0e9f5bc4fc87b6556e34e3432ff60b38f3dafbb3f961fe3998078e"
+   "version": "0.5.44-released.10-cffi-26926980-le.1",
+   "files": 104,
+   "bytes": 4127472,
+   "manifest_sha256": "f607025d693089437d8200f486a6e337f68d253fd0c9bb4c4632544330624194"
   }
  },
- "zip_contents": 384,
+ "zip_contents": 381,
  "separate": {
-  "Super-LiberTEA-LE-1.0.6-26568081-Live-Lua-Loader-R38-LuaJIT.zip": {
-   "sha256": "6c0860d55874ba5a104ef316e7de6db7d248b3a8c887c238b4e511cb6aa23af3",
-   "bytes": 1998805,
+  "Super-LiberTEA-LE-1.1.0-26926980-Live-Lua-Loader-R38-LuaJIT.zip": {
+   "sha256": "bd193ea50d9512251da58de914dbbace1fdf6f383071cd883238ae58ba96074f",
+   "bytes": 1995638,
    "files": 18
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-War-Journalist-Assets.zip": {
-   "sha256": "a5ff6005693f4471de3d248f1a64936b126a6a8828b2f77643b031da2715e390",
-   "bytes": 349307,
+  "Super-LiberTEA-LE-1.1.0-26926980-War-Journalist-Assets.zip": {
+   "sha256": "148d2da02f8a96ab8c34f3d814c4705e4704c5b311f4c0e68f0bb6b2090bb97f",
+   "bytes": 349319,
    "files": 10
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-DiverKit.zip": {
-   "sha256": "77920085e21aeb52136b546fd03dedc52862c07d02d13ebb2f16d28858b3a349",
-   "bytes": 516830,
+  "Super-LiberTEA-LE-1.1.0-26926980-DiverKit.zip": {
+   "sha256": "51aab7a77186626e4b6170b9e64ed3fa17e7309b6e6b83f5b87465301e7d86dd",
+   "bytes": 530972,
    "files": 9
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-Smarter-Guard-Dogs.zip": {
-   "sha256": "f8d4f7d67051e1b230b8b2f817d82319b6901cc2f3341a13e598f8a3dc1c3d7b",
-   "bytes": 1491164,
+  "Super-LiberTEA-LE-1.1.0-26926980-Smarter-Guard-Dogs.zip": {
+   "sha256": "aeef7f5ad536e4443507dc52a1c7e80ebdd60aeff3c4139ce3d66b58b0bc0be8",
+   "bytes": 1499756,
    "files": 143
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-Vanilla-Plus-Megapack.zip": {
-   "sha256": "1144272e39b46dff492767d013b413a3a5172052cee5e50018b124f7c233a4d9",
-   "bytes": 5906541,
+  "Super-LiberTEA-LE-1.1.0-26926980-Vanilla-Plus-Megapack.zip": {
+   "sha256": "9d867ed887419f641fa5702d1dc4bf378a2e70c7cf1f7305c2053837b2568d22",
+   "bytes": 6083323,
    "files": 160
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-Transmog.zip": {
-   "sha256": "6e483f964e292a25a348b1d534cc560a8129366268b8895de75569928ffb89fb",
-   "bytes": 1648955,
+  "Super-LiberTEA-LE-1.1.0-26926980-Transmog.zip": {
+   "sha256": "968ff769b0b7d0da153d68d9c9256bcbb439f1a059fa9485f3fac852916d3e57",
+   "bytes": 1649953,
    "files": 52
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-HudPlusPlus.zip": {
-   "sha256": "d210ba5013306b09a5da9f650dba0906827c7d0da9bf04111b02343830e219ed",
-   "bytes": 785583,
-   "files": 7
-  },
-  "Super-LiberTEA-LE-1.0.6-26568081-DBF-MCM.zip": {
-   "sha256": "fa561667eb60da21388e994e2587a1e565c16365c217ff5499e2e0146cc40dae",
-   "bytes": 86463,
+  "Super-LiberTEA-LE-1.1.0-26926980-DBF-MCM.zip": {
+   "sha256": "60217e99eb843288a17ccaaed7843659e5d4cf3c82aa8123bebe921ad13080af",
+   "bytes": 87387,
    "files": 28
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-Divers-Best-Friend.zip": {
-   "sha256": "478fcaf5d8b840445ef9901b49805b7724603db16bbad88d6aa970491ae4893c",
-   "bytes": 106957,
-   "files": 36
+  "Super-LiberTEA-LE-1.1.0-26926980-DBF-Modular.zip": {
+   "sha256": "ac3f86aff35b883cde3bc78aef33805394103d439b2a8481bc129b87fe7d008a",
+   "bytes": 241946,
+   "files": 70
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-DBF-Modular.zip": {
-   "sha256": "1cdab64751f36491eb70808e061144fa91636ba65fae7892911fbcbb457ce390",
-   "bytes": 230583,
-   "files": 69
-  },
-  "Super-LiberTEA-LE-1.0.6-26568081-Bridge-Combat.zip": {
-   "sha256": "5df8a935b415b20660412e94384a5adfa11f09c795b231de7052083ecb952895",
-   "bytes": 466300,
+  "Super-LiberTEA-LE-1.1.0-26926980-Bridge-Combat.zip": {
+   "sha256": "74a67ce551686fd18fec14b8afa53adf2709fe1668472299fd18da6c5ccf41f3",
+   "bytes": 466629,
    "files": 55
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-War-Journalist-Proton.zip": {
-   "sha256": "752b7859c34f39f43b38e478903842198a4c80e6167d7ae37cd95f9bd6f75943",
-   "bytes": 821692,
-   "files": 89
+  "Super-LiberTEA-LE-1.1.0-26926980-War-Journalist-Proton.zip": {
+   "sha256": "d9f851eea6c3d22fd18fb71d9894c15dc7454af8bf2f0001534bebbce23d448c",
+   "bytes": 826456,
+   "files": 90
   },
-  "Super-LiberTEA-LE-1.0.6-26568081-Gadget-Kit-LE.zip": {
-   "sha256": "7805b8aa5927061a9f586801d2b0f5f9e90278c5243c0c6ee928968b6ad92755",
-   "bytes": 1541570,
-   "files": 100
-  },
-  "Super-LiberTEA-LE-1.0.6-26568081-Nova-Weapon-FOV.zip": {
-   "sha256": "e9ae76db6581721313e49e138d283858aa94a764740ad6a62d4f500c38d256e2",
-   "bytes": 6557,
-   "files": 6
+  "Super-LiberTEA-LE-1.1.0-26926980-Gadget-Kit-LE.zip": {
+   "sha256": "371bd2c97358b0ea9c9c18b8730ccf4b12c317ed0af8072a3ee4ad03d02f3ea8",
+   "bytes": 1612128,
+   "files": 105
   }
  },
  "live_acceptance": "pending"

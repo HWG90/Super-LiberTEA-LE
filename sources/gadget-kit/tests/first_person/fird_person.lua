@@ -31,7 +31,7 @@ local function fixture(use_fov,use_presentation,use_aim,use_retarget,use_childre
  [30464]=f.pres_attach_wait and 0 or parent,[30468]=0,[40464]=f.weapon_stays_body and 10000 or parent,[40468]=0,
  [30120]=f.pres_graph_wait and 0 or matrix,[30124]=0,[40120]=f.weapon_stays_body and 50000 or matrix,[40124]=0,[60136]=70000,[60140]=0,[10136]=50000,[10140]=0}
  return assert(p[at],at)end}
- b.player_snapshot=function()return{safe=true,camera_kind=f.kind,controller_active=f.kind==6,aiming=f.legacy_aiming==true,shoulder_aim=f.aim==true,reloading=f.reload==true,player_identity=f.player_identity or 'p',weapon_unit=4,viewmodel=(use_presentation or use_retarget)and 5 or nil,body=1,context=40000,flags=string.rep('\0',9)..string.char(f.action=='crouch'and 32 or 0)..string.rep('\0',14)}end
+ b.player_snapshot=function()return{safe=true,camera_kind=f.kind,controller_active=f.kind==6,aiming=f.legacy_aiming==true,shoulder_aim=f.aim==true,reloading=f.reload==true,player_identity=f.player_identity or 'p',weapon_unit=4,viewmodel=(use_presentation or use_retarget)and 5 or nil,body=1,context=40000,flags=string.rep('\0',9)..string.char(f.action=='crouch'and 64 or 0)..string.rep('\0',14)}end
  b.snapshot=function()local s=b.player_snapshot();s.identity=f.weapon;return s end
  b._pose_context=function()return{weapon_object=50000}end
  b._alignment_context=function(_,s)return s.viewmodel==1 and bc or s.viewmodel==2 and cc or s.viewmodel==4 and wc or rc end

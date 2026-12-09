@@ -3,7 +3,7 @@ local PORT51=mod.require('src/first_person/compat51.lua')
 -- src/runtime.lua (helpers, photo_state and M.observer). The only change: the game state must
 -- be the one the caller passes (4 = in mission) instead of Bridge Combat's ship state 3.
 local M = {}
-local STAMP, EXE_STAMP = 0x6af322c1, 0x6af2d5e6
+local STAMP, EXE_STAMP = 0x6b071448, 0x6b06e80f
 local BODY = string.char(0x97,0xFA,0x4D,0x29,0x4D,0x33,0x1C,0x4D)
 local function word(bytes,offset)
     offset=offset or 0
@@ -78,8 +78,8 @@ local function mission_view(backend)
     if not ep or backend:u32(ep+8)~=avatar or not live or backend.bit.band(live,1)==0 then
         return view,'Local avatar descriptor is unavailable or retired'
     end
-    local pc=view.pm+0x53D8B0+pi*0x1240
-    if not backend:read(pc+0xFE0,12) then return view,'Local avatar control row is unreadable' end
+    local pc=view.pm+0x53D8B0+pi*0x1278
+    if not backend:read(pc+0x1018,12) then return view,'Local avatar control row is unreadable' end
     view.avatar,view.ep,view.pc=avatar,ep,pc
     return view
 end
@@ -101,11 +101,11 @@ function M.observer(backend,io,globals,scene)
         local function u(at)return word(read(at,4))end
         local exe,_,stamp=io.module('helldivers2.exe')
         assert(exe and stamp==EXE_STAMP,'Unsupported animation executable')
-        local state=p(view.game+0x2ce1508)
-        assert(u(state+0xac29c)==scene and p(view.game+0x2ce41b8)==view.world
-            and p(view.game+0x2ce1ee0)==view.pm and p(view.game+0x2ce1eb8)==view.lc,
+        local state=p(view.game+0x2ec4730)
+        assert(u(state+0xae30c)==scene and p(view.game+0x2ec7478)==view.world
+            and p(view.game+0x2ec5180)==view.pm and p(view.game+0x2ec5158)==view.lc,
             'Actor managers changed during observation')
-        local player=p(view.game+0x2ce1618);local local_unit=u(player+0x3A8)
+        local player=p(view.game+0x2ec4898);local local_unit=u(player+0x3A8)
         assert(local_unit>0 and local_unit~=0xFFFFFFFF,'Local player Unit is absent')
         local local_count=u(player+0x88);assert(local_count>0 and local_count<=128,'Local player descriptors are unavailable')
         local local_descriptor=p(player+0xE8);local pid=u(local_descriptor+8)
@@ -114,7 +114,7 @@ function M.observer(backend,io,globals,scene)
         assert(word(descriptor,8)==view.avatar and descriptor:byte(21)%2==1,'Actor descriptor is retired')
         local reference=word(descriptor,12)
         assert(reference>0 and reference~=0xFFFFFFFF,'Actor Unit reference is absent')
-        local registry=p(exe+0x1ab76f8)
+        local registry=p(exe+0x1ac08b8)
         local count=u(registry+0x98);local index=reference%4194304
         assert(count>0 and count<=0x1000000 and index<count,'Actor registry bounds differ')
         local generations,units=p(registry+0xA0),p(registry+0x88)
@@ -124,10 +124,10 @@ function M.observer(backend,io,globals,scene)
         local animator=p(unit+0x178);local graph=p(animator+0x28)
         assert(u(graph+4)==31,'Actor body graph differs')
         local states=p(animator+0x50)
-        local context=backend.bit.band(u(view.pc+0xfd8),6)
-        local menu=p(view.game+0x2e38160)
-        local current,depth=u(menu+0x4294),u(menu+0x42B0)
-        assert(current<53 and depth<=5,'Native menu bounds differ')
+        local context=backend.bit.band(u(view.pc+0x1010),6)
+        local menu=p(view.game+0x301c0c0)
+        local current,depth=u(menu+0x1080c),u(menu+0x10820)
+        assert(current<54 and depth<=3,'Native menu bounds differ')
         local menu_closed=current==0 and depth==0
         local mcm=(rawget(globals,'GOOSE_BRIDGE_SERVICES')or rawget(globals,'DBFMCM'))
         local mcm_ready=PORT51.kind(mcm)=='table' and (PORT51.kind(mcm.register)=='function'or PORT51.kind(mcm.camera_input)=='table')

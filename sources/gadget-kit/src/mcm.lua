@@ -4,6 +4,8 @@ local StratagemMenu=mod.require('src/spawner/stratagem_menu.lua')
 local M = {}
 local ID = 'goose_temporary_unlocks'
 local gameplay = {instant_extract=true,passive_ai=true,freeze_timer=true,freeze_health=true,no_reload=true,freeze_ammo=true}
+-- Gameplay page toggles that are not holds; each has its own module.
+local extras = {rapid_vent=true}
 local definitions = {
     {'instant_extract', 'Instant Extraction', false, 'Complete the active shuttle-arrival countdown. Flight and landing animations still run normally.'},
     {'passive_ai', 'Passive AI', false, 'Set the local Player no aggro flag (bit 25). Off clears the flag owned by this toggle.'},
@@ -11,14 +13,15 @@ local definitions = {
     {'freeze_health', 'Freeze Health', false, 'Hold current health for the living local avatar; does not prevent instant death or limb damage.'},
     {'no_reload', 'Inf. Ammo', false, 'Hold loaded rounds for the equipped weapon. Reload once if empty.'},
     {'freeze_ammo', 'Inf. Reserves', false, 'Hold reserve ammunition for the equipped weapon, including its matching ammunition backpack.'},
-    {'enabled', 'Enabled', false, 'Temporarily allow local equipment selection while local host. Off restores owned changes.'},
-    {'weapons', 'Weapons', true, 'Unlock local weapons, including hidden firearms in the ship Armory. Close the Armory to refresh its list.'},
+    {'rapid_vent', 'Rapid Vent (LAS-22 Shear)', false, 'Hold RELOAD (R) with the Shear in hand: heat vents 200% faster (three times the normal rate) while it cools. The weapon wheel still opens. Local host.'},
+    {'enabled', 'Enabled', false, 'Temporarily allow local equipment selection, in your own squad or one you joined. Off restores owned changes.'},
+    {'weapons', 'Weapons', true, 'Unlock local weapons. Firearms the game has in its files but does not offer yet are added to the ship Armory; one the game offers itself is left to the game. Close the Armory to refresh its list.'},
     {'bodyarmor', 'Armor', true, 'Body armor in the local catalogue.'},
     {'helmets', 'Helmets', true, 'Helmets in the local catalogue.'},
     {'capes', 'Capes', true, 'Capes in the local catalogue.'},
     {'stratagems', 'Stratagems', true, 'Active, selectable stratagems in the local catalogue.'},
 }
-function M.new(controller, log, spawner, mission, editor)
+function M.new(controller, log, spawner, mission, editor, vent)
     local self = {provider=nil, handle=nil, stopping=false}
     local elapsed, due, last_problem = 0, true, nil
     log = log or function() end
@@ -26,6 +29,7 @@ function M.new(controller, log, spawner, mission, editor)
         controller:set_enabled(false)
         controller:set_unreleased(false)
         controller:stop_freezes()
+        if vent then vent:set_enabled(false) end
         why = tostring(why)
         if why ~= last_problem then log('Goose Gadget Kit MCM: ' .. why); last_problem = why end
         return false, why
@@ -89,7 +93,7 @@ function M.new(controller, log, spawner, mission, editor)
             local controls, gameplay_controls = {}, {}
             for _, definition in ipairs(definitions) do
                 local id, label, default, description = unpack(definition)
-                local target=gameplay[id] and gameplay_controls or controls
+                local target=(gameplay[id] or extras[id]) and gameplay_controls or controls
                 target[#target + 1] = {
                     id=id, type='toggle', label=label, default=default, description=description,
                     require_confirmation=false,
@@ -189,6 +193,8 @@ function M.new(controller, log, spawner, mission, editor)
         end
         local freezes={}
         for id in pairs(gameplay) do freezes[id]=values[id]; values[id]=nil end
+        if vent then vent:set_enabled(values.rapid_vent) end
+        values.rapid_vent=nil
         local enabled = values.enabled
         values.enabled = nil
         local accepted, why = controller:set_categories(values)

@@ -133,13 +133,14 @@ function Native:target(name)
         or #header ~= 84
         or header:sub(1, 4) ~= "PE\0\0"
         or uint(header, 4, 2) ~= identity.machine
-        or uint(header, 8, 4) ~= identity.timestamp
         or uint(header, 24, 2) ~= identity.magic
-        or uint(header, 80, 4) ~= identity.image_size
     then
         return nil, "Native anchor module identity changed"
     end
-    if spec.rva < 0 or spec.rva + (spec.head_at or 0) + #spec.head > identity.image_size then
+    -- No build stamp: the masked head below is the byte proof; the image size
+    -- only bounds the read.
+    local image_size = uint(header, 80, 4)
+    if spec.rva < 0 or spec.rva + (spec.head_at or 0) + #spec.head > image_size then
         return nil, "Native anchor target outside image"
     end
     local at = base + spec.rva

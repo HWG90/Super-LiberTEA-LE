@@ -1,4 +1,4 @@
-local runtime = (function()
+local PROOF = assert(loadstring("\045\045\032\066\121\116\101\032\112\114\111\111\102\058\032\099\111\109\112\097\114\101\032\114\101\099\111\114\100\101\100\032\103\097\109\101\032\098\121\116\101\115\032\119\105\116\104\032\116\104\101\032\114\117\110\110\105\110\103\032\103\097\109\101\046\032\076\117\097\032\053\046\049\032\097\110\100\032\076\117\097\074\073\084\059\032\110\111\032\070\070\073\044\032\110\111\032\103\108\111\098\097\108\115\046\010\045\045\032\114\101\097\100\040\097\100\100\114\101\115\115\044\032\099\111\117\110\116\041\032\114\101\116\117\114\110\115\032\097\032\115\116\114\105\110\103\032\111\102\032\101\120\097\099\116\108\121\032\099\111\117\110\116\032\098\121\116\101\115\044\032\111\114\032\110\105\108\032\119\104\101\110\032\097\110\121\032\111\102\032\116\104\101\109\032\105\115\032\117\110\114\101\097\100\097\098\108\101\046\010\045\045\032\114\111\119\115\032\061\032\123\032\123\032\114\118\097\044\032\098\121\116\101\115\032\125\044\032\046\046\046\032\125\046\032\065\110\032\117\110\114\101\097\100\032\114\111\119\032\105\115\032\110\101\118\101\114\032\097\032\112\097\115\115\046\010\108\111\099\097\108\032\080\032\061\032\123\125\010\010\045\045\032\039\112\114\111\118\101\110\039\032\119\104\101\110\032\111\110\101\032\114\111\119\032\109\097\116\099\104\101\115\059\032\039\100\105\102\102\101\114\115\039\044\032\114\118\097\032\119\104\101\110\032\101\118\101\114\121\032\114\111\119\032\119\097\115\032\114\101\097\100\032\097\110\100\032\110\111\110\101\032\109\097\116\099\104\101\115\059\032\101\108\115\101\032\039\119\097\105\116\105\110\103\039\046\010\102\117\110\099\116\105\111\110\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\098\097\115\101\044\032\114\111\119\115\041\010\032\032\032\032\108\111\099\097\108\032\117\110\114\101\097\100\032\061\032\035\114\111\119\115\032\061\061\032\048\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\114\111\119\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\103\111\116\032\061\032\114\101\097\100\040\098\097\115\101\032\043\032\114\111\119\115\091\105\093\091\049\093\044\032\035\114\111\119\115\091\105\093\091\050\093\041\010\032\032\032\032\032\032\032\032\105\102\032\116\121\112\101\040\103\111\116\041\032\126\061\032\039\115\116\114\105\110\103\039\032\111\114\032\035\103\111\116\032\126\061\032\035\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\117\110\114\101\097\100\032\061\032\116\114\117\101\010\032\032\032\032\032\032\032\032\101\108\115\101\105\102\032\103\111\116\032\061\061\032\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\114\101\116\117\114\110\032\039\112\114\111\118\101\110\039\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\117\110\114\101\097\100\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\100\105\102\102\101\114\115\039\044\032\114\111\119\115\091\049\093\091\049\093\010\101\110\100\010\010\045\045\032\118\097\108\117\101\115\032\061\032\123\032\123\032\110\097\109\101\044\032\098\097\115\101\044\032\114\111\119\115\032\125\044\032\046\046\046\032\125\046\010\045\045\032\039\114\101\097\100\121\039\032\124\032\039\111\102\102\039\044\032\110\097\109\101\044\032\114\118\097\032\040\097\032\118\097\108\117\101\032\100\105\102\102\101\114\115\041\032\124\032\039\119\097\105\116\105\110\103\039\044\032\110\097\109\101\032\040\102\105\114\115\116\032\118\097\108\117\101\032\115\116\105\108\108\032\117\110\114\101\097\100\041\046\010\102\117\110\099\116\105\111\110\032\080\046\102\101\097\116\117\114\101\040\114\101\097\100\044\032\118\097\108\117\101\115\041\010\032\032\032\032\108\111\099\097\108\032\119\097\105\116\105\110\103\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\118\097\108\117\101\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\115\116\097\116\101\044\032\114\118\097\032\061\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\118\097\108\117\101\115\091\105\093\091\050\093\044\032\118\097\108\117\101\115\091\105\093\091\051\093\041\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\100\105\102\102\101\114\115\039\032\116\104\101\110\032\114\101\116\117\114\110\032\039\111\102\102\039\044\032\118\097\108\117\101\115\091\105\093\091\049\093\044\032\114\118\097\032\101\110\100\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\119\097\105\116\105\110\103\039\032\116\104\101\110\032\119\097\105\116\105\110\103\032\061\032\119\097\105\116\105\110\103\032\111\114\032\118\097\108\117\101\115\091\105\093\091\049\093\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\119\097\105\116\105\110\103\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\044\032\119\097\105\116\105\110\103\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\114\101\097\100\121\039\010\101\110\100\010\010\114\101\116\117\114\110\032\080\010", '=byte_proof.lua'))(); local PROOF_VALUES = {{'hold_cutscene_rva', 'game', {{0x3C2DD0, "\072\139\005\241\143\196\002\131\184\012\025\000\000\000\116\010"}, {0x3C6623, "\072\139\005\158\087\196\002\131\184\012\025\000\000\000\015\132\149\007\000\000"}, {0x50B4C0, "\072\139\005\001\009\176\002\131\184\012\025\000\000\000\015\149\192"}}}; {'hold_game_rva', 'game', {{0x14EB21, "\072\139\013\008\092\215\002\015\087\246\243\015\017\116\036\040"}, {0x283FCE, "\072\139\005\091\007\196\002\242\015\017\068\036\048\072\139\136\120\003\011\000"}, {0x3C5AD9, "\072\139\013\080\236\175\002\186\046\000\000\000\072\129\193\000\199\209\003"}}}; {'hold_manager_rva', 'game', {{0x57FA9F, "\072\139\061\018\087\148\002\072\139\233\139\119\044\059\119\072"}, {0x59A5DD, "\072\137\005\212\171\146\002\072\141\131\064\131\246\000\072\137\005\014\170\146\002"}, {0x5C405B, "\072\139\005\086\017\144\002\069\051\192\072\137\092\036\016\072\137\116\036\024"}}}; {'hold_session_rva', 'game', {{0x4EF1DB, "\072\139\005\174\207\178\002\068\139\065\008\072\139\152\168\179\000\000"}, {0x54B71B, "\072\139\013\110\010\173\002\072\139\137\152\179\000\000\072\131\196\040"}, {0x5A2B1E, "\072\139\005\107\150\167\002\131\184\160\100\001\000\000\015\133\067\001\000\000"}}}; {'hold_settings_rva', 'game', {{0xBDAE3, "\072\139\013\142\153\224\002\139\080\008\072\131\196\032\091\233\169\011\231\000"}, {0x16ED1F, "\072\139\001\072\139\013\079\135\213\002\139\080\008\233\111\249\219\000"}, {0x1AB948, "\072\139\013\041\187\209\002\139\080\008\232\073\045\216\000\235\017"}}}; {'hold_ui_state_rva', 'game', {{0x5F52DB, "\072\139\021\222\109\162\002\139\130\032\008\001\000\131\232\001"}, {0x69EBE6, "\076\139\013\211\212\151\002\072\139\218\077\141\129\000\008\001\000"}, {0x774532, "\072\139\013\135\123\138\002\186\072\059\208\115\072\129\193\080\007\001\000"}}}; {'off_0xf797f8', 'game', {{0x541926, "\076\139\144\248\151\247\000\015\031\000\065\139\192\072\193\224\004"}, {0x8C0967, "\076\139\150\248\151\247\000\068\139\192\065\131\224\015\069\051\201"}}}}; local PROOF_CODE_VALUES = {}; local PROOF_KNOWN; local function PROOF_CHECK(read, bases) if PROOF_KNOWN then return unpack(PROOF_KNOWN, 1, 4) end; local values = {}; for i = 1, #PROOF_VALUES do local v = PROOF_VALUES[i]; values[i] = {v[1], bases[v[2]], v[3]} end; local verdict, name, rva = PROOF.feature(read, values); local module = 'game.dll'; for i = 1, #PROOF_VALUES do if PROOF_VALUES[i][1] == name and PROOF_VALUES[i][2] == 'exe' then module = 'helldivers2.exe' end end; local result = {verdict, name, rva, module}; if verdict ~= 'waiting' then PROOF_KNOWN = result end; return verdict, name, rva, module end; local PROOF_RETRY = 60; local function PROOF_WAIT(env, again) local previous = rawget(env, 'update'); if type(previous) ~= 'function' then return false end; local left, hook = PROOF_RETRY; hook = function(...) if left > 0 then left = left - 1; if left == 0 then if rawget(env, 'update') == hook then rawset(env, 'update', previous) end; again() end end; return previous(...) end; rawset(env, 'update', hook); return true end; local PROOF_CODE_KNOWN = {}; local function PROOF_CODE(read, bases, name) local known = PROOF_CODE_KNOWN[name]; if known then return known[1], known[2], known[3] end; for i = 1, #PROOF_CODE_VALUES do local v = PROOF_CODE_VALUES[i]; if v[1] == name then local state, rva = PROOF.value(read, bases[v[2]], v[3]); local module = v[2] == 'exe' and 'helldivers2.exe' or 'game.dll'; if state ~= 'waiting' then PROOF_CODE_KNOWN[name] = {state, rva or v[3][1][1], module} end; return state, rva or v[3][1][1], module end end; error('PROOF_CODE: no code value ' .. tostring(name), 2) end; local runtime = (function()
 -- bingus_runtime.lua, version 1: the core of Bingus Shared Runtime.
 -- Canonical copy: github.com/CowboyBingus/BingusSharedRuntime, runtime/bingus_runtime.lua.
 --
@@ -523,14 +523,14 @@ function memory.new(runtime)
         return module_hash(runtime, windows, module)
     end
 
-    -- build: {exe_sha256, game_sha256}. true, or false and why.
-    function api.verify_build(build)
+    -- Byte proof (PROOF_CHECK, the option's prelude; no file hash): true; false, why (a value differs, or no
+    function api.verify_build()  -- game modules); nil, why while a row is unreadable: ask again later.
         local exe, game = api.module(nil), api.module('game.dll')
         if not exe or not game then return false, 'game modules unavailable' end
-        if api.module_hash(exe) ~= build.exe_sha256 or api.module_hash(game) ~= build.game_sha256 then
-            return false, 'unsupported game build'
-        end
-        return true
+        local verdict, name, rva, module = PROOF_CHECK(api.read, {exe = exe, game = game})
+        if verdict == 'ready' then return true end
+        if verdict == 'off' then return false, format('game code differs: %s (%s+0x%X)', name, module, rva) end
+        return nil, 'game code not readable yet: ' .. tostring(name)
     end
 
     return api
@@ -686,7 +686,8 @@ local hold = (function()
 --   5 or 6 (preparing the ship or a mission: the loading screen), or while a
 --   loading presenter is open in the UI's PresenterManager ([game+0x347CE28] +
 --   0x4288: HUD, menu and popup presenter at +8, +12, +16, the menu stack's five
---   ids at +20 and its depth at +40; menu presenter 2 is LoadingMission, 4
+--   ids at +20 and its depth at +40 (Update 8.0.0: the block is at +0x10800 and its
+--   stack holds three ids, depth at +32); menu presenter 2 is LoadingMission, 4
 --   LoadingTutorial).
 -- - It lasts, in a mission, while a join is still finishing (is_hotjoining,
 --   [game+0x347CEF0] + 92135) or a cutscene plays ([game+0x346D530] + 6412: the
@@ -698,7 +699,7 @@ local hold = (function()
 --   existed, and the pod had landed before the player could see it.
 -- - The HellpodComponent manager is [game+0x3326D58]. Each active pod has an
 --   entity record (64-bit type hash, entity id, unit, network id, flags with
---   bit 0 = owned by this machine), a 160-byte local state and a 20-byte
+--   bit 0 = owned by this machine), a 160-byte (8.0.0: 168) local state and a 20-byte
 --   networked state (phase: 0 falling, 1 braking, 2 landed; then position).
 -- - The machine that owns a pod moves it down by
 --   ((1 - t) * braking_velocity + t * initial_velocity) * dt every frame and
@@ -710,16 +711,16 @@ local hold = (function()
 local ffi = require('ffi')
 
 local hold = {
-    game_rva = 0x2CE1508, state_offset = 0xAC29C,
-    ui_state_rva = 0x2E38160, presenters_offset = 0x4290, stack_offset = 0x429C, max_depth = 5,
+    game_rva = 0x2EC4730, state_offset = 0xAE30C,
+    ui_state_rva = 0x301C0C0, presenters_offset = 0x10808, stack_offset = 0x10814, max_depth = 3,
     -- The cutscene manager (current scene id, then the queued one) and, for the log,
     -- the session object's client state and hotjoin flags (is_hotjoining, has_hotjoined).
-    cutscene_rva = 0x2E28780, scene_offset = 6412,
-    session_rva = 0x2E38228, client_state_offset = 91288, hotjoin_offset = 92143,
-    manager_rva = 0x2CE1F18, header_offset = 36, header_size = 84, max_capacity = 4096,
-    settings_rva = 0x2CE41B8, settings_table_offset = 15812008, settings_slots = 16,
+    cutscene_rva = 0x300BDC8, scene_offset = 6412,
+    session_rva = 0x301C190, client_state_offset = 91288, hotjoin_offset = 92143,
+    manager_rva = 0x2EC51B8, header_offset = 36, header_size = 84, max_capacity = 4096,
+    settings_rva = 0x2EC7478, settings_table_offset = 16226296, settings_slots = 16,
     settings_records = 256, settings_size = 104, settings_count = 64,
-    record_size = 24, local_size = 160, net_size = 20, factor_offset = 32,
+    record_size = 24, local_size = 168, net_size = 20, factor_offset = 32,
     -- Seconds: the idle and pod-check poll interval, and the longest hold.
     poll = 0.25, cap = 120,
     -- The held pod still sinks this fast (m/s): a zero step would give the
@@ -736,7 +737,7 @@ local LOADING = {[2] = true, [4] = true}
 -- Names for the event log (game.dll's presenter name tables 0x21DD450 and 0x21DC810).
 local HUD_NAMES = {[0] = 'none', 'intro', 'ship', 'mission', 'tutorial'}
 local MENU_NAMES = {[0] = 'none', 'main', 'loading mission', 'loading ship', 'loading tutorial', 'armory',
-    [13] = 'mission end', [14] = 'loadout', [15] = 'hologram', [23] = 'mission summary', [24] = 'load', [25] = 'join'}
+    [14] = 'mission end', [15] = 'loadout', [16] = 'hologram', [24] = 'mission summary', [25] = 'load', [26] = 'join'}
 -- Cutscene names (game.dll 0x117E950).
 local SCENE_NAMES = {[0] = 'none', 'mission extraction', 'ship bridge hellpod launch', 'ship bridge intro',
     'ship clan station reveal', 'ship cryogenic intro', 'ship hellpod launch', 'ship intro',
@@ -761,7 +762,7 @@ local function buffer(ctype, count)
 end
 local words, words_at = buffer('uint32_t[?]', 21)       -- a pointer (0-1) or the 84-byte manager header
 local state, state_at = buffer('uint32_t[?]', 1)        -- the game state
-local signals, signals_at = buffer('uint32_t[?]', 9)    -- HUD, menu, popup presenter, five stack ids, depth
+local signals, signals_at = buffer('uint32_t[?]', 7)    -- HUD, menu, popup presenter, three stack ids, depth
 local scenes, scenes_at = buffer('uint32_t[?]', 2)      -- current and queued cutscene
 local client, client_at = buffer('uint32_t[?]', 1)      -- the client state, for the log
 local joining, joining_at = buffer('uint8_t[?]', 2)     -- is_hotjoining, has_hotjoined, for the log
@@ -802,8 +803,8 @@ local function loading_screen(api, game)
     local object = pointer_at(api, game + hold.game_rva)
     if not object or not api.read_to(object + hold.state_offset, 4, state_at) then return nil end
     local ui = pointer_at(api, game + hold.ui_state_rva)
-    if not ui or not api.read_to(ui + hold.presenters_offset, 36, signals_at) then return nil end
-    local depth = signals[8]
+    if not ui or not api.read_to(ui + hold.presenters_offset, 28, signals_at) then return nil end
+    local depth = signals[6]
     if depth > hold.max_depth then return nil end
     if PREPARING[state[0]] or LOADING[signals[1]] then return true end
     for index = 0, depth - 1 do
@@ -836,7 +837,7 @@ end
 -- words, for the event log.
 local function describe_signals(extended)
     local ids = {}
-    for index = 0, math.min(signals[8], hold.max_depth) - 1 do
+    for index = 0, math.min(signals[6], hold.max_depth) - 1 do
         local id = signals[3 + index]
         ids[#ids + 1] = MENU_NAMES[id] or tostring(id)
     end
@@ -856,7 +857,7 @@ local function signals_changed(session, extended)
     local seen = session.seen
     local changed = seen[0] ~= state[0]
     seen[0] = state[0]
-    for index = 0, 8 do
+    for index = 0, 6 do
         if seen[index + 1] ~= signals[index] then
             changed, seen[index + 1] = true, signals[index]
         end
@@ -1298,9 +1299,9 @@ local install_loader = (function()
 --   8 such errors in a burst stop it, with the pod released. When the mod stops
 --   it releases the pod too; the game quitting writes nothing.
 -- The log keeps the status and the last events (loading screens, holds, releases).
-local function install(create_api, hold, build, runtime)
-    if _G.HellpodDropHold then return end
-    local state = {revision = build.revision, active = false, status = '', events = {}}
+local function install(create_api, hold, build, runtime, waited)
+    if _G.HellpodDropHold and not waited then return end
+    local state = waited or {revision = build.revision, active = false, status = '', events = {}}
     _G.HellpodDropHold = state  -- lint-ok: R8 the mod's one status table, named after the mod like every family mod's
     local clock = 0
     local function flush()
@@ -1328,19 +1329,28 @@ local function install(create_api, hold, build, runtime)
         print('[HellpodDropHold] ' .. text)
         flush()
     end
-    -- Both game modules must be the supported build (SHA-256, read once per session for
-    -- every mod); any other build gets no change at all.
+    -- Byte proof of the game code this release reads (no file hash): code that differs gets
+    -- no change at all; a proof row not readable yet waits (nil, why, true).
     local function start()
         if type(runtime) ~= 'table' or type(runtime.guard) ~= 'function' then
             return nil, 'bingus_runtime.lua v1 is required'
         end
         local api = create_api()
-        local supported, why = api.verify_build({exe_sha256 = build.exe_sha256, game_sha256 = build.game_sha256})
+        local supported, why = api.verify_build()
+        if supported == nil then return nil, why, true end
         if not supported then return nil, why .. '; no change applied' end
         if type(update) ~= 'function' then return nil, 'game update unavailable; no change applied' end
         return api, api.address(api.module('game.dll'))
     end
-    local started, api, game = pcall(start)
+    local started, api, game, waiting = pcall(start)
+    if started and waiting then
+        -- One status line for the wait; install runs again 60 updates later.
+        if not waited then report('waiting: ' .. tostring(game) .. '; checking again every 60 updates', false) end
+        if not PROOF_WAIT(_G, function() install(create_api, hold, build, runtime, state) end) then
+            report(tostring(game) .. ' and no game update to wait in; no change applied', false)
+        end
+        return
+    end
     if not started or not api then report(tostring(started and game or api), false); return end
     local session, guard
     local function fresh()
@@ -1394,4 +1404,4 @@ return install
 
 end)()
 local function create_runtime_api() return create_api(runtime, runtime_write.extend(runtime_memory.new(runtime))) end
-install_loader(create_runtime_api, hold, {revision = 'data-v1.2.1-26568081', exe_sha256 = 'B434F6F326B7759978265F5863EF72E3C5EDD4AA5315CC1EF4B640D204EAE0BB', game_sha256 = '08B756F535CDB9BDD1B4953FBA53C3DFACD25730A155EA6593E5DE63211ACF5F', test_hold_seconds = nil}, runtime)
+install_loader(create_runtime_api, hold, {revision = 'data-v1.2.2-26926980', exe_sha256 = 'C9F27F28B4BBCD856819930B4EB4DB47B7E4CC812532E8E1D81264D3EB5C24B6', game_sha256 = 'CFFB44CBDD24C1EA0681EB81337EA5C15A9DBC19523A5E6711E9ACE3DB2CA46F', test_hold_seconds = nil}, runtime)

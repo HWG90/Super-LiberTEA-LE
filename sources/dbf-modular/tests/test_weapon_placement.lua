@@ -30,7 +30,7 @@ local function fixture()
         panels = {},
     }
     local container = f.root + 0x820
-    local weapon = f.root + 0x251468
+    local weapon = f.root + 0x2a0e18
     local box = f.root + 0x251000
     local frame = f.root + 0x1000
     f.links[weapon] = box
@@ -54,7 +54,7 @@ local function fixture()
         return identity == f.root and not f.retired
     end
     function b.pointer(at)
-        if at == b.base + 0x2e28788 then
+        if at == b.base + 0x300bdd0 then
             return f.root
         end
         for p, value in pairs(f.links) do
@@ -106,21 +106,21 @@ local function fixture()
     function b.fn(_, offset)
         return function(at, a, c)
             f.calls = f.calls + 1
-            if offset == 0x12de6b0 or offset == 0x12d6920 then
+            if offset == 0x1469960 or offset == 0x1461c40 then
                 f.contexts[at] = f.active_context or f.context
                 node(at)
-                if offset == 0x12de6b0 then
+                if offset == 0x1469960 then
                     f.address = at
                 end
-            elseif offset == 0x12e4430 then
+            elseif offset == 0x146f6e0 then
                 f.links[a] = at
-            elseif offset == 0x12e7670 then
+            elseif offset == 0x14728e0 then
                 node(at).asset = tostring(a)
-            elseif offset == 0x12e0940 then
+            elseif offset == 0x146bbf0 then
                 node(at).opacity = a
-            elseif offset == 0x12e4e20 then
+            elseif offset == 0x14700d0 then
                 node(at).shown = a
-            elseif offset == 0x12d6d60 then
+            elseif offset == 0x1462090 then
                 node(at).uv = { a.x, a.y, c.x, c.y }
             end
         end

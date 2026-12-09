@@ -53,8 +53,8 @@ def prepare():
     if not jar.exists():jar.write_bytes(urllib.request.urlopen(URL,timeout=45).read())
     assert digest(jar.read_bytes())==JAR_SHA, 'unluac fingerprint changed'
     for name,want in {
-        'bin/helldivers2.exe':'b434f6f326b7759978265f5863ef72e3c5edd4aa5315cc1ef4b640d204eae0bb',
-        'data/game/game.dll':'08b756f535cdb9bdd1b4953fba53c3dfacd25730a155ea6593e5de63211acf5f',
+        'bin/helldivers2.exe':'c9f27f28b4bbcd856819930b4eb4db47b7e4cc812532e8e1d81264d3eb5c24b6',
+        'data/game/game.dll':'cffb44cbdd24c1ea0681eb81337ea5c15a9dbc19523a5e6711e9ace3db2ca46f',
     }.items():assert digest((GAME/name).read_bytes())==want, 'Game build changed: '+name
     inventory=json.loads((ROOT.parent/'vm-trace/runtime-inventory.json').read_text())
     assert not inventory['failures'], 'archive inventory is incomplete'

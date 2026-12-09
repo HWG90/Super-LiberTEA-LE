@@ -52,18 +52,18 @@ function Supply:_bind(b)
     self.backend, self.native = b, self.native_factory(b)
     local call = b.fn
     self.calls = {
-        init = call("void (*)(uintptr_t,uint32_t)", 0x12de6b0),
-        sprite = call("void (*)(uintptr_t)", 0x12d6920),
+        init = call("void (*)(uintptr_t,uint32_t)", 0x1469960),
+        sprite = call("void (*)(uintptr_t)", 0x1461c40),
         picture = call(Build.calls.supply_picture_set.ctype, Build.calls.supply_picture_set.rva),
         rotation = call(Build.calls.supply_rotation_set.ctype, Build.calls.supply_rotation_set.rva),
-        attach = call("void (*)(uintptr_t,uintptr_t)", 0x12e4430),
-        finish = call("void (*)(uintptr_t)", 0x12e4130),
-        opacity = call("void (*)(uintptr_t,float)", 0x12e0940),
-        order = call("void (*)(uintptr_t,uint32_t)", 0x12e1060),
-        visible = call("void (*)(uintptr_t,uint8_t)", 0x12e4e20),
-        release = call("void (*)(uintptr_t)", 0x12e5be0),
-        push = call("void (*)(uintptr_t,uint8_t)", 0x1182450),
-        pop = call("void (*)(void)", 0x1182470),
+        attach = call("void (*)(uintptr_t,uintptr_t)", 0x146f6e0),
+        finish = call("void (*)(uintptr_t)", 0x146f3e0),
+        opacity = call("void (*)(uintptr_t,float)", 0x146bbf0),
+        order = call("void (*)(uintptr_t,uint32_t)", 0x146c310),
+        visible = call("void (*)(uintptr_t,uint8_t)", 0x14700d0),
+        release = call("void (*)(uintptr_t)", 0x1470e50),
+        push = call("void (*)(uintptr_t,uint8_t)", 0x13084a0),
+        pop = call("void (*)(void)", 0x13084c0),
     }
 end
 function Supply:_code(rotate)
@@ -92,7 +92,7 @@ end
 -- duplicate_cards object (which would replace the backend's radial predicate).
 function Supply:_scope(fn)
     local b, c = self.backend, self.calls
-    local manager = assert(b.pointer(b.base + 0x2e381c8), "Supply context manager unavailable")
+    local manager = assert(b.pointer(b.base + 0x301c128), "Supply context manager unavailable")
     local index = (self.context - manager) / 0x3698
     assert(index >= 0 and index < 13 and index % 1 == 0, "Supply context outside native table")
     assert(b.pointer(self.context + 8), "Supply context renderer unavailable")

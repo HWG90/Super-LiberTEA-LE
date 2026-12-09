@@ -1,29 +1,29 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "registrar": {
-    "entry": "0x7f10c0",
-    "end": "0x7f23a3"
+    "entry": "0x7f4c60",
+    "end": "0x7f5f43"
   },
-  "context_slot": "0x28605f0",
-  "interface_getter_iat": "0x148e7b8",
-  "interface_context": "0x19b65a0",
+  "context_slot": "0x28697b0",
+  "interface_getter_iat": "0x14967b8",
+  "interface_context": "0x19bf560",
   "bindings": [
     {
       "name": "Friends.num_friends",
-      "entry": "0x7ef8d0",
+      "entry": "0x7f3470",
       "end": "0x7ef994",
       "sha256": "a98f3430d89d74bbbcb03e915eb543496fa7e7eaa001a1182206d432900d983f"
     },
     {
       "name": "Friends.id",
-      "entry": "0x7ef9a0",
+      "entry": "0x7f3540",
       "end": "0x7efa81",
       "sha256": "63ebbe293a9b6d2bc081a574043c7f0a9c64f2accdfd514b4af14f338cf2f53a"
     },
     {
       "name": "Friends.name",
-      "entry": "0x7efa90",
+      "entry": "0x7f3630",
       "end": "0x7efb44",
       "sha256": "690a6e4ef9f33f9a84ff0ab81919abe93e570cea139e82c60fb65294acc890d4"
     },
@@ -41,100 +41,100 @@
     },
     {
       "name": "Friends.in_category",
-      "entry": "0x7efcd0",
+      "entry": "0x7f3870",
       "end": "0x7efdf1",
       "sha256": "96b711a1fcdb22cc6c214030072bc7713571fa618011d9248953e17f52173c57"
     },
     {
       "name": "Friends.playing_game",
-      "entry": "0x7efe00",
+      "entry": "0x7f39a0",
       "end": "0x7f01e5",
       "sha256": "a3a9f5611f6c96b49c78116b193fa3cf814d4901365d5674872f2812ef7340fb"
     },
     {
       "name": "Friends.invite",
-      "entry": "0x7f01f0",
-      "end": "0x7f0716",
+      "entry": "0x7f3d90",
+      "end": "0x7f42b6",
       "sha256": "0f8c2c54e5e5f273dd56441c4ac84602f1b1f5fa0b93bfb85b8f5c6c83b6e085"
     },
     {
       "name": "Friends.next_invite",
-      "entry": "0x7f0720",
-      "end": "0x7f0896",
+      "entry": "0x7f42c0",
+      "end": "0x7f4436",
       "sha256": "f9d090739fbb679b896de37a6fcb3078ab6dfcc1129a2d819be087116ed01676"
     },
     {
       "name": "Friends.boot_invite",
-      "entry": "0x7f08a0",
-      "end": "0x7f099b",
+      "entry": "0x7f4440",
+      "end": "0x7f453b",
       "sha256": "634502bb7d77ae0d3c1201ef5d89be30e33c7c222042d3a263f6db7ab08a577b"
     },
     {
       "name": "Presence.advertise_playing",
-      "entry": "0x7f09a0",
-      "end": "0x7f0e64",
+      "entry": "0x7f4540",
+      "end": "0x7f4a04",
       "sha256": "62e3387e1b0f7bf69815c63805aa3ff75a1d5b64094f1ce7b456e4fb20c5bafd"
     },
     {
       "name": "Presence.stop_advertise_playing",
-      "entry": "0x7f0e70",
-      "end": "0x7f0e9e",
+      "entry": "0x7f4a10",
+      "end": "0x7f4a3e",
       "sha256": "66f4725680ef1d968d0c9b28bc3608c4e279d413f3cc5e2556c9172fb9c39e98"
     },
     {
       "name": "Presence.set_presence",
-      "entry": "0x7f0ea0",
-      "end": "0x7f0f7e",
+      "entry": "0x7f4a40",
+      "end": "0x7f4b1e",
       "sha256": "d9dc30ab422832eed849771416ec909dc3df73e73d82ae1072a123d10a114513"
     },
     {
       "name": "Presence.presence",
-      "entry": "0x7f0f80",
-      "end": "0x7f10b2",
+      "entry": "0x7f4b20",
+      "end": "0x7f4c52",
       "sha256": "0226635089325a356704bec7099da4e50ea0c0191f8a676036b5988d2430ce08"
     }
   ],
   "native_helpers": [
     {
       "name": "native_name",
-      "entry": "0x7cbc50",
-      "end": "0x7cbcc3",
+      "entry": "0x7cf760",
+      "end": "0x7cf7d3",
       "sha256": "c582d0130b30e033f0b9d6ea7a0bbe306fed6ec29a5864e7a6f6f988c5829084"
     },
     {
       "name": "native_playing",
-      "entry": "0x7cc110",
-      "end": "0x7cc25b",
+      "entry": "0x7cfc20",
+      "end": "0x7cfd6b",
       "sha256": "1a8cae29d11a2b59f3dc68b452cf7ef0f59ce9d46bb72c677fba481bea265aed"
     },
     {
       "name": "native_invite_lobby",
-      "entry": "0x7cc2c0",
-      "end": "0x7cc5c3",
+      "entry": "0x7cfdd0",
+      "end": "0x7d00e3",
       "sha256": "d1353a56e5cd15264e89b56ef7ad1c0596d2b223361f811759573a35d02e6bc3"
     },
     {
       "name": "native_invite_server",
-      "entry": "0x7cc5d0",
-      "end": "0x7cc8d3",
+      "entry": "0x7d00f0",
+      "end": "0x7d0403",
       "sha256": "cb8929423bf5ac548aa34d3543a99dea232f4de11a81560dcf383e8ab2c3fe60"
     },
     {
       "name": "native_next_invite",
-      "entry": "0x7cc930",
-      "end": "0x7cc9da",
+      "entry": "0x7d0460",
+      "end": "0x7d050a",
       "sha256": "cd81cf204a37c67ef822ac0c42e6ac86850fbf35734535fb713fd7f585c65f38"
     },
     {
       "name": "native_advertise_lobby",
-      "entry": "0x7ce630",
-      "end": "0x7ce923",
+      "entry": "0x7d2180",
+      "end": "0x7d2483",
       "sha256": "396bd0b54ac635f21a3c7de3180d24a70f9a4f9cdfd20684120ccb6ad4353629"
     },
     {
       "name": "native_advertise_server",
-      "entry": "0x7ce930",
-      "end": "0x7cec23",
+      "entry": "0x7d2490",
+      "end": "0x7d2793",
       "sha256": "6b2b3c67956de5a93061ecd1fd7af773097e7101d59e61fb4e6a88f0cdae8e86"
     }
   ],
@@ -142,142 +142,142 @@
     {
       "name": "NO_INVITE",
       "value": 0,
-      "store": "0x7f19b6"
+      "store": "0x7f5556"
     },
     {
       "name": "INVITE_SERVER",
       "value": 2,
-      "store": "0x7f1a1a"
+      "store": "0x7f55ba"
     },
     {
       "name": "INVITE_LOBBY",
       "value": 1,
-      "store": "0x7f1a7a"
+      "store": "0x7f561a"
     },
     {
       "name": "NONE",
       "value": 0,
-      "store": "0x7f1acb"
+      "store": "0x7f566b"
     },
     {
       "name": "BLOCKED",
       "value": 1,
-      "store": "0x7f1b2a"
+      "store": "0x7f56ca"
     },
     {
       "name": "REQUEST_RECIPIENT",
       "value": 2,
-      "store": "0x7f1b80"
+      "store": "0x7f5720"
     },
     {
       "name": "FRIEND",
       "value": 3,
-      "store": "0x7f1be0"
+      "store": "0x7f5780"
     },
     {
       "name": "REQUEST_INITIATOR",
       "value": 4,
-      "store": "0x7f1c40"
+      "store": "0x7f57e0"
     },
     {
       "name": "IGNORED",
       "value": 5,
-      "store": "0x7f1ca0"
+      "store": "0x7f5840"
     },
     {
       "name": "IGNORED_FRIEND",
       "value": 6,
-      "store": "0x7f1d00"
+      "store": "0x7f58a0"
     },
     {
       "name": "SUGGESTED",
       "value": 7,
-      "store": "0x7f1d5b"
+      "store": "0x7f58fb"
     },
     {
       "name": "OFFLINE",
       "value": 0,
-      "store": "0x7f1db6"
+      "store": "0x7f5956"
     },
     {
       "name": "ONLINE",
       "value": 1,
-      "store": "0x7f1e10"
+      "store": "0x7f59b0"
     },
     {
       "name": "BUSY",
       "value": 2,
-      "store": "0x7f1e66"
+      "store": "0x7f5a06"
     },
     {
       "name": "AWAY",
       "value": 3,
-      "store": "0x7f1ebc"
+      "store": "0x7f5a5c"
     },
     {
       "name": "SNOOZE",
       "value": 4,
-      "store": "0x7f1f12"
+      "store": "0x7f5ab2"
     },
     {
       "name": "TRADING",
       "value": 5,
-      "store": "0x7f1f68"
+      "store": "0x7f5b08"
     },
     {
       "name": "LOOKING_TO_PLAY",
       "value": 6,
-      "store": "0x7f1fbe"
+      "store": "0x7f5b5e"
     },
     {
       "name": "BLOCKED_FLAG",
       "value": 1,
-      "store": "0x7f2014"
+      "store": "0x7f5bb4"
     },
     {
       "name": "FRIENDSHIP_REQUESTED_FLAG",
       "value": 2,
-      "store": "0x7f206a"
+      "store": "0x7f5c0a"
     },
     {
       "name": "FRIEND_FLAG",
       "value": 4,
-      "store": "0x7f20c0"
+      "store": "0x7f5c60"
     },
     {
       "name": "CLAN_MEMBER_FLAG",
       "value": 8,
-      "store": "0x7f211b"
+      "store": "0x7f5cbb"
     },
     {
       "name": "ON_GAME_SERVER_FLAG",
       "value": 16,
-      "store": "0x7f217b"
+      "store": "0x7f5d1b"
     },
     {
       "name": "REQUESTING_FRIENDSHIP_FLAG",
       "value": 128,
-      "store": "0x7f21db"
+      "store": "0x7f5d7b"
     },
     {
       "name": "REQUESTING_INFO_FLAG",
       "value": 256,
-      "store": "0x7f223b"
+      "store": "0x7f5ddb"
     },
     {
       "name": "IGNORED_FLAG",
       "value": 512,
-      "store": "0x7f229b"
+      "store": "0x7f5e3b"
     },
     {
       "name": "IGNORED_FRIEND_FLAG",
       "value": 1024,
-      "store": "0x7f2300"
+      "store": "0x7f5ea0"
     },
     {
       "name": "SUGGESTED_FLAG",
       "value": 2048,
-      "store": "0x7f2360"
+      "store": "0x7f5f00"
     }
   ],
   "null_service": "store null, leave Lua modules untouched",

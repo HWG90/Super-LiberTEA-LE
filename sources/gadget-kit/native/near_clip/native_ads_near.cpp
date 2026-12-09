@@ -1,8 +1,8 @@
 // First-person near clip: one generation-owned CameraAPI slot; no camera
 // transforms, settings, executable writes or protection changes.
-// game.dll 6AE0E5FF sets the gameplay camera's near distance to its .rdata
-// 0.05 (0x2245EFC) through CameraAPI+0x68 from several call sites (0x110DE0B,
-// 0x111090F, 0x1107CF0, 0x1144ad1 load that constant). Only a game.dll caller
+// game.dll 6B071448 sets the gameplay camera's near distance to its .rdata
+// 0.05 (0x23EC8D0) through CameraAPI+0x68 from several call sites (0x1290BEB,
+// 0x12936EF, 0x128A870, 0x12C7D91 load that constant). Only a game.dll caller
 // setting exactly that value on the owned camera, with the first-person
 // request (kind 6) current and full ADS released, receives the configured
 // distance instead. Every distinct caller is counted for diagnosis.
@@ -28,9 +28,10 @@ static std::atomic<float> hip_meters{0},aim_meters{0},last_native{0},last_applie
 static_assert(std::atomic<float>::is_always_lock_free,"Near clip requires lock-free floats");
 static uint64_t slot=0,slot_image=0,generation_counter=0,owned_generation=0,retired_generation=0;
 static bool possible=false;
-static constexpr uint32_t SETTER=0x2dd050,GETTER=0x2dd030,SITE=0x110ddec,NATIVE_NEAR=0x2245efc,TEXT=0x1000,TEXT_END=0x1f99000;
+static constexpr uint32_t SETTER=0x2dd330,GETTER=0x2dd310,SITE=0x1290bcc,NATIVE_NEAR=0x23ec8d0,TEXT=0x1000,TEXT_END=0x1f99000;
 static constexpr uint32_t NATIVE_BITS=0x3d4ccccd;
 static constexpr float MAX_METERS=1.0f;
+static constexpr float GAME_METERS=.05f;
 enum Error:uint32_t { OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4,
     CODE_MISMATCH=5,API_MISMATCH=6,OWNER_MISMATCH=7,PIN_FAILED=9,
     SLOT_NOT_WRITABLE=10,CAS_MISMATCH=11,CAS_FAULT=12,CLEANUP_PENDING=13,TOKEN_MISMATCH=17 };
@@ -126,15 +127,15 @@ enum class View {LOST,OTHER,ADS,SHOULDER,HIP};
 static View observe(const Policy& p) {
     uint64_t ctx=0,camera=0,owner=0,controller=0;uint32_t count=0,head=0,tail=0,kind=0;
     uint8_t controls[6]{},flags[24]{};
-    if(!pointer(p.game+0x2e287d0,ctx) || ctx!=p.context || !pointer(ctx,camera) || camera!=p.camera
-        || !pointer(p.game+0x2ce1ee0,owner) || owner!=p.avatar_owner
+    if(!pointer(p.game+0x300be00,ctx) || ctx!=p.context || !pointer(ctx,camera) || camera!=p.camera
+        || !pointer(p.game+0x2ec5180,owner) || owner!=p.avatar_owner
         || !value(owner+0x6C,count) || count==0 || count>8 || p.avatar_index>=count)return View::LOST;
     if(!value(ctx+0x1F8,head) || !value(ctx+0x1FC,tail) || head>=32 || tail>=32)return View::OTHER;
     const uint64_t at=head==tail?ctx+0x1F00:ctx+0x200+((tail+31)%32)*0xE8;
     if(!value(at,kind) || (kind&0xffff)!=6)return View::OTHER;
-    if(!pointer(p.game+0x2e381a8,controller) || !read(controller,controls,6))return View::OTHER;
+    if(!pointer(p.game+0x301c108,controller) || !read(controller,controls,6))return View::OTHER;
     if(controls[4]!=0)return View::ADS;
-    if(!read(owner+0x53e888+static_cast<uint64_t>(p.avatar_index)*0x1240,flags,24))return View::OTHER;
+    if(!read(owner+0x53e8c0+static_cast<uint64_t>(p.avatar_index)*0x1278,flags,24))return View::OTHER;
     // Current normal aim is the agreeing82/125 pair, as in the FOV policy.
     return (flags[10]&4)!=0 && (flags[15]&32)!=0?View::SHOULDER:View::HIP;
 }
@@ -164,17 +165,17 @@ static bool cas(uint64_t expected,uint64_t desired,uint64_t& observed) {
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool binary_contract(const NADSN_Config& c) {
-    if(!image(c.game,0x6af322c1,0x3382000) || !image(c.exe,0x6af2d5e6,0x29fe000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
     // mov rax,[api root]; movss xmm1,[0.05]; mov rcx,[r15]; movaps; mov rdx,[rax+20]; call [rdx+68]
-    if(!bytes(c.game+SITE,"488b05d536bd01f30f100d01811301498b0f440f29bc2490010000488b5020ff5268")
-        || !bytes(c.game+NATIVE_NEAR,"cdcc4c3d") || !bytes(c.exe+SETTER,"f30f114928e9c66b1f00")
+    if(!bytes(c.game+SITE,"488b050d3bc301f30f100df5bc1501498b0f440f29bc2490010000488b5020ff5268")
+        || !bytes(c.game+NATIVE_NEAR,"cdcc4c3d") || !bytes(c.exe+SETTER,"f30f114928e906851f00")
         || !bytes(c.exe+GETTER,"f30f104128c3"))return reject(CODE_MISMATCH)!=0;
     return true;
 }
 static bool contract(const NADSN_Config& c,Setter& setter,uint64_t& address) {
     if(!binary_contract(c))return false;
     uint64_t root=0,api=0,target=0,getter=0;
-    if(!pointer(c.game+0x2ce14c8,root) || !pointer(root+0x20,api) || !value(api+0x68,target)
+    if(!pointer(c.game+0x2ec46e0,root) || !pointer(root+0x20,api) || !value(api+0x68,target)
         || !pointer(api+0x58,getter) || getter!=c.exe+GETTER)return reject(API_MISMATCH)!=0;
     address=api+0x68;
     if(!writable_slot(address,c.exe))return reject(SLOT_NOT_WRITABLE)!=0;
@@ -189,7 +190,7 @@ static bool contract(const NADSN_Config& c,Setter& setter,uint64_t& address) {
 static uint64_t callback();
 static bool dispatch_owned(const Policy& p) {
     uint64_t root=0,api=0,target=0,getter=0;
-    return pointer(p.game+0x2ce14c8,root) && pointer(root+0x20,api) && api+0x68==slot
+    return pointer(p.game+0x2ec46e0,root) && pointer(root+0x20,api) && api+0x68==slot
         && pointer(api+0x58,getter) && getter==p.exe+GETTER && value(slot,target) && target==callback();
 }
 static void setter_hook(void* camera,float native) {
@@ -200,23 +201,29 @@ static void setter_hook(void* camera,float native) {
         AcquireSRWLockShared(&policy_lock);
         uint32_t bits=0;std::memcpy(&bits,&native,4);
         owned=armed.load(std::memory_order_acquire) && reinterpret_cast<uint64_t>(camera)==policy.camera;
-        if(owned && bits==NATIVE_BITS && ret>=text_low.load(std::memory_order_relaxed) && ret<text_high.load(std::memory_order_relaxed)) {
+        // A sight's own distance: the first-person request is the weapon's aim camera, so outside full ADS
+        // the game still pushes the near distance out to the optic's (live: 0.22 m and 0.35 m for the two
+        // zoom levels of one scope, 0.115 m for another weapon) and the viewmodel is cut away at the hip.
+        const bool game_value=bits==NATIVE_BITS;
+        const bool sight_value=!game_value && std::isfinite(native) && native>GAME_METERS && native<=MAX_METERS;
+        if(owned && (game_value || sight_value) && ret>=text_low.load(std::memory_order_relaxed) && ret<text_high.load(std::memory_order_relaxed)) {
             const View view=observe(policy);
             if(view==View::LOST) {armed.store(0,std::memory_order_release);error(OWNER_MISMATCH);ease_reset();}
             else if(view==View::OTHER) {other_kind.fetch_add(1,std::memory_order_relaxed);ease_reset();}
             else {
-                // Full ADS targets the game's own distance; hip and normal
-                // aim target theirs when it is further than the game's.
+                // Full ADS targets the game's own distance, whatever the sight asks for; hip and normal
+                // aim target theirs when it is further than the game's 0.05, and 0.05 otherwise.
                 const bool aim=view==View::SHOULDER;float target=native;
                 if(view==View::ADS)ads_forwarded.fetch_add(1,std::memory_order_relaxed);
                 else {
                     const float wanted=(aim?aim_meters:hip_meters).load(std::memory_order_relaxed);
-                    if(meters(wanted) && wanted>native) {
+                    target=GAME_METERS;
+                    if(meters(wanted) && wanted>GAME_METERS) {
                         target=wanted;if(aim)aim_applied.fetch_add(1,std::memory_order_relaxed);
                     }
                 }
                 const float eased=ease(target);
-                if(meters(eased) && eased>native) {applied=eased;replaced.fetch_add(1,std::memory_order_relaxed);}
+                if(meters(eased) && eased>=GAME_METERS && eased!=native) {applied=eased;replaced.fetch_add(1,std::memory_order_relaxed);}
             }
             last_native.store(native,std::memory_order_relaxed);last_applied.store(applied,std::memory_order_relaxed);
         }
@@ -301,7 +308,7 @@ NADSN_EXPORT uint32_t NADSN_Set(uint64_t generation,float hip,float aim) {
 // distance again soon: put 0.05 back if the owned camera still holds ours.
 static void restore_distance() {
     const float applied=last_applied.load(),native=last_native.load();float current=0;uint64_t ctx=0,camera=0;
-    if(applied<=native || !pointer(policy.game+0x2e287d0,ctx) || ctx!=policy.context || !pointer(ctx,camera)
+    if(applied<=native || !pointer(policy.game+0x300be00,ctx) || ctx!=policy.context || !pointer(ctx,camera)
         || camera!=policy.camera || !value(camera+0x28,current) || current!=applied)return;
     original.load(std::memory_order_acquire)(reinterpret_cast<void*>(camera),native);
 }

@@ -8,7 +8,7 @@ static void steam_read(lua_State *L,HD2Environment *e,uintptr_t address,void *ou
 static uintptr_t steam_method(lua_State *L,size_t slot,uintptr_t *self){
     HD2Environment *e=environment(L);uintptr_t vtable,fn;
     if(!e->steam_ready)luaL_error(L,"Steam native service is not registered");
-    steam_read(L,e,e->steam_host.image_base+0x2860608,self,8);
+    steam_read(L,e,e->steam_host.image_base+0x28697c8,self,8);
     steam_read(L,e,*self,&vtable,8);
     if(vtable>UINTPTR_MAX-slot)luaL_error(L,"Steam vtable address overflow");
     steam_read(L,e,vtable+slot,&fn,8);
@@ -99,7 +99,7 @@ static int steam_open_url(lua_State *L){
 }
 static int steam_registration(lua_State *L,HD2Environment *e){
     const HD2SteamHost *h=&e->steam_pending;
-    if(h->write(h->context,h->image_base+0x2860608,&e->steam_service,8)!=1)
+    if(h->write(h->context,h->image_base+0x28697c8,&e->steam_service,8)!=1)
         return luaL_error(L,"Steam native context store refused");
     e->steam_host=*h;e->steam_ready=1;
     if(!e->steam_service)return 0;

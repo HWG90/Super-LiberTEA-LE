@@ -37,35 +37,35 @@ static constexpr float NATIVE=.05f;
 struct Fixture {
     NADSN_Config c{};uint64_t controller=0,api=0,slot_address=0,second_site=0;Setter invoke=nullptr,invoke_second=nullptr;
     Fixture() {
-        c.size=sizeof c;c.abi=1;c.game=allocate(0x3382000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x29fe000);
-        fake_image(c.game,0x6af322c1,0x3382000);fake_image(c.exe,0x6af2d5e6,0x29fe000);
+        c.size=sizeof c;c.abi=1;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
+        fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
         // Independent literal read-only capture: LLtM batch 4457 and the 26251122 game.dll capture.
-        literal(c.exe+0x2dd050,"f30f114928e9c66b1f00");literal(c.exe+0x2dd030,"f30f104128c3");
-        literal(c.game+0x2245efc,"cdcc4c3d");
-        literal(c.game+0x110ddec,"488b05d536bd01f30f100d01811301498b0f440f29bc2490010000488b5020ff5268");
+        literal(c.exe+0x2dd330,"f30f114928e906851f00");literal(c.exe+0x2dd310,"f30f104128c3");
+        literal(c.game+0x23ec8d0,"cdcc4c3d");
+        literal(c.game+0x1290bcc,"488b050d3bc301f30f100df5bc1501498b0f440f29bc2490010000488b5020ff5268");
         c.context=allocate(0x3000);c.camera=allocate(0x1000);c.avatar_owner=allocate(0x540000);c.avatar_index=0;
         controller=allocate(0x1000);
-        put<uint64_t>(c.game+0x2e287d0,c.context);put<uint64_t>(c.context,c.camera);
-        put<uint64_t>(c.game+0x2ce1ee0,c.avatar_owner);put<uint32_t>(c.avatar_owner+0x6C,1);
-        put<uint64_t>(c.game+0x2e381a8,controller);
+        put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.context,c.camera);
+        put<uint64_t>(c.game+0x2ec5180,c.avatar_owner);put<uint32_t>(c.avatar_owner+0x6C,1);
+        put<uint64_t>(c.game+0x301c108,controller);
         const uint64_t root=allocate(0x1000);api=allocate(0x1000);slot_address=api+0x68;
-        put<uint64_t>(c.game+0x2ce14c8,root);put<uint64_t>(root+0x20,api);
-        put<uint64_t>(api+0x58,c.exe+0x2dd030);put<uint64_t>(slot_address,reinterpret_cast<uint64_t>(synthetic_setter));
+        put<uint64_t>(c.game+0x2ec46e0,root);put<uint64_t>(root+0x20,api);
+        put<uint64_t>(api+0x58,c.exe+0x2dd310);put<uint64_t>(slot_address,reinterpret_cast<uint64_t>(synthetic_setter));
         fixture_target=synthetic_setter;
-        // Stub: sub rsp,28; mov rdx,API; jmp into the real call [rdx+68] at 0x110DE0B,
-        // whose return address 0x110DE0E then holds add rsp,28; ret.
-        const uint64_t stub=c.game+0x1000,site=c.game+0x110de0b;
+        // Stub: sub rsp,28; mov rdx,API; jmp into the real call [rdx+68] at 0x1290BEB,
+        // whose return address 0x1290BEE then holds add rsp,28; ret.
+        const uint64_t stub=c.game+0x1000,site=c.game+0x1290beb;
         literal(stub,"4883ec2848ba");put<uint64_t>(stub+6,api);put<uint8_t>(stub+14,0xe9);
         put<int32_t>(stub+15,static_cast<int32_t>(site-(stub+19)));literal(site+3,"4883c428c3");
-        CHECK(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(c.game),0x3382000));
+        CHECK(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(c.game),0x356e000));
         invoke=reinterpret_cast<Setter>(stub);c.hip=.15f;c.aim=0;normal();
-        // A second game.dll caller (like 0x111090F): sub rsp,28; mov rdx,API; call [rdx+68]; add rsp,28; ret.
+        // A second game.dll caller (like 0x12936EF): sub rsp,28; mov rdx,API; call [rdx+68]; add rsp,28; ret.
         const uint64_t second=c.game+0x2000;literal(second,"4883ec2848ba");put<uint64_t>(second+6,api);
         literal(second+14,"ff52684883c428c3");second_site=second+17;
         CHECK(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(second),32));
         invoke_second=reinterpret_cast<Setter>(second);
     }
-    void shoulder(bool held) {put<uint8_t>(c.avatar_owner+0x53e892,held?4:0);put<uint8_t>(c.avatar_owner+0x53e897,held?32:0);}
+    void shoulder(bool held) {put<uint8_t>(c.avatar_owner+0x53e8ca,held?4:0);put<uint8_t>(c.avatar_owner+0x53e8cf,held?32:0);}
     void ads(bool held) {put<uint8_t>(controller+4,held?1:0);}
     void top(uint32_t kind,uint32_t tail) {
         put<uint32_t>(c.context+0x1F8,0);put<uint32_t>(c.context+0x1FC,tail);
@@ -103,11 +103,11 @@ int main() {
 
     f.begin();f.shoulder(true);f.sample();CHECK(last()==NATIVE && f.stats().aim_applied==0);
     CHECK(NADSN_Set(active_generation,.15f,.1f)==1);f.sample();CHECK(last()==.1f && f.stats().aim_applied==1);
-    put<uint8_t>(f.c.avatar_owner+0x53e897,0);f.sample();CHECK(last()==.15f);
+    put<uint8_t>(f.c.avatar_owner+0x53e8cf,0);f.sample();CHECK(last()==.15f);
     CHECK(end_current()==1);pass("normal aim uses the aim distance (zero keeps the game's); a lone flag is hip");
 
     f.begin();CHECK(NADSN_Set(active_generation,.03f,.02f)==1);f.sample();CHECK(last()==NATIVE && f.stats().replaced==0);
-    f.sample(.5f);CHECK(last()==.5f);CHECK(NADSN_Set(active_generation,.4f,0)==1);f.sample();CHECK(last()==.4f);
+    CHECK(NADSN_Set(active_generation,.4f,0)==1);f.sample();CHECK(last()==.4f);
     CHECK(end_current()==1);pass("a distance at or below the game's forwards its value unchanged; Set applies live");
 
     f.begin();reinterpret_cast<Setter>(f.slot())(reinterpret_cast<void*>(f.c.camera),NATIVE);CHECK(last()==NATIVE);
@@ -138,15 +138,15 @@ int main() {
     pass("BUSY while reserved; Set/ReadStats/End only accept the owned generation; bounds enforced");
 
     const uint64_t before=fixture_cas_calls;
-    f.fp();literal(f.c.game+0x2245efc,"0000803f");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
-    literal(f.c.game+0x2245efc,"cdcc4c3d");literal(f.c.game+0x110de0b,"ff5270");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
-    literal(f.c.game+0x110de0b,"ff5268");literal(f.c.exe+0x2dd050,"f30f114934");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
-    literal(f.c.exe+0x2dd050,"f30f114928");put<uint32_t>(f.c.game+128+8,0);CHECK(begin_current(&f.c)==0 && NADSN_Error()==IMAGE_MISMATCH);
-    put<uint32_t>(f.c.game+128+8,0x6af322c1);
+    f.fp();literal(f.c.game+0x23ec8d0,"0000803f");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
+    literal(f.c.game+0x23ec8d0,"cdcc4c3d");literal(f.c.game+0x1290beb,"ff5270");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
+    literal(f.c.game+0x1290beb,"ff5268");literal(f.c.exe+0x2dd330,"f30f114934");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
+    literal(f.c.exe+0x2dd330,"f30f114928");put<uint32_t>(f.c.game+128+8,0);CHECK(begin_current(&f.c)==0 && NADSN_Error()==IMAGE_MISMATCH);
+    put<uint32_t>(f.c.game+128+8,0x6b071448);
     put<uint64_t>(f.slot_address,reinterpret_cast<uint64_t>(foreign_setter));CHECK(begin_current(&f.c)==0 && NADSN_Error()==API_MISMATCH);
     put<uint64_t>(f.slot_address,reinterpret_cast<uint64_t>(synthetic_setter));
-    put<uint64_t>(f.api+0x58,f.c.exe+0x2dd040);CHECK(begin_current(&f.c)==0 && NADSN_Error()==API_MISMATCH);
-    put<uint64_t>(f.api+0x58,f.c.exe+0x2dd030);
+    put<uint64_t>(f.api+0x58,f.c.exe+0x2dd320);CHECK(begin_current(&f.c)==0 && NADSN_Error()==API_MISMATCH);
+    put<uint64_t>(f.api+0x58,f.c.exe+0x2dd310);
     fixture_slot_readonly=true;CHECK(begin_current(&f.c)==0 && NADSN_Error()==SLOT_NOT_WRITABLE);fixture_slot_readonly=false;
     CHECK(fixture_cas_calls==before && f.slot()==reinterpret_cast<uint64_t>(synthetic_setter));
     pass("changed constant, call site, setter, image, slot or getter is refused before any slot write");
@@ -166,20 +166,35 @@ int main() {
     put<uint64_t>(f.slot_address,reinterpret_cast<uint64_t>(synthetic_setter));
     pass("an install fault or a foreign racer leaves no lease and never overwrites the racer");
 
-    f.begin();f.sample_second();CHECK(last()==.15f && f.distance()==.15f);f.sample_second(1.0f);CHECK(last()==1.0f);
-    f.sample_second(.05000001f);CHECK(last()==.05000001f);f.ads(true);f.sample_second();CHECK(last()==NATIVE);f.ads(false);
-    CHECK(end_current()==1);pass("any game.dll caller setting exactly the game's 0.05 is covered; other values pass through");
+    f.begin();f.sample_second();CHECK(last()==.15f && f.distance()==.15f);f.sample_second(1.5f);CHECK(last()==1.5f);
+    f.sample_second(.03f);CHECK(last()==.03f);f.ads(true);f.sample_second();CHECK(last()==NATIVE);f.ads(false);
+    CHECK(end_current()==1);pass("any game.dll caller setting exactly the game's 0.05 is covered; values outside a sight's range pass through");
+
+    // A scoped weapon: the game asks for the optic's distance while the first-person request is held.
+    f.begin();CHECK(NADSN_Set(active_generation,0,0)==1);
+    f.sample(.2214f);CHECK(last()==NATIVE && f.distance()==NATIVE && f.stats().last_native==.2214f);
+    f.sample(.3521f);CHECK(last()==NATIVE);f.shoulder(true);f.sample(.3521f);CHECK(last()==NATIVE);f.shoulder(false);
+    // Full ADS keeps the optic's distance, and the change glides both ways.
+    f.ads(true);f.sample(.2214f);CHECK(last()==.2214f);
+    f.ads(false);fixture_now_us+=16667;f.invoke(reinterpret_cast<void*>(f.c.camera),.2214f);CHECK(last()<.2214f && last()>NATIVE);
+    for(unsigned i=0;i<40;++i){fixture_now_us+=16667;f.invoke(reinterpret_cast<void*>(f.c.camera),.2214f);}CHECK(last()==NATIVE);
+    f.ads(true);fixture_now_us+=16667;f.invoke(reinterpret_cast<void*>(f.c.camera),.2214f);CHECK(last()>NATIVE && last()<.2214f);
+    for(unsigned i=0;i<40;++i){fixture_now_us+=16667;f.invoke(reinterpret_cast<void*>(f.c.camera),.2214f);}CHECK(last()==.2214f);f.ads(false);
+    // The configured hip distance still wins when it is further; the third-person request is untouched.
+    CHECK(NADSN_Set(active_generation,.15f,0)==1);f.sample(.2214f);CHECK(last()==.15f);
+    f.top(4,0);f.sample(.2214f);CHECK(last()==.2214f);f.top(6,2);
+    CHECK(end_current()==1);pass("a sight's own distance is pulled back to the game's outside full ADS, kept in full ADS, and glides between them");
 
     f.begin();f.sample();CHECK(f.distance()==.15f);const uint64_t before_end=calls;CHECK(end_current()==1);
     CHECK(calls==before_end+1 && last()==NATIVE && f.distance()==NATIVE && records[calls-1].camera==reinterpret_cast<void*>(f.c.camera));
-    f.begin();f.sample();f.sample(.3f);const uint64_t foreign_end=calls;CHECK(end_current()==1 && calls==foreign_end && f.distance()==.3f);
+    f.begin();f.sample();f.sample(1.5f);const uint64_t foreign_end=calls;CHECK(end_current()==1 && calls==foreign_end && f.distance()==1.5f);
     f.begin();f.sample();put<uint64_t>(f.c.context,allocate(0x1000));const uint64_t moved_end=calls;CHECK(end_current()==1 && calls==moved_end);
     put<uint64_t>(f.c.context,f.c.camera);
     pass("End puts the game's distance back only while the owned camera still holds ours");
 
     NADSN_Site rows[16]{};const uint32_t count=NADSN_ReadSites(rows,16);bool first=false,second=false;
     for(uint32_t i=0;i<count && i<16;++i) {
-        if(rows[i].return_address==f.c.game+0x110de0e)first=rows[i].calls>0 && rows[i].owned_calls>0;
+        if(rows[i].return_address==f.c.game+0x1290bee)first=rows[i].calls>0 && rows[i].owned_calls>0;
         if(rows[i].return_address==f.second_site)second=rows[i].calls>=4;
     }
     CHECK(count>=3 && first && second && NADSN_ReadSites(rows,0)==count);

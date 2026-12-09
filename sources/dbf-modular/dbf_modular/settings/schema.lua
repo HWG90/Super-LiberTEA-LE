@@ -310,7 +310,7 @@ local original = {
         type = "toggle",
         label = "Terminals / Auto Terminal Complete",
         default = true,
-        description = "Complete arrow-code terminals as soon as they accept input.",
+        description = "Complete arrow codes and puzzle steps on terminals as soon as they accept input. Countdowns and steps that wait on something outside the terminal run normally.",
     },
     {
         id = "native_stratagem_radial.terminal_input",
@@ -353,6 +353,9 @@ add({
     page = "weapon",
     description = "Unavailable in this build while the firing bridge crash is investigated.",
 })
+-- Rows keep their 26568081 kind numbers as setting ids (kind_<n>, mission_kind_<n> in Original DBF menus), so
+-- saved toggles stay attached; KIND maps them to the kinds build 26926980 uses (14 stratagems were inserted).
+local KIND = { [5] = 5, [7] = 7, [11] = 11, [17] = 18, [19] = 21, [29] = 31, [30] = 32, [34] = 36, [37] = 39, [43] = 45, [49] = 52, [51] = 54, [67] = 71, [73] = 78, [74] = 80, [75] = 81, [79] = 85, [81] = 87, [82] = 88, [87] = 93, [88] = 94, [89] = 95, [97] = 103, [101] = 107, [105] = 112, [106] = 113, [111] = 119, [114] = 122, [125] = 134, [126] = 135, [127] = 136, [131] = 142, [132] = 143, [135] = 147, [141] = 153, [149] = 163, [152] = 166 }
 local exclusion_groups = {
     { id = "general", name = "General", rows = { { 51, "Eagle Rearm" }, { 149, "SOS Beacon" } } },
     {
@@ -413,7 +416,7 @@ for _, page in ipairs(exclusion_groups) do
     local page_id = "exclusions_" .. page.id
     Schema.pages[#Schema.pages + 1] = { id = page_id, name = page.name, category = "exclusions" }
     for _, row in ipairs(page.rows) do
-        local id = "kind_" .. row[1]
+        local id, kind = "kind_" .. row[1], assert(KIND[row[1]], "Unmapped exclusion kind")
         add({
             id = id,
             type = "toggle",
@@ -423,11 +426,12 @@ for _, page in ipairs(exclusion_groups) do
             page = page_id,
             description = "Prevents selecting this mission-provided stratagem in List and hides it on wheels. Equipped stratagems and unreadable mission data remain protected.",
         })
-        Schema.exclusions[#Schema.exclusions + 1] = { kind = row[1], id = id, label = row[2] }
-        Schema.origins[#Schema.origins + 1] = { id = id, source = "exclusion", kind = row[1] }
+        Schema.exclusions[#Schema.exclusions + 1] = { kind = kind, legacy = row[1], id = id, label = row[2] }
+        Schema.origins[#Schema.origins + 1] = { id = id, source = "exclusion", kind = kind }
         Schema.aliases[PREFIX .. "mission_kind_" .. row[1]] = id
     end
 end
+Schema.current_kind = KIND
 Schema.aliases[PREFIX .. "hide_sos"] = "kind_149"
 Schema.aliases[PREFIX .. "hide_eagle_rearm"] = "kind_51"
 local hud = {

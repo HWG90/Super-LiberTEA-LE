@@ -1,5 +1,6 @@
-local controller, menu, backend, first_person, equipment, spawner, mission
+local controller, menu, backend, first_person, equipment, spawner, mission, vent, warm
 local stopping = false
+local warm_wait
 local function log(message) mod.log(tostring(message)) end
 local function shutdown(qualified_poll)
     if backend and backend.mem.begin_frame then backend.mem:begin_frame() end
@@ -23,7 +24,7 @@ local function shutdown(qualified_poll)
         local done, why = menu:shutdown()
         if done ~= true then return false, why end
     end
-    controller, menu, spawner, mission = nil, nil, nil, nil
+    controller, menu, spawner, mission, vent, warm = nil, nil, nil, nil, nil, nil
     return true
 end
 return {
@@ -37,6 +38,20 @@ return {
         local captured,why=backend:capture()
         if captured then
             log('Read-only catalogue preflight ready: '..#captured.records..' equipment/parent rows; master switch remains in MCM')
+            local census=backend.weapon_census
+            if census then
+                local kinds,resident={},{}
+                for kind=1,backend.constants.weapon_kinds-1 do
+                    kinds[#kinds+1]=kind..'='..(census.kinds[kind] or 0)
+                    if census.resident[kind] then resident[#resident+1]=kind end
+                end
+                log('Equipment catalogue kinds '..table.concat(kinds,' ')..'; backpack kind '
+                    ..(resident[1] and table.concat(resident,',') or 'not found')..'; '..census.other_rows
+                    ..' account row(s) of other kinds above 4 go with Weapons, '..census.other_left..' left to the game')
+            end
+            for kind,count in pairs(backend.unknown_kit_types or {}) do
+                log('Armor kit slot type '..kind..' is new to this kit: '..count..' item(s) left to the game')
+            end
         else log('Read-only catalogue preflight: '..tostring(why)) end
         local hidden=mod.require('src/loadout_catalogue.lua').hidden
         local unreleased=mod.require('src/armory_weapons.lua').new(backend,hidden,mod.require('src/loadout_parts.lua').weapons)
@@ -44,21 +59,46 @@ return {
         equipment=mod.require('src/equipment.lua').new(mod.require('src/equipment_backend.lua').new(backend),mod,log)
         first_person=mod.require('src/first_person.lua')
         first_person.enable()
-        spawner = mod.require('src/spawner.lua').new(log,{extra_weapons=hidden})
+        spawner = mod.require('src/spawner.lua').new(log,{extra_weapons=hidden,
+            game_parts=function(id) return unreleased:game_parts(id) end})
         mission = mod.require('src/objectives.lua').new(backend, log)
-        menu = mod.require('src/mcm.lua').new(controller, log, spawner, mission, spawner:loadout_editor())
+        -- One ret per cold code page a kit witness needs, one touch per frame once the game has a world and a local
+        -- player (backend:warm_context; not gameplay_context, which itself waits on the catalogue pages). Gate pages first.
+        warm = mod.require('src/code_warmup.lua').new({sites=mod.require('src/code_warmup_sites.lua'),log=log})
+        -- RELOAD on its default key; the game's own handling of the key is untouched.
+        local reload_key
+        vent = mod.require('src/rapid_vent.lua').new(backend, function()
+            local sr=rawget(_G,'stingray')
+            local keyboard=sr and sr.Keyboard
+            if not keyboard then return false end
+            reload_key=reload_key or (keyboard.button_index or keyboard.button_id)('r')
+            return keyboard.button(reload_key)==1
+        end)
+        menu = mod.require('src/mcm.lua').new(controller, log, spawner, mission, spawner:loadout_editor(), vent)
         menu:update(0)
         log('Loaded; use MCM > Goose Gadget Kit > Enabled')
     end,
     on_update = function(dt)
         if not controller or stopping then return end
         if backend.mem.begin_frame then backend.mem:begin_frame() end
+        -- Look for a live actor twice a second; while one is seen, one page per frame.
+        if warm and not warm.done then
+            warm_wait = (warm_wait or 0) + (tonumber(dt) or 0)
+            if warm.index > 0 or warm_wait >= 0.5 then
+                warm_wait = 0
+                if backend:warm_context() then
+                    local ok, why = pcall(warm.step, warm)
+                    if not ok then log('Code warm-up stopped: '..tostring(why)); warm.done = true end
+                end
+            end
+        end
         menu:update(dt)
         controller:update(dt)
         equipment:update(dt,controller:equipment_ready(),controller.categories)
         first_person.update()
         spawner:update(dt)
         mission:update(dt)
+        vent:update(dt)
         menu:refresh_status()
     end,
     on_disable = shutdown,

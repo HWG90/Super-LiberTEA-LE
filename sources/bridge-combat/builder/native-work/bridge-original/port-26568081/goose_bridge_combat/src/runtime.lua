@@ -394,7 +394,10 @@ function M.new(options)
         local owned=base_matches(observation)
         return {token=observation.token,ready=observation.ready==true and owned and not hud_pause,
             hold=observation.hold==true and owned and not hud_pause,
-            reason=not owned and 'Waiting for acknowledged bridge controls' or hud_pause and 'Native weapon menu unavailable (Armory or HUD change)' or observation.reason}
+            -- .2 (26568081): while the observation cannot start (Photo Mode, a fixed pose, a ship menu, a private bridge
+            -- test) its own reason is the status; the lease wait names only a start that is under way.
+            reason=observation.can_start~=true and observation.reason
+                or not owned and 'Waiting for acknowledged bridge controls' or hud_pause and 'Native weapon menu unavailable (Armory or HUD change)' or observation.reason}
     end
     animation=(options.AnimationController or load('src/animation_controller.lua')).new({
         pose=pose,idle=idle,clips=clips,assets=assets,blend=blend,

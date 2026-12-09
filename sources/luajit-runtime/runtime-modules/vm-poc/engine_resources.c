@@ -29,7 +29,7 @@ static int verify(HD2EngineResources *r) {
        !read_at(r,r->environment+0x110,&manager,8)||state!=r->state||second!=state||manager!=r->manager)
         return failure(r,"Native environment ownership changed");
     char why[256];
-    if(hd2env_check_code(&r->host,r->host.image_base+0x632240,resource_witness,sizeof(resource_witness),why,sizeof(why))!=HD2_CODE_MATCH){
+    if(hd2env_check_code(&r->host,r->host.image_base+0x634640,resource_witness,sizeof(resource_witness),why,sizeof(why))!=HD2_CODE_MATCH){
         snprintf(r->error,sizeof(r->error),"Native resource resolver witness: %s",why);return 0;
     }
     /* The resolver dereferences its type row even for a missing name. */
@@ -60,7 +60,7 @@ static int resolve(void *context,const char *name,HD2Resource *out) {
     r->busy=1;r->error[0]=0;r->calls++;
     uint64_t requested=name_id((const unsigned char *)name,length),resolved=0;
     typedef const unsigned char *(*Resolver)(void *,const uint64_t *,const uint64_t *,uint64_t *);
-    const unsigned char *resource=((Resolver)(r->host.image_base+0x632240))((void *)r->manager,&lua_type_id,&requested,&resolved);
+    const unsigned char *resource=((Resolver)(r->host.image_base+0x634640))((void *)r->manager,&lua_type_id,&requested,&resolved);
     int status=-1;uint32_t header[2];
     if(!resource){status=0;goto done;}
     if(!read_at(r,(uintptr_t)resource,header,sizeof(header))||!header[0]||header[0]>16*1024*1024||(header[1]!=1&&header[1]!=2)){

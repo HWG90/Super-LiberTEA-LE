@@ -38,7 +38,7 @@ end
 local function lens(b,s)
     local exe=b:_alignment_executable()
     if b.fird_projection_getter~=exe then
-        assert(b:_read(exe+0x2dd070,6)=='\243\015\016\065\052\195','FirdPerson camera-FOV getter changed')
+        assert(b:_read(exe+0x2dd350,6)=='\243\015\016\065\052\195','FirdPerson camera-FOV getter changed')
         b.fird_projection_getter=exe
     end
     assert(PORT51.kind(s.camera)=='number','FirdPerson camera pointer unavailable')
@@ -171,6 +171,7 @@ function M.new(b,sr,camera,head,movement,dof,compat,foreign,log,options)
     local clock=options.clock or os.clock
     local render_signature,render_parts
     local skinned,source_reader,retarget_poles,weapon_children
+    local children_wait,children_wait_frames
     local support=options.support and options.support.new(sr)
     local native_ads_frames=0
     local refresh_epoch
@@ -258,12 +259,17 @@ function M.new(b,sr,camera,head,movement,dof,compat,foreign,log,options)
             assert(row.valid(),'Render rig ownership changed');parts[#parts+1]=row
         end
         for ref in pairs(refs)do assert(found[ref],'Required render attachment unavailable')end
-        weapon_children=nil
+        weapon_children,children_wait=nil,nil
         if options.children then
-            for _,part in ipairs(parts)do if part.group=='weapon'then
-                weapon_children=options.children.new(b,sr,calibration,part.context,{by_ref=handle_by_ref})
-                break
-            end end
+            -- A still-encrypted World.update_unit page means wait: no child publication until a later check reads it.
+            if options.children.binding_state and options.children.binding_state(b)==nil then
+                children_wait,children_wait_frames=true,0;self.attachment_reason=options.children.WAIT
+            else
+                for _,part in ipairs(parts)do if part.group=='weapon'then
+                    weapon_children=options.children.new(b,sr,calibration,part.context,{by_ref=handle_by_ref})
+                    break
+                end end
+            end
         end
         if options.skin then
             local adapter_cal={};for key,item in pairs(calibration)do adapter_cal[key]=item end
@@ -672,6 +678,13 @@ function M.new(b,sr,camera,head,movement,dof,compat,foreign,log,options)
                     weapon_children=nil;render_signature=nil
                     self.attachment_reason=problem
                 else self.attachment_reason=nil end
+            elseif children_wait then
+                -- No event reports the page's decryption, so poll it: one 256-byte read every 30 frames.
+                children_wait_frames=children_wait_frames+1
+                if children_wait_frames>=30 then
+                    children_wait_frames=0
+                    if options.children.binding_state(b)~=nil then children_wait=nil;render_signature=nil end
+                end
             end
             self.writes=self.writes+skinned.writes-before
             self.skin_nodes=skinned.nodes;self.skin_publishes=skinned.publishes

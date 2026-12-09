@@ -1,31 +1,31 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "callers": [
     {
       "name": "update",
-      "entry": "0x6ce6e0",
-      "end": "0x6ce7e5",
-      "patch": "0x6ce724",
-      "resume": "0x6ce7ce",
-      "sha256": "387580cd40f683014a44b57736cab3e8a843d4b0d5210970c36ecfdfe7c79971",
+      "entry": "0x6d1750",
+      "end": "0x6d1855",
+      "patch": "0x6d1794",
+      "resume": "0x6d183e",
+      "sha256": "8ea9c7a82e559d323f036514c9b2039d83c4a708e780a58ae2194a0a127504f2",
       "native_calls": {
-        "0x6ce717": "0x6741e0",
-        "0x6ce71f": "0x7fae50",
-        "0x6ce761": "0x5eb340",
-        "0x6ce7c9": "0x4f0470",
-        "0x6ce7e0": "0x618d0"
+        "0x6d1787": "0x676eb0",
+        "0x6d178f": "0x7fea70",
+        "0x6d17d1": "0x5ed600",
+        "0x6d1839": "0x4f2110",
+        "0x6d1850": "0x61900"
       }
     },
     {
       "name": "render",
-      "entry": "0x6ce7f0",
-      "end": "0x6ce850",
-      "patch": "0x6ce7f4",
-      "resume": "0x6ce830",
-      "sha256": "76d1c16895f0bf01379490d70cda07ff66e46bbb4501503964136fe35339112b",
+      "entry": "0x6d1860",
+      "end": "0x6d18c0",
+      "patch": "0x6d1864",
+      "resume": "0x6d18a0",
+      "sha256": "a022b5ffaafd974398d25e53f4d5679314902c6d74a21671f12c06646092ddf2",
       "native_calls": {
-        "0x6ce82b": "0x4f0470"
+        "0x6d189b": "0x4f2110"
       }
     }
   ],

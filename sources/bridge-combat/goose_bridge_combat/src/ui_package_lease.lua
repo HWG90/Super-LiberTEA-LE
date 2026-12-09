@@ -1,11 +1,11 @@
 -- Private exact-provider journal. Import/new do no reads or native calls.
 -- The caller supplies a proven package ID and1..64 exact material keys.
 local M={}
-local REQUEST={0x1191450,'4585c00f8475010000415641574883ec3848895c24504c8b'}
-local RELEASE={0x11915e0,'4585c00f8460010000415641574883ec3848895c24504c8b'}
-local APP={{0x2F0,0x2f0280,'488bd1488b0d7e757c01488b8900040000e98a333500'},
-    {0x300,0x2f04e0,'488bd1488b0d1e737c01488b8900040000e93a353500'},
-    {0x328,0x2f0900,'48895c2408574883ec20488b05f76e7c01488bd1488bf948'}}
+local REQUEST={0x1316d80,'4585c00f8475010000415641574883ec3848895c24504c8b'}
+local RELEASE={0x1316f10,'4585c00f8460010000415641574883ec3848895c24504c8b'}
+local APP={{0x2E0,0x2f0840,'488bd1488b0d7e017d01488b8900040000e97a543500'},
+    {0x2F0,0x2f0aa0,'488bd1488b0d1eff7c01488b8900040000e92a563500'},
+    {0x318,0x2f0ec0,'48895c2408574883ec20488b05f7fa7c01488bd1488bf948'}}
 local ZERO=string.rep('\0',8)
 local function u32(s,o)local a,b,c,d=s:byte(o+1,o+4);assert(d,'integer unreadable');return a+b*256+c*65536+d*16777216 end
 local function ptr(s,o)o=o or 0;local p=u32(s,o)+u32(s,o+4)*4294967296;assert(p>=65536 and p<140737488355328,'pointer unavailable');return p end
@@ -26,19 +26,19 @@ function M.new(io)
             local s=assert(io.read(at,n),'memory unavailable');assert(type(s)=='string'and #s==n,'short read');return s
         end
         local function p(at)return ptr(r(at,8))end
-        for _,m in ipairs({{meta.game,0x6AF322C1},{meta.exe,0x6AF2D5E6}})do
+        for _,m in ipairs({{meta.game,0x6B071448},{meta.exe,0x6B06E80F}})do
             assert(r(m[1],2)=='MZ','module unavailable');local pe=u32(r(m[1]+0x3C,4),0)
             assert(pe>=64 and pe<=4096 and r(m[1]+pe,4)=='PE\0\0'and u32(r(m[1]+pe+8,4),0)==m[2],'module build changed')
         end
         for _,f in ipairs({REQUEST,RELEASE})do assert(r(meta.game+f[1],#f[2]/2)==unhex(f[2]),'counted package wrapper differs')end
-        local engine=p(meta.game+0x2ce14c8);local api=p(engine+0x10)
+        local engine=p(meta.game+0x2ec46e0);local api=p(engine+0x10)
         for _,f in ipairs(APP)do assert(p(api+f[1])==meta.exe+f[2]and r(meta.exe+f[2],#f[3]/2)==unhex(f[3]),'application package API differs')end
-        local app=p(meta.exe+0x1ab7808);local loader=p(app+0x400)
-        return{game=meta.game,exe=meta.exe,A=meta.A,r=r,p=p,manager=p(meta.game+0x2e381e8),engine=engine,api=api,app=app,loader=loader}
+        local app=p(meta.exe+0x1ac09c8);local loader=p(app+0x400)
+        return{game=meta.game,exe=meta.exe,A=meta.A,r=r,p=p,manager=p(meta.game+0x301c148),engine=engine,api=api,app=app,loader=loader}
     end
     local function seal(ctx)
-        assert(ctx.p(ctx.game+0x2e381e8)==ctx.manager and ctx.p(ctx.game+0x2ce14c8)==ctx.engine
-            and ctx.p(ctx.engine+0x10)==ctx.api and ctx.p(ctx.exe+0x1ab7808)==ctx.app
+        assert(ctx.p(ctx.game+0x301c148)==ctx.manager and ctx.p(ctx.game+0x2ec46e0)==ctx.engine
+            and ctx.p(ctx.engine+0x10)==ctx.api and ctx.p(ctx.exe+0x1ac09c8)==ctx.app
             and ctx.p(ctx.app+0x400)==ctx.loader,'package service identity changed')
     end
     local function aggregate(ctx,key)

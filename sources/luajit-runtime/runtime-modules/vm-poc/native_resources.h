@@ -2,7 +2,7 @@
 #define HD2_NATIVE_RESOURCES_H
 #include "native_steam.h"
 /* The engine's mounted Lua resources for build 26088801, read through the
- * original ResourceManager resolver 0x632240 (live-proven by resource_bridge,
+ * original ResourceManager resolver 0x634640 (live-proven by resource_bridge,
  * batch 787). Resolution honors every installed patch archive. Returned bytes
  * are copied before Lua resumes and stay valid until the next lookup. */
 typedef struct HD2EngineResources HD2EngineResources;

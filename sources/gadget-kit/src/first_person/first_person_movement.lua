@@ -6,12 +6,12 @@ local U32=4294967296
 local capacities={}
 for exponent=0,16 do capacities[2^exponent]=true end
 local anchors={
-    {0x9de28c,'4c8b1d253c3002'},
-    {0x9de309,'8bc8498b4350488d148948c1e2054488b40294000000415e'},
-    {0x829b92,'8bc3488d0c8048c1e1054280bc31940000000074ceb001'},
-    {0x9dd574,'488b6950488bf18bda488d3c9b48c1e70580bc2f94000000007407b001'},
-    {0x9dc7db,'4863d348c1e205420fb6442a0c428b0c2a4388843793000000'},
-    {0x839073,'488bd6498bcde80208ffff84c07448488b4538f3420f10bc281c7c0a00f3420f10b428187c0a00f3460f108428207c0a00'},
+    {0xa322bc,'4c8b1d952e4902'},
+    {0xa32339,'8bc8498b4350488d148948c1e2054488b40294000000415e'},
+    {0x869f92,'8bc3488d0c8048c1e1054280bc31940000000074ceb001'},
+    {0xa315a4,'488b6950488bf18bda488d3c9b48c1e70580bc2f94000000007407b001'},
+    {0xa3080b,'4863d348c1e205420fb6442a0c428b0c2a4388843793000000'},
+    {0x87a07d,'498bd5498bcce8f8fbfeff84c07448488b4550f3420f10bc201c7c0a00f3420f10b420187c0a00f3460f108420207c0a00'},
 }
 local function uint(bytes,offset)
     offset=offset or 0;local a,b,c,d=bytes:byte(offset+1,offset+4)
@@ -44,7 +44,7 @@ function M.new(backend,log,sr,deps)
         assert(PORT51.kind(s)=='table' and PORT51.kind(s.avatar_descriptor)=='string' and #s.avatar_descriptor==20
             and PORT51.kind(s.avatar)=='number' and s.avatar>0 and s.avatar<0xFFFFFFFF,'Locomotion player unavailable')
         validate(s.base)
-        local pool=backend:_ptr(s.base+0x2ce1eb8)
+        local pool=backend:_ptr(s.base+0x2ec5158)
         local active=backend:_u32(pool+0xC)
         assert(active>0 and active<=16384,'Locomotion pool unavailable')
         local h=backend:_read(pool+0x20,20)

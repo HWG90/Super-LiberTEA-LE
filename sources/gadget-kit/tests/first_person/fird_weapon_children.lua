@@ -28,7 +28,9 @@ local function fixture(empty)
     end
     local pins={
         [0x1a9514]='4c89b6d0010000498b86d8010000488986e00100004989b6d8010000',
-        [0x3c0fe4]='e8b7f6cdff488bd0488bcbe86cbfdeff',
+        -- 26926980: World.update_unit binding (tail call into the publication wrapper) and the wrapper itself
+        [0x3c2440]='e94b3df4ff'..string.rep('cc',251),
+        [0x306190]='40534883ec20488bd98bcae8b0a4d9ff488bd0488bcb4883c4205be97070eaff',
         [0x1ad238]='4c8b4b28488d4424484c8b4338488d4b10488b53204889442420e819064000'}
     local b={}
     function b:_alignment_executable()return exe end
@@ -41,6 +43,7 @@ local function fixture(empty)
     function b:_ptr(at)local v=assert(f.values[at],'Unexpected pointer read');assert(v~=0);return v end
     function b:_read(at,n)
         if n>1024 then f.large=f.large+1 end
+        if f.cold and at-exe==0x3c2440 then error('Memory unavailable')end
         local pin=pins[at-exe]
         if pin then if f.bad_pin then return string.rep('x',n)end;return(pin:gsub('..',function(x)return string.char(tonumber(x,16))end))end
         local value=f.blocks[at];assert(value and #value==n,'Unexpected graph read');return value
@@ -130,4 +133,10 @@ f=fixture();m=f:new();f.during=function()f.put(f.grandchild.object+0x1d0,f.body.
 assert(not f:publish(m)and #f.calls==1 and m.publishes==1);pass()
 f=fixture();m=f:new();f.during=function()f.put(f.grandchild.object+0x18,0x3333330)end
 assert(not f:publish(m)and #f.calls==1 and m.publishes==1);pass()
+-- An encrypted update_unit binding page means wait (nil / M.WAIT), never a contract refusal.
+f=fixture();assert(M.binding_state(f.b)==true);f.bad_pin=true;assert(M.binding_state(f.b)==false);pass()
+f=fixture();f.cold=true;assert(M.binding_state(f.b)==nil)
+local built,why=pcall(f.new,f);assert(not built and why==M.WAIT,tostring(why));pass()
+f=fixture();m=f:new();f.cold=true;local ok,problem=m:publish(f.s);assert(not ok and problem==M.WAIT and #f.calls==0)
+f.cold=nil;assert(M.binding_state(f.b)==true and f:publish(m));pass()
 print('Fird weapon children: '..cases..' discovery, publication order, generations, attachment changes and publisher guards passed')

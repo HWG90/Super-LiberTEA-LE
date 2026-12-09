@@ -154,7 +154,7 @@ function M.new(factories)
         end
         local okay, why = pcall(function()
             root, sampled, self.model = nil, nil, nil
-            local candidate = b.pointer(b.base + 0x2e28788)
+            local candidate = b.pointer(b.base + 0x300bdd0)
             if not candidate or not b.valid(candidate) then
                 renderer.hide()
                 self.status = "no_gameplay_hud"

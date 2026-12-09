@@ -46,9 +46,9 @@ function M.new(backend)
     end
     local function mission(c)
         local mem=backend.mem
-        local state=mem:ptr(c.game+0x2CE1508)
-        local mode=mem:ptr(c.game+0x2CE1850)
-        if not state or not mode or mem:u32(state+0xAC29C)~=4 or mem:u32(mode+8)~=1 then
+        local state=mem:ptr(c.game+0x2EC4730)
+        local mode=mem:ptr(c.game+0x2EC4AD0)
+        if not state or not mode or mem:u32(state+0xAE30C)~=4 or mem:u32(mode+8)~=1 then
             return nil,'Waiting for a mission'
         end
         return state
@@ -67,29 +67,29 @@ function M.new(backend)
     end
     local function timer(c,state)
         local mem=backend.mem
-        local director=mem:ptr(c.game+0x2CE1ED0)
+        local director=mem:ptr(c.game+0x2EC5170)
         if director~=state+0x8556A8 or mem:u32(director+0x684)~=1
-            or mem:u8(director+0x5374C)~=0 then return false,'Waiting for an active mission timer' end
-        local bytes=mem:read(director+0x53748,4)
+            or mem:u8(director+0x53A4C)~=0 then return false,'Waiting for an active mission timer' end
+        local bytes=mem:read(director+0x53a48,4)
         if not bytes then return false,'Timer is unreadable' end
         local ffi=mem._ffi
         local value=ffi.new('float[1]'); ffi.copy(value,bytes,4)
         if not finite(tonumber(value[0]),86400) or value[0]<=0 then return false,'Timer is expired or invalid' end
-        return held_bytes('freeze_timer',tostring(state),director+0x53748,bytes)
+        return held_bytes('freeze_timer',tostring(state),director+0x53a48,bytes)
     end
     local function avatar(c)
         local mem=backend.mem
         local unit=mem:u32(c.player+0x3A8)
-        local index=unit and mem:hashmap(c.world+0xF24990,unit)
+        local index=unit and mem:hashmap(c.world+0xF89888,unit)
         if not index then return nil end
-        local row=c.world+0xF349E0+index*24
+        local row=c.world+0xF998D8+index*24
         local entity=mem:u32(row+8)
         if not entity or entity==0xFFFFFFFF then return nil end
         return entity,unit
     end
     local ROUND_PINS={
-        {0x762E4F,'4c8b255af05702'}, -- per-round manager global
-        {0x763076,'498b4c24584b8d14b6eb7c'}, -- records +58, index *20
+        {0x79C49F,'4c8b25aa8c7202'}, -- per-round manager global
+        {0x79c6c6,'498b4c24584b8d14b6eb7c'}, -- records +58, index *20
     }
     for _,pin in ipairs(ROUND_PINS) do pin.bytes=pin[2]:gsub('%x%x',function(v)return string.char(tonumber(v,16))end) end
     -- Match only a support weapon's own ammunition pack. Supply packs, drones
@@ -111,8 +111,8 @@ function M.new(backend)
         {'0736bee2d6328726','43eb1c3c1a1860e0'},
     }) do PACK_TYPES[raw_type(pair[1])]=raw_type(pair[2]) end
     local function entity_type(mem,world,entity)
-        local index=mem:hashmap(world+0xF1C978,entity)
-        local record=index and world+0xF349E0+index*24
+        local index=mem:hashmap(world+0xF81870,entity)
+        local record=index and world+0xF998D8+index*24
         if not record or mem:u32(record+8)~=entity then return nil end
         return mem:read(record,8)
     end
@@ -124,7 +124,7 @@ function M.new(backend)
         local required=PACK_TYPES[kind]
         if not required then return end
         if entity_type(mem,c.world,backpack)~=required then return end
-        local manager=mem:ptr(c.game+0x2CE1798)
+        local manager=mem:ptr(c.game+0x2EC4A20)
         local index=manager and mem:hashmap(manager+0x20,backpack)
         local descriptors=index and mem:ptr(manager+0x38)
         local descriptor=descriptors and mem:ptr(descriptors+index*8)
@@ -139,7 +139,7 @@ function M.new(backend)
     local function ammo(c,_,name)
         local mem=backend.mem
         local entity,unit=avatar(c)
-        local inventory=mem:ptr(c.game+0x2CE18E8)
+        local inventory=mem:ptr(c.game+0x2EC4B68)
         local index=entity and inventory and mem:hashmap(inventory+40,entity)
         local rows=index and mem:ptr(inventory+80)
         if not rows then return false,'Waiting for player inventory' end
@@ -160,7 +160,7 @@ function M.new(backend)
                 return held_bytes(name,pack_identity,pack_address,bytes)
             end
         end
-        local manager=weapon and mem:ptr(c.game+0x2CE17F8)
+        local manager=weapon and mem:ptr(c.game+0x2EC4A78)
         local mi=manager and mem:hashmap(manager+0x20,weapon)
         local records=mi and mem:ptr(manager+0x50)
         local address=records and records+mi*12
@@ -171,11 +171,13 @@ function M.new(backend)
             -- Individual-round reloads use a separate component, not magazines.
             -- Verified on 6AD7C05D: reserve u32 +0, loaded u32 +8, stride 20.
             for _,pin in ipairs(ROUND_PINS) do
-                if mem:read(c.game+pin[1],#pin.bytes)~=pin.bytes then
+                local have=mem:read(c.game+pin[1],#pin.bytes)
+                if have==nil then return false,('Waiting for per-round ammo code at game+%X'):format(pin[1])end
+                if have~=pin.bytes then
                     return false,'Per-round ammo fingerprint mismatch'
                 end
             end
-            manager=weapon and mem:ptr(c.game+0x2CE1EB0)
+            manager=weapon and mem:ptr(c.game+0x2EC5150)
             mi=manager and mem:hashmap(manager+0x28,weapon)
             records=mi and mem:ptr(manager+0x58)
             local descriptors=mi and mem:ptr(manager+0x40)
@@ -203,9 +205,9 @@ function M.new(backend)
     local HEALTH_PIN=('488bc4488958104889701848897820554154415541564157488d68a14881ecf00000000f2970c8'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end)
     local function health(c)
         local mem=backend.mem
-        if mem:read(c.game+9631376,#HEALTH_PIN)~=HEALTH_PIN then return false,'Health layout fingerprint mismatch' end
+        if mem:read(c.game+9916480,#HEALTH_PIN)~=HEALTH_PIN then return false,'Health layout fingerprint mismatch' end
         local entity,unit=avatar(c)
-        local manager=entity and mem:ptr(c.game+0x2CE1838)
+        local manager=entity and mem:ptr(c.game+0x2EC4AB8)
         local capacity=manager and mem:u32(manager+0x1010)
         local live=manager and mem:u32(manager+0x1020)
         local index=manager and mem:hashmap(manager+0x1030,entity)

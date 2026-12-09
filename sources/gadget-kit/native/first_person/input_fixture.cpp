@@ -3,17 +3,17 @@
 #include "editor_fixture.cpp"
 #undef main
 #include <chrono>
-static const char* CAPTURE_DIR="Z:/home/goose/Projects/Linux HD2 Mods/builds/26568081/mods/gadget-kit/capture-links/";
+static const char* CAPTURE_DIR="Z:/home/goose/Projects/Linux HD2 Mods/builds/26926980/mods/gadget-kit/capture-links/";
 static void captured_pins(Fixture& f) {
     for(const auto& pin:INPUT_PINS) {
         const char* configured=std::getenv("TFP_INPUT_CAPTURE_DIR");const char* directory=configured?configured:CAPTURE_DIR;
         const size_t directory_length=std::strlen(directory);const bool separator=directory_length&&(directory[directory_length-1]=='/'||directory[directory_length-1]=='\\');
-        char path[1024];std::snprintf(path,sizeof path,"%s%s%s",directory,separator?"":"/",pin.exe?"helldivers2-6af2d5e6-140000000.bin":"game-6af322c1-180000000.bin");
+        char path[1024];std::snprintf(path,sizeof path,"%s%s%s",directory,separator?"":"/",pin.exe?"helldivers2-6b06e80f-140000000.bin":"game-6b071448-180000000.bin");
         FILE* file=std::fopen(path,"rb");CHECK(file);CHECK(std::fseek(file,pin.offset,SEEK_SET)==0);
         CHECK(std::fread(reinterpret_cast<void*>((pin.exe?f.c.exe:f.c.game)+pin.offset),1,pin.length,file)==pin.length);std::fclose(file);
     }
-    put<uint32_t>(f.c.game+0x22465c4,0x3f800000);put<uint32_t>(f.c.game+0x2247894,0xbf800000);
-    put<uint32_t>(f.c.game+0x2246fb0,0x42652ee0);put<uint32_t>(f.c.game+0x22478c8,0xbfc90fdb);put<uint32_t>(f.c.game+0x2246774,0x3fc90fdb);put<uint32_t>(f.c.game+0x2247ab0,0xc2960000);put<uint64_t>(f.c.game+0x2246900,0x3ff0000000000000ULL);
+    put<uint32_t>(f.c.game+0x23ecfe4,0x3f800000);put<uint32_t>(f.c.game+0x23ee334,0xbf800000);
+    put<uint32_t>(f.c.game+0x23eda00,0x42652ee0);put<uint32_t>(f.c.game+0x23ee368,0xbfc90fdb);put<uint32_t>(f.c.game+0x23ed1c4,0x3fc90fdb);put<uint32_t>(f.c.game+0x23ee550,0xc2960000);put<uint64_t>(f.c.game+0x23ed340,0x3ff0000000000000ULL);
 }
 static double test_exp(double x){return std::exp(x);}
 struct InputFixture {
@@ -22,34 +22,34 @@ struct InputFixture {
     InputFixture() {
         captured_pins(f);f.c.duration_ms=0;f.c.offset_x=f.c.offset_y=f.c.offset_z=0;
         put<uint64_t>(f.api+0x90,reinterpret_cast<uint64_t>(synthetic_getter));
-        frame=allocate(0x1000);input=allocate(0xa8000);settings=allocate(0xad000);time=allocate(0x1000);player=allocate(0x1000);buckets=allocate(0x1000);
-        put<uint64_t>(f.c.game+0x2e38250,input);put<uint64_t>(f.c.game+0x2ce1508,settings);
-        put<uint64_t>(f.c.game+0x2ce14f8,time);put<uint64_t>(f.c.game+0x2ce1618,player);
-        put<uint32_t>(f.c.game+0x2e3f0e4,f.c.avatar);put<uint32_t>(f.c.game+0x2e3fcb8,UINT32_MAX);
+        frame=allocate(0x1000);input=allocate(0xa8000);settings=allocate(0xaf000);time=allocate(0x1000);player=allocate(0x1000);buckets=allocate(0x1000);
+        put<uint64_t>(f.c.game+0x300bd88,input);put<uint64_t>(f.c.game+0x2ec4730,settings);
+        put<uint64_t>(f.c.game+0x2ec4738,time);put<uint64_t>(f.c.game+0x2ec4898,player);
+        put<uint32_t>(f.c.game+0x302303c,f.c.avatar);put<uint32_t>(f.c.game+0x3023a0c,UINT32_MAX);
         put<uint64_t>(f.c.avatar_owner+0xf8,buckets);put<uint32_t>(f.c.avatar_owner+0x100,8);
         put<uint32_t>(f.c.avatar_owner+0x104,UINT32_MAX);put<uint32_t>(f.c.avatar_owner+0x108,1);
         for(unsigned i=0;i<8;++i)put<uint64_t>(buckets+i*8,UINT64_MAX);
         put<uint64_t>(buckets+(f.c.avatar&7)*8,static_cast<uint64_t>(f.c.avatar));
-        put<uint32_t>(input+0x324,0);put<float>(input+0xa7b50,1.25f);put<float>(input+0xa7b44,.75f);
-        put<float>(settings+0xac488,90);put<float>(time,1.0f/60);
+        put<uint32_t>(input+0x328,0);put<float>(input+0xa7b5c,1.25f);put<float>(input+0xa7b50,.75f);
+        put<float>(settings+0xae4f8,90);put<float>(time,1.0f/60);
         for(unsigned i=0;i<144;++i)native_preset[i]=static_cast<uint8_t>(i*7+1);
         const float gains[2]={.3f,.4f};std::memcpy(native_preset+4,gains,sizeof gains);
         put<uint32_t>(reinterpret_cast<uint64_t>(native_preset)+0x8c,0x76543210);
-        std::memcpy(reinterpret_cast<void*>(f.c.game+0x2cb2140+original*144),native_preset,144);
+        std::memcpy(reinterpret_cast<void*>(f.c.game+0x2e921b0+original*144),native_preset,144);
         fixture_input_exp=test_exp;fixture_now=100;
     }
     void begin(){f.normal();CHECK(NADSE_ValidateInput(&f.c)==1);CHECK(NADSE_BeginSteadyInput(&f.c,&token)==1);CHECK(token);f.fpv();reset();}
     void reset(float dt=1.0f/60) {
-        put<uint64_t>(frame+0x80,f.c.context);put<uint64_t>(frame+0x48,f.c.avatar_index);put<float>(frame+0xa0,dt);
+        put<uint64_t>(frame+0x80,f.c.context);put<uint64_t>(frame+0x50,f.c.avatar_index);put<float>(frame+0x90,dt);
         put<uint32_t>(f.c.request+0x80,original);put<float>(f.c.request+0x84,.5235987901687622f);put<uint8_t>(f.c.request+0x8c,0);
         const float raw[3]={.2f,-.1f,.3f},history[3]={.07f,-.02f,.13f};
         std::memcpy(reinterpret_cast<void*>(f.c.avatar_owner+0xa7c24),raw,12);std::memcpy(reinterpret_cast<void*>(f.c.request+0x3c),history,12);
     }
     const float* before(uint64_t S=0,uint64_t req=0,uint64_t caller=0) {
-        return NADSE_Input90Call(f.c.weapon_unit,0,req?req:f.c.request,S?S:frame,caller?caller:f.c.game+0x111863e);
+        return NADSE_Input90Call(f.c.weapon_unit,0,req?req:f.c.request,S?S:frame,caller?caller:f.c.game+0x129b42e);
     }
     void native_history(){CHECK(input_state.pending.ready);std::memcpy(reinterpret_cast<void*>(f.c.request+0x3c),input_state.pending.expected_history,12);}
-    void after(uint64_t S=0,uint64_t req=0){CHECK(NADSE_Input00Call(f.c.viewmodel,50,req?req:f.c.request,S?S:frame,f.c.game+0x1119a84)==getter_result);}
+    void after(uint64_t S=0,uint64_t req=0){CHECK(NADSE_Input00Call(f.c.viewmodel,50,req?req:f.c.request,S?S:frame,f.c.game+0x129c884)==getter_result);}
     uint32_t index(){uint32_t result=0;CHECK(value(f.c.request+0x80,result));return result;}
     void end(){CHECK(NADSE_End(token)==1);}
 };
@@ -85,17 +85,17 @@ int main(int argc,char** argv){
     InputFixture x;
     x.begin();CHECK(input_mode&&input_possible);CHECK(x.before()==getter_result);CHECK(input_state.pending.ready&&x.index()!=x.original);
     const auto selected=input_state.pending.clone;const auto& clone=input_clones[selected];
-    CHECK(clone.address==x.f.c.game+0x2cb2140+static_cast<uint64_t>(clone.index)*144);
+    CHECK(clone.address==x.f.c.game+0x2e921b0+static_cast<uint64_t>(clone.index)*144);
     for(unsigned i=0;i<144;++i)if(i<4||i>=12)CHECK(reinterpret_cast<uint8_t*>(clone.address)[i]==x.native_preset[i]);
-    CHECK(std::memcmp(reinterpret_cast<void*>(x.f.c.game+0x2cb2140+x.original*144),x.native_preset,144)==0);
+    CHECK(std::memcmp(reinterpret_cast<void*>(x.f.c.game+0x2e921b0+x.original*144),x.native_preset,144)==0);
     x.native_history();x.after();CHECK(x.index()==x.original&&!input_state.pending.ready&&input_state.stats.normalized==1);x.end();pass("input private selector preserves full template, source and original getter pointer");
     x.begin();x.before();x.native_history();CHECK(NADSE_End(x.token)==0&&NADSE_Error()==CLEANUP_PENDING);CHECK(reserved.load()&&input_possible&&x.index()==x.original);
     x.after();CHECK(!input_state.pending.ready);x.end();pass("input End retains all callbacks and lease until matching completion after disarm");
     x.begin();x.before();x.native_history();x.after(x.frame+0x100);CHECK(input_state.pending.ready);x.after(0,x.f.c.request+0xe8);CHECK(input_state.pending.ready);
     x.after();x.end();pass("input completion rejects wrong frame and actual R15 request");
     x.begin();x.before();x.native_history();put<uint32_t>(x.f.c.request+0x80,42);x.after();CHECK(x.index()==42&&!input_state.pending.ready);x.end();pass("input foreign selector wins exact CAS cleanup");
-    x.begin();put<float>(x.f.c.avatar_owner+0x53e9ac,.01f);x.before();put<float>(x.f.c.request+0x3c,99);x.after();CHECK(x.index()==x.original&&input_state.failed_closed&&!input_state.stats.active);
-    x.reset();x.before();CHECK(!input_state.pending.ready);put<float>(x.f.c.avatar_owner+0x53e9ac,0);x.end();pass("input observed history race disables only input-dependent policy until fresh generation");
+    x.begin();put<float>(x.f.c.avatar_owner+0x53e9e4,.01f);x.before();put<float>(x.f.c.request+0x3c,99);x.after();CHECK(x.index()==x.original&&input_state.failed_closed&&!input_state.stats.active);
+    x.reset();x.before();CHECK(!input_state.pending.ready);put<float>(x.f.c.avatar_owner+0x53e9e4,0);x.end();pass("input observed history race disables only input-dependent policy until fresh generation");
     x.begin();x.before();CHECK(!input_state.pending.input_dependent);put<float>(x.f.c.request+0x3c,99);x.after();CHECK(x.index()==x.original&&!input_state.failed_closed&&input_state.stats.active);x.end();pass("input S0 inverse gain remains valid after changed raw history without disabling native policy");
     x.begin();put<uint8_t>(x.f.c.context+0x1a9,1);x.before();CHECK(!input_state.pending.ready&&x.index()==x.original);put<uint8_t>(x.f.c.context+0x1a9,0);x.end();pass("input inhibited native context is unsupported without writes");
     x.begin();fixture_input_fail_read=true;x.before();CHECK(!input_state.pending.ready&&x.index()==x.original);fixture_input_fail_read=false;x.end();pass("input read failure never publishes a selector");
@@ -109,9 +109,9 @@ int main(int argc,char** argv){
     put<uint32_t>(x.f.c.weapon_descriptor+8,x.f.c.weapon);x.end();pass("input cleanup survives equipped weapon change while old row remains live");
     x.begin();x.before();x.native_history();x.after();x.reset();
     // These are private fake-image caller blocks, never game code patches.
-    literal(x.f.c.game+0x111863c,"ffd0");continuation(x.f.c.game+0x111863e,InputFixtureAfter90);
-    literal(x.f.c.game+0x1119a81,"41ffd0");continuation(x.f.c.game+0x1119a84,InputFixtureAfter00);
-    CHECK(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(x.f.c.game+0x111863c),0x1500));
+    literal(x.f.c.game+0x129b42c,"ffd0");continuation(x.f.c.game+0x129b42e,InputFixtureAfter90);
+    literal(x.f.c.game+0x129c881,"41ffd0");continuation(x.f.c.game+0x129c884,InputFixtureAfter00);
+    CHECK(FlushInstructionCache(GetCurrentProcess(),reinterpret_cast<void*>(x.f.c.game+0x129b42c),0x1500));
     CHECK(InputFixtureNativeCycle(x.f.c.request,x.f.c.context,x.f.c.game,x.f.api,x.f.c.viewmodel,1.0f/60)==getter_result);
     CHECK(!input_state.pending.ready&&x.index()==x.original);x.end();captured_pins(x.f);pass("input actual published Win64 thunks capture R15 and same native S through positive matching90 and00 calls");
     x.begin();const auto reads=fixture_reads;const auto observed=input_state.stats.observed;
@@ -134,9 +134,9 @@ int main(int argc,char** argv){
     fixture_now=1009;x.before();CHECK(input_state.pending.ready);x.native_history();x.after();const auto normalized_before=input_state.stats.normalized;
     x.reset();fixture_now=1010;x.before();CHECK(!input_state.pending.ready&&x.index()==x.original&&input_state.stats.normalized==normalized_before);x.end();x.f.c.duration_ms=0;
     pass("input timed lease refuses new selector admission exactly at deadline");
-    x.f.normal();DWORD old_protection=0;CHECK(VirtualProtect(reinterpret_cast<void*>(x.f.c.game+0x1118000),0x1000,PAGE_NOACCESS,&old_protection));
+    x.f.normal();DWORD old_protection=0;CHECK(VirtualProtect(reinterpret_cast<void*>(x.f.c.game+0x129b000),0x1000,PAGE_NOACCESS,&old_protection));
     CHECK(NADSE_BeginInput(&x.f.c,&x.token)==1&&input_mode);x.f.fpv();x.reset();x.before();CHECK(!input_state.code_ok&&x.index()==x.original&&armed.load());
-    DWORD ignored_protection=0;CHECK(VirtualProtect(reinterpret_cast<void*>(x.f.c.game+0x1118000),0x1000,old_protection,&ignored_protection));fixture_now+=250;
+    DWORD ignored_protection=0;CHECK(VirtualProtect(reinterpret_cast<void*>(x.f.c.game+0x129b000),0x1000,old_protection,&ignored_protection));fixture_now+=250;
     x.after();CHECK(input_state.code_ok);x.before();CHECK(input_state.pending.ready);x.native_history();x.after();x.end();pass("input cold early native callsite installs guarded forward-only SDK hook then activates after warm without F11 restart");
     x.begin();x.before();x.native_history();DWORD blocked_protection=0;
     CHECK(VirtualProtect(reinterpret_cast<void*>(x.f.c.context),0x1000,PAGE_NOACCESS,&blocked_protection));
@@ -161,9 +161,9 @@ int main(int argc,char** argv){
     uint64_t foreign90=0;CHECK(value(x.f.api+0x90,foreign90)&&foreign90==reinterpret_cast<uint64_t>(synthetic_position));put<uint64_t>(x.f.api+0x90,reinterpret_cast<uint64_t>(synthetic_getter));
     pass("input fifth-slot foreign CAS winner is preserved while earlier hooks roll back");
     // Optional startup must not depend on demand-paged evaluator tails.
-    x.f.normal();uint8_t old=0;CHECK(value(x.f.c.game+0x1118b00,old));put<uint8_t>(x.f.c.game+0x1118b00,old^1);
+    x.f.normal();uint8_t old=0;CHECK(value(x.f.c.game+0x129b8f0,old));put<uint8_t>(x.f.c.game+0x129b8f0,old^1);
     CHECK(NADSE_BeginInput(&x.f.c,&x.token)==1);x.f.fpv();x.reset();x.before();CHECK(!input_state.code_ok&&!input_state.pending.ready&&armed.load());
-    put<uint8_t>(x.f.c.game+0x1118b00,old);fixture_now+=250;x.after();CHECK(input_state.code_ok);x.before();CHECK(input_state.pending.ready);x.native_history();x.after();x.end();pass("input lazy full fingerprint blocks unknown code without preventing pose startup and later activates");
+    put<uint8_t>(x.f.c.game+0x129b8f0,old);fixture_now+=250;x.after();CHECK(input_state.code_ok);x.before();CHECK(input_state.pending.ready);x.native_history();x.after();x.end();pass("input lazy full fingerprint blocks unknown code without preventing pose startup and later activates");
     x.f.normal();put<uint64_t>(x.f.api+0x90,reinterpret_cast<uint64_t>(synthetic_position));
     CHECK(NADSE_BeginInput(&x.f.c,&x.token)==1);CHECK(!input_mode&&!input_possible&&input_state.stats.reason==INPUT_SDK_UNAVAILABLE);CHECK(NADSE_End(x.token)==1);
     put<uint64_t>(x.f.api+0x90,reinterpret_cast<uint64_t>(synthetic_getter));pass("input foreign SDK90 leaves ordinary four-slot pose available");
@@ -173,9 +173,9 @@ int main(int argc,char** argv){
     pass("input fifth-slot CAS fault rolls all four pose callbacks back cleanly");
     x.begin();x.before();x.native_history();const uint64_t old_camera=policy.camera;put<uint64_t>(x.f.c.context,allocate(0x1000));
     x.after();CHECK(x.index()==x.original&&!input_state.pending.ready);put<uint64_t>(x.f.c.context,old_camera);x.end();pass("input completion restores exact-owned selector despite camera object replacement");
-    x.begin();x.before();x.native_history();const uint64_t old_context=x.f.c.context;put<uint64_t>(x.f.c.game+0x2e287d0,allocate(0x3000));
+    x.begin();x.before();x.native_history();const uint64_t old_context=x.f.c.context;put<uint64_t>(x.f.c.game+0x300be00,allocate(0x3000));
     CHECK(NADSE_End(x.token)==0&&NADSE_Error()==CLEANUP_PENDING);x.after();CHECK(x.index()==x.original&&!input_state.pending.ready);CHECK(NADSE_End(x.token)==1);
-    put<uint64_t>(x.f.c.game+0x2e287d0,old_context);pass("input exact native R15 and stack witness finishes cleanup after global context replacement");
+    put<uint64_t>(x.f.c.game+0x300be00,old_context);pass("input exact native R15 and stack witness finishes cleanup after global context replacement");
     x.begin();x.before();const uint32_t private_index=x.index();const unsigned retired_clone=input_state.pending.clone;
     put<uint32_t>(x.f.c.context+0x1f8,2);put<uint32_t>(x.f.c.context+0x1fc,2);
     CHECK(NADSE_End(x.token)==0&&input_state.pending.ready&&input_clones[retired_clone].quarantined&&x.index()==private_index);

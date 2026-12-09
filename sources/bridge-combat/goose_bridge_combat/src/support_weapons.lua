@@ -3,12 +3,12 @@
 local M={}
 local BANK='GOOSE_BRIDGE_SUPPORT_REQUESTS_V1'
 local UNIT='e0a48d0be9a7453f'
-local SPECS={drop={0x9c0330,'void (*)(void *, uint32_t, uint32_t, uint32_t)','48895c241848896c24204889542410564883ec30443b0585'},detach={0x791290,'void (*)(void *, uint32_t, uint32_t, uint32_t)','4053415641574883ec403b1530de6a02458bf9458bf08bda'},floor_remove={0xe6cf20,'void (*)(void *, void *, uint8_t)','4885d20f84d50500004c8bdc5641554881ecf8000000488b'},defaults={0x7568b0,'void (*)(void *, uint64_t, void *)','40535741564883ec200f57c0488bca410f11004d8bf0488b'},select={0x9bc6a0,'void (*)(void *, uint32_t, uint32_t)','488bc444894018535541554881ec800000003b15182a4802418b'},equip={0x9bfc80,'void (*)(void *, uint32_t, uint32_t, uint32_t, uint8_t)','40535541554883ec4048897c2468418be84c896424708bda'},
-    remove={0xe6ca10,'void (*)(void *, uint32_t)','48895c2408574883ec303b157c30fd018bda488bf90f84d4000000'},request={0x1191450,'void (*)(void *, const uint64_t *, uint32_t)','4585c00f8475010000415641574883ec3848895c24504c8b'},
-    present={0x632110,'uint8_t (*)(void *, const uint64_t *, const uint64_t *)','4053415641574883ec30488b02488bd98b89c00200004533'},
-    fetch={0x632240,'uintptr_t (*)(void *, const uint64_t *, const uint64_t *, uint64_t *)','4c894424184889542410535556574155415641574883ec30'},
-    spawn={0xe69810,'uint32_t *(*)(uint32_t *, uint64_t, void *)','4c8bdc49895b1049897320574881eca0000000488b05e6b7'},
-    open={0x98a1c0,'void (*)(void *, uint32_t, uint32_t, uint8_t)','415641574883ec283b15024f4b02450fb6f1458bf84c8bd1'}}
+local SPECS={drop={0xa13450,'void (*)(void *, uint32_t, uint32_t, uint32_t)','48895c241848896c24204889542410564883ec30443b05bd'},detach={0x7ce4a0,'void (*)(void *, uint32_t, uint32_t, uint32_t)','4053415641574883ec403b15784b8502458bf9458bf08bda'},floor_remove={0xf2ebb0,'void (*)(void *, void *, uint8_t)','4885d20f84d50500004c8bdc5641554881ecf8000000488b'},defaults={0x78ff30,'void (*)(void *, uint64_t, void *)','40535741564883ec200f57c0488bca410f11004d8bf0488b'},select={0xa0f4a0,'void (*)(void *, uint32_t, uint32_t)','40555741554881ec800000003b15763b61028bfa418be84c8be9'},equip={0xa12c30,'void (*)(void *, uint32_t, uint32_t, uint32_t, uint8_t)','40535541554883ec4048897c2468418be84c896424708bda'},
+    remove={0xf2e6a0,'void (*)(void *, uint32_t)','48895c2408574883ec303b152c530f028bda488bf90f84d4000000'},request={0x1316d80,'void (*)(void *, const uint64_t *, uint32_t)','4585c00f8475010000415641574883ec3848895c24504c8b'},
+    present={0x634510,'uint8_t (*)(void *, const uint64_t *, const uint64_t *)','4053415641574883ec30488b02488bd98b89c00200004533'},
+    fetch={0x634640,'uintptr_t (*)(void *, const uint64_t *, const uint64_t *, uint64_t *)','4c894424184889542410535556574155415641574883ec30'},
+    spawn={0xf2b3e0,'uint32_t *(*)(uint32_t *, uint64_t, void *)','4c8bdc49895b1049897320574881eca0000000488b05168c'},
+    open={0x9d4bf0,'void (*)(void *, uint32_t, uint32_t, uint8_t)','415641574883ec283b152ae46402450fb6f1458bf84c8bd1'}}
 local function bytes(s)return(s:gsub('%x%x',function(x)return string.char(tonumber(x,16))end)):reverse()end
 local function word(s,o)o=o or 0;local a,b,c,d=s:byte(o+1,o+4);assert(d,'Support word unavailable');return a+b*256+c*65536+d*16777216 end
 local function pointer(s)local v=word(s)+word(s,4)*4294967296;assert(v>=65536 and v<2^47,'Support pointer unavailable');return v end
@@ -50,18 +50,18 @@ function M.new(options)
         assert(type(view)=='table'and view.can_start==true and(view.context==2 or view.context==4)
             and view.menu_closed==true and not view.photo and not view.fixed_pose and view.base and view.base.scene==3,'Support request waiting for normal bridge gameplay')
         local g,_,gs=io.module('game.dll');local e,_,es=io.module('helldivers2.exe');local b=view.base
-        assert(g and e and gs==0x6AF322C1 and es==0x6AF2D5E6 and b.game==g,'Support request build changed')
+        assert(g and e and gs==0x6B071448 and es==0x6B06E80F and b.game==g,'Support request build changed')
         local m=(rawget(globals,'GOOSE_BRIDGE_SERVICES')or rawget(globals,'DBFMCM'));assert(type(m)=='table'and type(m.is_open)=='function'and m.is_open()==false
             and type(m.menu_binding_status)=='function','Close the console menu before delivery')
         local focus=m.menu_binding_status();assert(type(focus)=='table'and focus.focused==true and focus.editing==false,'Support request input is captured')
-        local state,menu,chat=p(g+0x2ce1508),p(g+0x2e38160),p(g+0x2e28788)
-        assert(r(chat+0x27E50,1)=='\0'and p(g+0x2e28788)==chat,'Close chat before support delivery')
+        local state,menu,chat=p(g+0x2ec4730),p(g+0x301c0c0),p(g+0x300bdd0)
+        assert(r(chat+0x27E58,1)=='\0'and p(g+0x300bdd0)==chat,'Close chat before support delivery')
         local descriptor=r(b.ep,24);local pmrow=map(b.pm+0xF8,b.avatar)
         assert(pmrow==0 and u(b.pm+0x70)==1 and p(b.pm+0x110)==b.ep and descriptor:byte(21)%2==1
             and word(descriptor,8)==b.avatar and word(descriptor,12)==view.render and r(b.ep,24)==descriptor,'Support request requires the sole live local actor')
-        assert(u(state+0xac29c)==3 and p(g+0x2ce41b8)==b.world and p(g+0x2ce1ee0)==b.pm
-            and u(menu+0x4294)==0 and u(menu+0x42B0)==0,'Support request scene/menu changed')
-        local transforms=p(g+0x2ce16b8);local transform_row=map(transforms+0x40,b.avatar)
+        assert(u(state+0xae30c)==3 and p(g+0x2ec7478)==b.world and p(g+0x2ec5180)==b.pm
+            and u(menu+0x1080c)==0 and u(menu+0x10820)==0,'Support request scene/menu changed')
+        local transforms=p(g+0x2ec4940);local transform_row=map(transforms+0x40,b.avatar)
         assert(transform_row<1048576,'Support console Transform row differs')
         local transform_rows=p(transforms+0x68);local position_at=transform_rows+transform_row*0x308+0x2E0;local position=r(position_at,12)
         ffi=ffi or require('ffi');local xyz=ffi.new('float[3]');ffi.copy(xyz,position,12)
@@ -74,13 +74,13 @@ function M.new(options)
         if not pending or not pending.task or pending.task.delivery~='inventory'then
             assert((x-anchor.x)^2+(y-anchor.y)^2<=anchor.radius^2 and math.abs(z-anchor.z)<=anchor.vertical,'Stand beside the wall console to receive support')
         end
-        assert(p(g+0x2ce16b8)==transforms and p(transforms+0x68)==transform_rows and map(transforms+0x40,b.avatar)==transform_row
+        assert(p(g+0x2ec4940)==transforms and p(transforms+0x68)==transform_rows and map(transforms+0x40,b.avatar)==transform_row
             and r(position_at,12)==position,'Support console Transform changed')
         if options.gate then assert(options.gate(view)==true,'Support gameplay guard refused')end
         local c={x=x,y=y,z=z,game=g,exe=e,world=b.world,avatar=b.avatar,render=view.render,ep=b.ep,pm=b.pm,token=view.token,
-            manager=p(g+0x2e381e8),engine=p(g+0x2ce14c8),app=p(e+0x1ab7808)}
+            manager=p(g+0x301c148),engine=p(g+0x2ec46e0),app=p(e+0x1ac09c8)}
         c.api=p(c.engine+0x10);c.loader=p(c.app+0x400);c.group=p(c.loader+0x208)
-        c.A={base=g,stamp=gs,ENGINE=0x2ce14c8};return c
+        c.A={base=g,stamp=gs,ENGINE=0x2ec46e0};return c
     end
     local function seal(c,view)
         local d=context(view);for _,k in ipairs({'game','exe','world','avatar','render','ep','pm','token','manager','engine','app','api','loader','group'})do assert(d[k]==c[k],'Support owner changed: '..k)end
@@ -110,9 +110,9 @@ function M.new(options)
         assert(r(c.loader+0x3218,12)==h and r(c.loader+0x218,512*24)==data,'Support load queue changed')
     end
     local function resource(c,item)
-        local root=p(c.exe+0x1AB7838);local manager=p(root+0x3F8);local count,rows=u(manager+0x2C0),p(manager+0x2C8)
+        local root=p(c.exe+0x1AC09F8);local manager=p(root+0x3F8);local count,rows=u(manager+0x2C0),p(manager+0x2C8)
         assert(count>0 and count<=1024,'Support resource registrations differ')
-        local function stable()assert(p(c.exe+0x1AB7838)==root and p(root+0x3F8)==manager and u(manager+0x2C0)==count and p(manager+0x2C8)==rows,'Support resource provider changed')end
+        local function stable()assert(p(c.exe+0x1AC09F8)==root and p(root+0x3F8)==manager and u(manager+0x2C0)==count and p(manager+0x2C8)==rows,'Support resource provider changed')end
         -- Gameplay archetypes may reference a distinct authored model resource.
         -- Validate that exact resource, retaining the gameplay key for spawn/ownership.
         local unit=item.unit or item.type
@@ -148,36 +148,36 @@ function M.new(options)
         local ready=resource(c,item);seal(c,view);return ready
     end
     local function authored(c,item)
-        local table_at=p(c.world+0xf146e0);local raw=r(table_at,0x4640);local index
-        for i=0,0x463 do if raw:sub(i*16+1,i*16+8)==bytes(item.type)then assert(index==nil,'Duplicate support pickup definition');index=word(raw,i*16+8)end end
-        assert(index and index<0x232,'Support authored pickup definition unavailable')
-        local at=table_at+0x4640+index*0x450;local data=r(at,0x450);local count=0;local radius=ffi.new('float[1]')
+        local table_at=p(c.world+0xf795c0);local raw=r(table_at,0x49C0);local index
+        for i=0,0x49B do if raw:sub(i*16+1,i*16+8)==bytes(item.type)then assert(index==nil,'Duplicate support pickup definition');index=word(raw,i*16+8)end end
+        assert(index and index<0x24E,'Support authored pickup definition unavailable')
+        local at=table_at+0x49C0+index*0x470;local data=r(at,0x470);local count=0;local radius=ffi.new('float[1]')
         -- 977180..9772FA builds contiguous zones until a zero radius. There
         -- is no authored count at the end of this definition.
-        for z=0,7 do ffi.copy(radius,data:sub(z*0x88+13,z*0x88+16),4)
+        for z=0,7 do ffi.copy(radius,data:sub(z*0x8C+13,z*0x8C+16),4)
             if radius[0]==0 then break end
             assert(radius[0]==radius[0]and radius[0]>0 and radius[0]<=1000,'Support authored radius differs');count=count+1
         end
         assert(count>0,'Support authored ground zone unavailable')
-        assert(p(c.world+0xf146e0)==table_at and r(table_at,0x4640)==raw and r(at,0x450)==data,'Support authored definition changed')
+        assert(p(c.world+0xf795c0)==table_at and r(table_at,0x49C0)==raw and r(at,0x470)==data,'Support authored definition changed')
         return{at=at,raw=data,count=count,zone=count>1 and 1 or 0}
     end
     local function live_unit(c,s,identity)
         local reference=word(identity,12);assert(reference>0 and reference<0xFFFFFFFF,'Support Unit reference unavailable')
-        local root=p(c.exe+0x1ab76f8);local count=u(root+0x98);local index=reference%4194304
+        local root=p(c.exe+0x1ac08b8);local count=u(root+0x98);local index=reference%4194304
         assert(count>0 and count<=0x1000000 and index<count,'Support Unit registry bounds differ')
         local generations,units=p(root+0xA0),p(root+0x88)
         local generation=r(generations+index,1);local slot=r(units+index*8,8)
         assert(generation:byte()==math.floor(reference/4194304),'Support spawned Unit retired; request retained')
         if s.registry then assert(s.registry==root and s.reference==reference and s.unit_slot==slot,'Support spawned Unit slot changed; request retained')end
         local unit=pointer(slot);assert(u(unit+8)==reference,'Support spawned Unit reference differs')
-        assert(p(c.exe+0x1ab76f8)==root and u(root+0x98)==count and p(root+0xA0)==generations and p(root+0x88)==units
+        assert(p(c.exe+0x1ac08b8)==root and u(root+0x98)==count and p(root+0xA0)==generations and p(root+0x88)==units
             and r(generations+index,1)==generation and r(units+index*8,8)==slot and u(unit+8)==reference,'Support Unit registry changed')
         if not s.registry then s.registry,s.reference,s.unit_slot=root,reference,slot end
     end
     local function pickup(c,item,s)
-        local wi=map(c.world+0xf1c978,s.entity);assert(wi<1048576,'Support world row differs')
-        local at=c.world+0xf349e0+wi*24;local identity=r(at,24)
+        local wi=map(c.world+0xf81870,s.entity);assert(wi<1048576,'Support world row differs')
+        local at=c.world+0xf998d8+wi*24;local identity=r(at,24)
         assert(identity:sub(1,8)==bytes(item.type)and word(identity,8)==s.entity and identity:byte(21)%2==1,'Support spawned entity identity differs')
         if s.identity then assert(identity:sub(1,16)==s.identity,'Support spawned Unit was replaced')end
         live_unit(c,s,identity)
@@ -185,33 +185,33 @@ function M.new(options)
         -- A player may acquire the item between the half-second polls. The
         -- exact same live entity in this actor's native inventory is a
         -- positive acknowledgement, even after its ground zone has closed.
-        local inventory=p(c.game+0x2ce18e8);local invrow=map(inventory+0x28,c.avatar)
+        local inventory=p(c.game+0x2ec4b68);local invrow=map(inventory+0x28,c.avatar)
         local invcount=u(inventory+0x18);assert(invcount>0 and invcount<=1048576 and invrow<invcount,'Support inventory bounds differ')
         local invdescriptors,invrows=p(inventory+0x40),p(inventory+0x50)
-        local invep=p(invdescriptors+invrow*8);local invidentity=r(invep,24);local invdata=r(invrows+invrow*0x30,0x30)
+        local invep=p(invdescriptors+invrow*8);local invidentity=r(invep,24);local invdata=r(invrows+invrow*0x38,0x38)
         assert(invep==c.ep and invidentity==r(c.ep,24),'Support inventory actor differs')
         local owned=word(invdata,item.kind==6 and 0xC or 8)==s.entity
-        assert(p(c.game+0x2ce18e8)==inventory and map(inventory+0x28,c.avatar)==invrow and u(inventory+0x18)==invcount
+        assert(p(c.game+0x2ec4b68)==inventory and map(inventory+0x28,c.avatar)==invrow and u(inventory+0x18)==invcount
             and p(inventory+0x40)==invdescriptors and p(inventory+0x50)==invrows and p(invdescriptors+invrow*8)==invep
-            and r(invep,24)==invidentity and r(invrows+invrow*0x30,0x30)==invdata,'Support inventory changed')
+            and r(invep,24)==invidentity and r(invrows+invrow*0x38,0x38)==invdata,'Support inventory changed')
         if owned then live_unit(c,s,identity);return{owned=true}end
-        local events=p(c.game+0x2ce1f28);local row=map(events+0x14050,s.entity);local count=u(events+0x14044)
+        local events=p(c.game+0x2ec51c8);local row=map(events+0x14050,s.entity);local count=u(events+0x14044)
         assert(count>0 and count<=1048576 and row<count,'Support pickup bounds differ')
         local descriptors,records,side=p(events+0x14068),p(events+0x14070),p(events+0x14078)
-        local descriptor=p(descriptors+row*8);local data=r(records+row*0x370,0x370);local state=r(side+row*16,16)
+        local descriptor=p(descriptors+row*8);local data=r(records+row*0x390,0x390);local state=r(side+row*16,16)
         assert(r(descriptor,24)==identity and r(at,24)==identity,'Support pickup descriptor is not owned/live')
-        assert(word(data,0x340)==s.authored.count,'Support pickup zone count differs from authored definition')
-        for z=0,s.authored.count-1 do assert(word(data,z*0x68+0x44)==word(s.authored.raw,z*0x88+0x30)
-            and data:sub(z*0x68+0x1D,z*0x68+0x20)==s.authored.raw:sub(z*0x88+13,z*0x88+16),'Support zone differs from its authored definition')end
-        assert(map(events+0x14050,s.entity)==row and p(c.game+0x2ce1f28)==events and u(events+0x14044)==count
+        assert(word(data,0x360)==s.authored.count,'Support pickup zone count differs from authored definition')
+        for z=0,s.authored.count-1 do assert(word(data,z*0x6C+0x44)==word(s.authored.raw,z*0x8C+0x30)
+            and data:sub(z*0x6C+0x1D,z*0x6C+0x20)==s.authored.raw:sub(z*0x8C+13,z*0x8C+16),'Support zone differs from its authored definition')end
+        assert(map(events+0x14050,s.entity)==row and p(c.game+0x2ec51c8)==events and u(events+0x14044)==count
             and p(events+0x14068)==descriptors and p(events+0x14070)==records and p(events+0x14078)==side
-            and p(descriptors+row*8)==descriptor and r(records+row*0x370,0x370)==data and r(side+row*16,16)==state and r(at,24)==identity,'Support pickup changed')
+            and p(descriptors+row*8)==descriptor and r(records+row*0x390,0x390)==data and r(side+row*16,16)==state and r(at,24)==identity,'Support pickup changed')
         live_unit(c,s,identity)
         return{events=events,row=row,data=data,state=state}
     end
     local function active(component,zone)
-        local bit=2^zone;local handle=word(component.data,zone*0x68+0x40)
-        return math.floor(word(component.state)/bit)%2==1 and math.floor(word(component.data,0x360)/bit)%2==1 and handle>0 and handle<65536
+        local bit=2^zone;local handle=word(component.data,zone*0x6C+0x40)
+        return math.floor(word(component.state)/bit)%2==1 and math.floor(word(component.data,0x380)/bit)%2==1 and handle>0 and handle<65536
     end
     local function spawn(b,c,item,task,view)
         local def=authored(c,item);assert(assets(b,c,item,view),'Support exact UNIT not ready')
@@ -241,33 +241,33 @@ function M.new(options)
         end
         ffi.cast('uint32_t *',customization)[0]=count
         ffi.cast('uintptr_t *',at+0x50)[0]=ffi.cast('uintptr_t',customization)
-        seal(c,view);assert(r(def.at,0x450)==def.raw,'Support pickup definition changed before spawn')
+        seal(c,view);assert(r(def.at,0x470)==def.raw,'Support pickup definition changed before spawn')
         local s={phase='spawn_calling',game=c.game,exe=c.exe,world=c.world,actor=c.token,raw=raw,key=key,result=result,authored=def,customization=customization,default_count=count}
         task.spawn=s;b.keep[#b.keep+1]=s
         functions.spawn(result,key[0],at);s.phase='spawn_returned'
         local entity=tonumber(result[0]);assert(integer(entity,0xFFFFFFFE)and entity>0,'Support spawn result invalid; journal retained');s.entity=entity
         return 'Support delivered; waiting for normal ground pickup'
     end
-    local offsets={[1]=0,[2]=4,[3]=8,[6]=12}
+    local offsets={[1]=0,[2]=4,[3]=8,[8]=12}
     local function inventory(c)
-        local manager=p(c.game+0x2ce18e8);local row=map(manager+0x28,c.avatar)
+        local manager=p(c.game+0x2ec4b68);local row=map(manager+0x28,c.avatar)
         assert(row<u(manager+0x18)and row<1048576,'Inventory replacement row differs')
         local descriptors,rows=p(manager+0x40),p(manager+0x50)
         assert(p(descriptors+row*8)==c.ep and r(c.ep,24):byte(21)%2==1,'Inventory replacement actor differs')
-        local data=r(rows+row*0x30,0x30)
-        assert(p(c.game+0x2ce18e8)==manager and map(manager+0x28,c.avatar)==row
+        local data=r(rows+row*0x38,0x38)
+        assert(p(c.game+0x2ec4b68)==manager and map(manager+0x28,c.avatar)==row
             and p(manager+0x40)==descriptors and p(manager+0x50)==rows
-            and r(rows+row*0x30,0x30)==data,'Inventory replacement snapshot changed')
+            and r(rows+row*0x38,0x38)==data,'Inventory replacement snapshot changed')
         return manager,data
     end
     local function entity_identity(c,id)
-        local row=map(c.world+0xf1c978,id);assert(row<1048576,'Inventory entity row differs')
-        local data=r(c.world+0xf349e0+row*24,24)
+        local row=map(c.world+0xf81870,id);assert(row<1048576,'Inventory entity row differs')
+        local data=r(c.world+0xf998d8+row*24,24)
         assert(word(data,8)==id and data:byte(21)%2==1,'Inventory entity retired')
         return data
     end
     local function deliver_inventory(b,c,item,task,view)
-        local state=assert(task.spawn);local slot=item.kind==6 and 6 or task.slot
+        local state=assert(task.spawn);local slot=item.kind==6 and 8 or task.slot
         local manager,data=inventory(c);local offset=assert(offsets[slot],'Unsupported active weapon slot')
         if not state.delivery then
             assert(state.phase=='spawn_returned','Unknown creation result; no replay')
@@ -291,8 +291,8 @@ function M.new(options)
                 return 'Waiting for stable support hand attachment'
             end
             assert(d.phase~='select_calling','Weapon selection result unknown; no replay')
-            local _,selected=inventory(c);assert(word(selected,0x1C)==3,'Waiting for support selection')
-            local wielder=p(c.game+0x2ce1fd0);local row=map(wielder+0x30,c.avatar)
+            local _,selected=inventory(c);assert(word(selected,0x24)==3,'Waiting for support selection')
+            local wielder=p(c.game+0x2ec4850);local row=map(wielder+0x30,c.avatar)
             assert(row<u(wielder+0x1C)and row<65536,'Wielder bounds differ')
             assert(p(p(wielder+0x48)+row*8)==c.ep,'Wielder actor changed')
             assert(u(p(wielder+0x60)+row*0x1D0)==state.entity,'Waiting for support hand attachment')
@@ -314,7 +314,7 @@ function M.new(options)
         local job=task.replacement
         if not job then
             job={items={},loadout=data:sub(1,8)};task.replacement=job
-            for _,slot in ipairs({3,6})do
+            for _,slot in ipairs({3,8})do
                 local id=word(data,offsets[slot])
                 if id>0 and id<0xFFFFFFFE then
                     job.items[#job.items+1]={entity=id,slot=slot,identity=entity_identity(c,id):sub(1,16)}
@@ -338,7 +338,7 @@ function M.new(options)
             manager,data=inventory(c)
             assert(word(data,offsets[item.slot])~=item.entity,'Native support drop acknowledgement pending')
         end
-        local wielder=p(c.game+0x2ce1fd0);local wi=map(wielder+0x30,c.avatar)
+        local wielder=p(c.game+0x2ec4850);local wi=map(wielder+0x30,c.avatar)
         assert(wi<u(wielder+0x1C)and wi<65536 and p(p(wielder+0x48)+wi*8)==c.ep,'Replacement Wielder actor changed')
         local hand=p(wielder+0x60)+wi*0x1D0
         for _,item in ipairs(job.items)do
@@ -351,12 +351,12 @@ function M.new(options)
             end
         end
         for _,item in ipairs(job.items)do
-            local row=io.hashmap(c.world+0xf1c978,item.entity)
+            local row=io.hashmap(c.world+0xf81870,item.entity)
             if row~=nil and row~=false then
                 assert(row<1048576 and entity_identity(c,item.entity):sub(1,16)==item.identity,'Replaced support identity changed')
                 assert(not item.attempted,'Waiting for previous support removal; no replay')
                 seal(c,view);item.attempted=true
-                functions.floor_remove(ffi.cast('void *',c.world),ffi.cast('void *',c.world+0xf349e0+row*24),0)
+                functions.floor_remove(ffi.cast('void *',c.world),ffi.cast('void *',c.world+0xf998d8+row*24),0)
                 item.returned=true;return false,'Removing previous support gear before replacement'
             end
             assert(item.attempted and item.returned,'Replaced support retired outside its journal')
@@ -405,7 +405,7 @@ function M.new(options)
             if math.floor(word(component.state)/bit)%2==1 then s.phase='open_returned';return 'Waiting for native support pickup readiness'end
             assert(component.state:byte(13)==0,'Support pickup opening is blocked')
             seal(c,view);local fresh=pickup(c,item,s);assert(fresh.events==component.events and fresh.row==component.row and fresh.data==component.data and fresh.state==component.state,'Support pickup changed before open')
-            assert(r(s.authored.at,0x450)==s.authored.raw,'Support authored pickup changed before open')
+            assert(r(s.authored.at,0x470)==s.authored.raw,'Support authored pickup changed before open')
             s.phase='open_calling';functions.open(ffi.cast('void *',component.events),s.entity,zone,1);s.phase='open_returned'
             return 'Opening normal support ground pickup'
         else return 'Waiting for native support pickup readiness'end
@@ -414,14 +414,14 @@ function M.new(options)
     end
     local floor_types={};for _,item in ipairs(catalogue)do floor_types[bytes(item.type)]=true;if item.backpack then floor_types[bytes(item.backpack.type)]=true end end
     local function owned_entities(c)
-        local owned={};local inv=p(c.game+0x2ce18e8);local count=u(inv+0x18);assert(count<=256,'Floor cleanup inventory bound differs')
+        local owned={};local inv=p(c.game+0x2ec4b68);local count=u(inv+0x18);assert(count<=256,'Floor cleanup inventory bound differs')
         local rows=p(inv+0x50)
-        for i=0,count-1 do local data=r(rows+i*0x30,0x30);for off=0,20,4 do owned[word(data,off)]=true end end
-        local ww=p(c.game+0x2ce1fd0);local n=u(ww+0x1C);assert(n<=4096,'Floor cleanup Wielder bound differs') -- .12: other wielders present; +0x20 is not a capacity
+        for i=0,count-1 do local data=r(rows+i*0x38,0x38);for _,off in ipairs({0,4,8,12,16,20,28,32})do owned[word(data,off)]=true end end
+        local ww=p(c.game+0x2ec4850);local n=u(ww+0x1C);assert(n<=4096,'Floor cleanup Wielder bound differs') -- .12: other wielders present; +0x20 is not a capacity
         local wr=p(ww+0x60)
         for i=0,n-1 do for slot=0,4 do local pair=r(wr+i*0x1D0+slot*0x50,8);owned[word(pair,0)],owned[word(pair,4)]=true,true end end
-        assert(p(c.game+0x2ce18e8)==inv and u(inv+0x18)==count and p(inv+0x50)==rows
-            and p(c.game+0x2ce1fd0)==ww and u(ww+0x1C)==n and p(ww+0x60)==wr,'Floor cleanup ownership changed')
+        assert(p(c.game+0x2ec4b68)==inv and u(inv+0x18)==count and p(inv+0x50)==rows
+            and p(c.game+0x2ec4850)==ww and u(ww+0x1C)==n and p(ww+0x60)==wr,'Floor cleanup ownership changed')
         return owned
     end
     local function floor_step(view,b)
@@ -429,13 +429,13 @@ function M.new(options)
         if job.world then assert(job.world==c.world and job.game==c.game,'Floor cleanup world changed; retained')else job.world,job.game=c.world,c.game end
         bind(c)
         if not job.items then
-            local owned=owned_entities(c);local header=c.world+0xf1c978;local buckets,capacity,empty=p(header),u(header+8),u(header+12)
+            local owned=owned_entities(c);local header=c.world+0xf81870;local buckets,capacity,empty=p(header),u(header+8),u(header+12)
             assert(capacity>0 and capacity<=1048576,'Floor entity map bound differs')
             local items={}
             for first=0,capacity-1,1024 do local n=math.min(1024,capacity-first);local data=r(buckets+first*8,n*8)
                 for i=0,n-1 do local entity,row=word(data,i*8),word(data,i*8+4)
                     if entity~=empty and row<1048576 and not owned[entity]then
-                        local identity=r(c.world+0xf349e0+row*24,24)
+                        local identity=r(c.world+0xf998d8+row*24,24)
                         if floor_types[identity:sub(1,8)]and word(identity,8)==entity and identity:byte(21)%2==1 then
                             items[#items+1]={entity=entity,identity=identity};assert(#items<=512,'Too many floor weapons for one request')
                         end
@@ -448,17 +448,17 @@ function M.new(options)
         local owned=owned_entities(c)
         for _=1,4 do local item=job.items[job.cursor];if not item then local n=job.removed;b.floor_cleanup=nil;return 'Cleared '..n..' floor support weapons'end
             assert(item.phase~='calling','Floor weapon removal result unknown; no replay')
-            local row=io.hashmap(c.world+0xf1c978,item.entity)
+            local row=io.hashmap(c.world+0xf81870,item.entity)
             if item.phase=='returned'then
-                if row and r(c.world+0xf349e0+row*24,24)==item.identity then
+                if row and r(c.world+0xf998d8+row*24,24)==item.identity then
                     b.floor_cleanup=nil;b.floor_cleanup_history=b.floor_cleanup_history or{};job.suspended=true;b.floor_cleanup_history[#b.floor_cleanup_history+1]=job
                     return 'Floor cleanup stopped: weapon removal was refused'end
                 job.removed=job.removed+1
             elseif row then
-                local identity=r(c.world+0xf349e0+row*24,24)
+                local identity=r(c.world+0xf998d8+row*24,24)
                 if identity==item.identity and not owned[item.entity]then
                     seal(c,view);assert(not owned_entities(c)[item.entity],'Floor weapon entered an inventory')
-                    item.phase='calling';functions.floor_remove(ffi.cast('void *',c.world),ffi.cast('void *',c.world+0xf349e0+row*24),0);item.phase='returned'
+                    item.phase='calling';functions.floor_remove(ffi.cast('void *',c.world),ffi.cast('void *',c.world+0xf998d8+row*24),0);item.phase='returned'
                     return 'Waiting for deferred floor weapon removal'
                 end
             end
@@ -484,9 +484,9 @@ function M.new(options)
             and raw.render==lease.render and raw.resource==lease.resource and not raw.photo and not raw.fixed_pose,
             'Support cleanup actor changed')
         local g,_,stamp=io.module('game.dll');local e,_,es=io.module('helldivers2.exe')
-        assert(g==view.game and stamp==0x6AF322C1 and e and es==0x6AF2D5E6,'Support cleanup build changed')
-        assert(p(g+0x2ce41b8)==view.world and p(g+0x2ce1ee0)==view.pm
-            and u(p(g+0x2ce1508)+0xac29c)==3,'Support cleanup world changed')
+        assert(g==view.game and stamp==0x6B071448 and e and es==0x6B06E80F,'Support cleanup build changed')
+        assert(p(g+0x2ec7478)==view.world and p(g+0x2ec5180)==view.pm
+            and u(p(g+0x2ec4730)+0xae30c)==3,'Support cleanup world changed')
         local descriptor=r(view.ep,24)
         assert(descriptor:sub(1,8)==lease.resource and word(descriptor,8)==view.avatar
             and word(descriptor,12)==lease.render and descriptor:byte(21)%2==1,'Support cleanup descriptor changed')
@@ -504,7 +504,7 @@ function M.new(options)
                 task.cancelled=true;b.cancelled_tasks[#b.cancelled_tasks+1]=task;b.task=nil
             end
             job={items={},loadout=data:sub(1,8),token=raw.token}
-            for _,slot in ipairs({3,6})do
+            for _,slot in ipairs({3,8})do
                 local id=word(data,offsets[slot])
                 for _,owned in ipairs(b.keep)do
                     if owned.entity==id and owned.game==g and owned.exe==e and owned.world==c.world
@@ -520,10 +520,10 @@ function M.new(options)
         lease.support_cleanup=job
         assert(job.token==raw.token and data:sub(1,8)==job.loadout,'Loadout changed during support cleanup')
         for _,item in ipairs(job.items)do
-            local row=io.hashmap(c.world+0xf1c978,item.entity)
+            local row=io.hashmap(c.world+0xf81870,item.entity)
             if row~=nil and row~=false then
                 assert(row<1048576,'Cleanup entity row differs')
-                local identity=r(c.world+0xf349e0+row*24,24)
+                local identity=r(c.world+0xf998d8+row*24,24)
                 assert(identity:sub(1,16)==item.identity and identity:byte(21)%2==1,'Cleanup support identity changed')
                 live_unit(c,item.state,identity)
                 if not item.attempted then
@@ -542,7 +542,7 @@ function M.new(options)
                     local spec=SPECS.floor_remove
                     ffi=ffi or require('ffi')
                     local remove=assert(io.native(g+spec[1],spec[2],spec[3],'SUPPORT_EXIT_REMOVE'))
-                    item.attempted=true;remove(ffi.cast('void *',c.world),ffi.cast('void *',c.world+0xf349e0+row*24),0);item.returned=true
+                    item.attempted=true;remove(ffi.cast('void *',c.world),ffi.cast('void *',c.world+0xf998d8+row*24),0);item.returned=true
                 else assert(item.returned,'Support removal result unknown; no replay')end
                 job.next_at=now()+1/30
                 return false,'Waiting for support removal acknowledgement'

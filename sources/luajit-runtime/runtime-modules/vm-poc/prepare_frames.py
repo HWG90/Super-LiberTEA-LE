@@ -12,12 +12,12 @@ from trace import Image
 
 def prepare():
     image=Image('early')
-    want='1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7'
+    want='d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1'
     assert hashlib.sha256(image.data).hexdigest()==want
-    specs=[('update',0x6ce6e0,0x6ce7e5,0x6ce724,0x6ce7ce),
-           ('render',0x6ce7f0,0x6ce850,0x6ce7f4,0x6ce830)]
-    calls={0x6ce717:0x6741e0,0x6ce71f:0x7fae50,0x6ce761:0x5eb340,
-           0x6ce7c9:0x4f0470,0x6ce7e0:0x618d0,0x6ce82b:0x4f0470}
+    specs=[('update',0x6d1750,0x6d1855,0x6d1794,0x6d183e),
+           ('render',0x6d1860,0x6d18c0,0x6d1864,0x6d18a0)]
+    calls={0x6d1787:0x676eb0,0x6d178f:0x7fea70,0x6d17d1:0x5ed600,
+           0x6d1839:0x4f2110,0x6d1850:0x61900,0x6d189b:0x4f2110}
     lines=['/* Local captured engine code; not a redistributable game package. */']
     rows=[]
     for name,start,end,patch,resume in specs:

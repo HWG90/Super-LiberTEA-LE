@@ -52,22 +52,22 @@ do
         put(base,'MZ'..string.rep('\0',0x3A)..le(0x80,4))
         put(base+0x80,'PE\0\0\100\134'..string.rep('\0',2)..le(stamp,4)..string.rep('\0',12)..'\11\2'..string.rep('\0',54)..le(size,4))
     end
-    pe(G,0x6AF322C1,0x3382000);pe(E,0x6AF2D5E6,0x29FE000)
+    pe(G,0x6B071448,0x356e000);pe(E,0x6B06E80F,0x2A07000)
     local guards=src:match('local CURRENT_GUARDS=(%b{})')
     local optional
     for m,off,hex in guards:gmatch('{"(%a+)",(%d+),"(%x+)"}')do
         local bytes=hex:gsub('%x%x',function(x)return string.char(tonumber(x,16))end)
-        off=tonumber(off);if off==0x4D4190 then optional=bytes else put((m=='game'and G or E)+off,bytes)end
+        off=tonumber(off);if off==0x4F9A70 then optional=bytes else put((m=='game'and G or E)+off,bytes)end
     end
-    for i,name in pairs({[1]='Primary',[2]='Sidearm',[3]='Support',[6]='Backpack'})do
-        local at=G+0x3000000+i*0x20;put(at,name..'\0');put(G+0x1FCAE80+i*8,le(at,8))
+    for i,name in pairs({[1]='Primary',[2]='Sidearm',[3]='Support',[8]='Backpack'})do
+        local at=G+0x3000000+i*0x20;put(at,name..'\0');put(G+0x2187930+i*8,le(at,8))
     end
     local function read(at,n)
         for _,m in ipairs(mem)do if at>=m.at and at+n<=m.at+#m.bytes then return m.bytes:sub(at-m.at+1,at-m.at+n)end end
         return nil,'unreadable'
     end
     local fio={read=read,hashmap=function()return nil end,native=function()natives=natives+1 end,resident=function()end,
-        module=function(name)if name=='game.dll'then return G,0x3382000,0x6AF322C1 end;return E,0x29FE000,0x6AF2D5E6 end}
+        module=function(name)if name=='game.dll'then return G,0x356e000,0x6B071448 end;return E,0x2A07000,0x6B06E80F end}
     local view={can_start=true,context=2,menu_closed=true,base={scene=4,game=G}}
     local function attempt(optional_guards)
         GOOSE_GADGET_SPAWNER_REQUESTS_V1=nil
@@ -78,9 +78,9 @@ do
     end
     -- past the guards, the next refusal is the absent DBF-MCM menu service
     local saved=DBFMCM;DBFMCM=nil
-    local why=attempt({[0x4D4190]=true});assert(why:find('Close the console menu'),why)
-    put(G+0x4D4190,string.rep('\204',#optional))
-    why=attempt({[0x4D4190]=true});assert(why:find('contract differs'),why)
+    local why=attempt({[0x4F9A70]=true});assert(why:find('Close the console menu'),why)
+    put(G+0x4F9A70,string.rep('\204',#optional))
+    why=attempt({[0x4F9A70]=true});assert(why:find('contract differs'),why)
     mem[#mem]=nil;why=attempt(nil);assert(why:find('memory unavailable'),why)
     DBFMCM=saved;GOOSE_GADGET_SPAWNER_REQUESTS_V1=nil
     assert(natives==0,'native bound during guard checks')
@@ -93,18 +93,18 @@ do
         local TR,TROWS,LED,LEDROWS,APP,API,LOADER,URES,UMAN=0x67000000,0x68000000,0x69000000,0x6A000000,0x6B000000,0x6C000000,0x6D000000,0x6E000000,0x6F000000
         local EMPTY=string.rep('\255',8)
         local function ptr(at,v)put(at,le(v,8))end
-        ptr(G+0x2ce1508,ST);ptr(G+0x2e38160,MENU);ptr(G+0x2e28788,CHAT);put(CHAT+0x27E50,'\0')
+        ptr(G+0x2ec4730,ST);ptr(G+0x301c0c0,MENU);ptr(G+0x300bdd0,CHAT);put(CHAT+0x27E58,'\0')
         put(EP,string.rep('\0',8)..le(AV,4)..le(RENDER,4)..le(0,4)..'\1\0\0\0')
         put(PM+0x70,le(1,4));ptr(PM+0x110,EP)
-        put(ST+0xac29c,le(4,4));ptr(G+0x2ce41b8,W);ptr(G+0x2ce1ee0,PM);put(MENU+0x4294,le(0,4));put(MENU+0x42B0,le(0,4))
-        ptr(G+0x2ce16b8,TR);ptr(TR+0x68,TROWS);put(TROWS+0x2E0,string.rep('\0',12))
-        ptr(G+0x2e381e8,LED);ptr(G+0x2ce14c8,E+0x2870240);ptr(E+0x1ab7808,APP)
-        ptr(E+0x2870240+0x10,API);ptr(APP+0x400,LOADER);ptr(LOADER+0x208,0x70000000)
-        ptr(API+0x2F0,E+0x2F0280);ptr(API+0x328,E+0x2F0900)
+        put(ST+0xae30c,le(4,4));ptr(G+0x2ec7478,W);ptr(G+0x2ec5180,PM);put(MENU+0x1080c,le(0,4));put(MENU+0x10820,le(0,4))
+        ptr(G+0x2ec4940,TR);ptr(TR+0x68,TROWS);put(TROWS+0x2E0,string.rep('\0',12))
+        ptr(G+0x301c148,LED);ptr(G+0x2ec46e0,E+0x2879550);ptr(E+0x1ac09c8,APP)
+        ptr(E+0x2879550+0x10,API);ptr(APP+0x400,LOADER);ptr(LOADER+0x208,0x70000000)
+        ptr(API+0x2E0,E+0x2F0840);ptr(API+0x318,E+0x2F0EC0)
         put(LED,le(LEDROWS,8)..le(8,4)..le(0,4)..EMPTY..le(0,4))
         local ledger={at=LEDROWS,bytes=string.rep(EMPTY..le(0,8),8)};mem[#mem+1]=ledger
         put(LOADER+0x218,string.rep('\0',512*24+12))
-        ptr(E+0x1AB7838,URES);ptr(URES+0x3F8,UMAN);put(UMAN+0x2C0,le(1,4));ptr(UMAN+0x2C8,0x71000000)
+        ptr(E+0x1AC09F8,URES);ptr(URES+0x3F8,UMAN);put(UMAN+0x2C0,le(1,4));ptr(UMAN+0x2C8,0x71000000)
         local resident,calls,requests=false,{},0
         local fakes={SUPPORT_PRESENT=function()return 0 end,
             SUPPORT_REQUEST=function(_,ids)requests=requests+1;ledger.bytes=require('ffi').string(ids,8)..le(1,4)..le(0,4)..ledger.bytes:sub(17);resident=true end}
@@ -115,7 +115,7 @@ do
         local clock=0
         local m=dofile('src/spawner/support_weapons.lua').new({io=dio,load=mod.require,catalogue=catalogue,scene=4,
             anchor={x=0,y=0,z=0,facing_x=1,facing_y=0,radius=1,vertical=1},delivery='inventory',globals={DBFMCM=menu},
-            optional_guards={[0x4D4190]=true},observe=function()return view end,now=function()return clock end})
+            optional_guards={[0x4F9A70]=true},observe=function()return view end,now=function()return clock end})
         m:set_enabled(true);assert(m:queue(1))
         clock=clock+1;m:update(view);assert(m:status()=='Loading '..catalogue[1].name,m:status())
         for _=1,30 do clock=clock+1;m:update(view)end
@@ -133,11 +133,11 @@ do
         local ffi=require('ffi')
         local manager,rows,ep_rows,registry,generations,units,unit,definition=
             0x72000000,0x73000000,0x74000000,0x75000000,0x76000000,0x77000000,0x78000000,0x79000000
-        ptr(G+0x2ce18e8,manager);put(manager+0x18,le(1,4));ptr(manager+0x40,ep_rows)
+        ptr(G+0x2ec4b68,manager);put(manager+0x18,le(1,4));ptr(manager+0x40,ep_rows)
         ptr(ep_rows,EP);ptr(manager+0x50,rows)
-        local inv={at=rows,bytes=le(101,4)..le(102,4)..le(103,4)..le(0xFFFFFFFF,4)..le(0,8)..le(0,4)..le(1,4)..le(0,8)..le(0,8)}
+        local inv={at=rows,bytes=le(101,4)..le(102,4)..le(103,4)..le(0xFFFFFFFF,4)..le(0,8)..le(0,4)..le(0,4)..le(0,4)..le(1,4)..le(0,8)..le(0,8)}
         mem[#mem+1]=inv
-        ptr(E+0x1ab76f8,registry);put(registry+0x98,le(2,4));ptr(registry+0xA0,generations)
+        ptr(E+0x1ac08b8,registry);put(registry+0x98,le(2,4));ptr(registry+0xA0,generations)
         ptr(registry+0x88,units);put(generations+1,'\0');ptr(units+8,unit);put(unit+8,le(1,4))
         put(definition,string.rep('\0',16))
         local next_eid,selections=110,0
@@ -159,24 +159,24 @@ do
             assert(commits==0,'Reinforcement record committed before spawning')
             next_eid=next_eid+1;result[0]=next_eid
             local actual=ffi.new('uint64_t[1]',id);assert(ffi.string(actual,8)==rawhex(target.type))
-            put(W+0xf349e0+next_eid*24,rawhex(target.type)..le(next_eid,4)..le(1,4)..le(0,4)..le(1,4))
+            put(W+0xf998d8+next_eid*24,rawhex(target.type)..le(next_eid,4)..le(1,4)..le(0,4)..le(1,4))
         end
-        local offsets={[1]=0,[2]=4,[3]=8,[6]=12}
+        local offsets={[1]=0,[2]=4,[3]=8,[8]=12}
         local net,mission,wielder,hand=0x7B000000,0x7C000000,0x7D000000,0x7E000000
-        ptr(G+0x2E38228,net);ptr(G+0x2E38188,mission)
+        ptr(G+0x301C190,net);ptr(G+0x301C0E8,mission)
         put(net+0xB398,'hostpeer');put(net+0xB3A8,'hostpeer')
-        put(mission,'hostpeer'..string.rep('X',16));put(mission+0x2D800,le(1,4))
-        ptr(G+0x2CE1FD0,wielder);put(wielder+0x1C,le(1,4));ptr(wielder+0x48,ep_rows);ptr(wielder+0x60,hand)
+        put(mission,'hostpeer'..string.rep('X',16));put(mission+0x2ED00,le(1,4))
+        ptr(G+0x2EC4850,wielder);put(wielder+0x1C,le(1,4));ptr(wielder+0x48,ep_rows);ptr(wielder+0x60,hand)
         put(wielder+0x20,le(1,4))
         local held={at=hand,bytes=le(101,4)..string.rep('\0',0x1d0-4)};mem[#mem+1]=held
         local body=unit+0x1000
-        put(body+8,le(RENDER,4));put(PM+0x53dcd0,le(AV,4))
+        put(body+8,le(RENDER,4));put(PM+0x53dcd8,le(AV,4))
         local parent={at=unit+0x1d0,bytes=le(0,8)};mem[#mem+1]=parent
-        local wieldable=0x7f000000;ptr(G+0x2ce1f88,wieldable);ptr(wieldable+0x40,wieldable+256)
+        local wieldable=0x7f000000;ptr(G+0x2ec5230,wieldable);ptr(wieldable+0x40,wieldable+256)
         put(wieldable+260,le(AV,4))
         local removed,removed_count,unissued={},0,nil
         for id=101,103 do
-            put(W+0xf349e0+id*24,rawhex('123450000000abcd')..le(id,4)..le(id+10,4)..le(0,4)..le(1,4))
+            put(W+0xf998d8+id*24,rawhex('123450000000abcd')..le(id,4)..le(id+10,4)..le(0,4)..le(1,4))
         end
         fakes.SUPPORT_REMOVE=function(world,id)
             if unissued then
@@ -188,7 +188,7 @@ do
         end
         fakes.SUPPORT_FLOOR_REMOVE=function(world,at,flags)
             assert(number(world)==W and flags==0)
-            local id=(number(at)-W-0xf349e0)/24
+            local id=(number(at)-W-0xf998d8)/24
             assert(not removed[id])
             if id==101 then
                 assert(held.bytes:sub(1,4)==le(next_eid,4) and parent.bytes==le(body,8))
@@ -196,26 +196,26 @@ do
             end
         end
         fakes.SUPPORT_PLAYER_SELECT=function(controller,slot)
-            assert(number(controller)==PM+0x53dcd0 and slot==1)
+            assert(number(controller)==PM+0x53dcd8 and slot==1)
         end
         local notifications=0
         fakes.SUPPORT_PUBLISH_EQUIP=function(to,avatar,id,slot)
-            assert(to==-2 and avatar==AV and id==next_eid and slot~=6);notifications=notifications+1
+            assert(to==-2 and avatar==AV and id==next_eid and slot~=8);notifications=notifications+1
         end
         fakes.SUPPORT_EQUIP=function(im,avatar,eid,slot,flag)
-            assert(number(im)==manager and avatar==AV and eid==next_eid and flag==(slot==6 and 0 or 4) and commits==1)
+            assert(number(im)==manager and avatar==AV and eid==next_eid and flag==(slot==8 and 0 or 4) and commits==1)
             local off=offsets[slot];inv.bytes=inv.bytes:sub(1,off)..le(eid,4)..inv.bytes:sub(off+5)
         end
         fakes.SUPPORT_SELECT=function(im,avatar,slot)
             assert(number(im)==manager and avatar==AV and slot==1);selections=selections+1
         end
-        dio.hashmap=function(at,id)if at==W+0xf1c978 then
+        dio.hashmap=function(at,id)if at==W+0xf81870 then
             if removed[id] then return nil,'Hash map entry is absent' end
             return id end return 0 end
         menu.is_open=function()return true end
         local editing=dofile('src/spawner/support_weapons.lua').new({io=dio,load=mod.require,catalogue=catalogue,scene=4,
             anchor={x=450,y=0,z=0,facing_x=1,facing_y=0,radius=1,vertical=1},globals={DBFMCM=menu},
-            optional_guards={[0x4D4190]=true},now=function()return clock end,observe=function()return view end})
+            optional_guards={[0x4F9A70]=true},now=function()return clock end,observe=function()return view end})
         ledger.bytes=string.rep(EMPTY..le(0,8),8);resident=false
         for i,slot in ipairs({1,2,3,6}) do
             local kind=({1,3,2,6})[i]
@@ -240,14 +240,14 @@ do
                 elseif slot==3 then
                     -- The old ID points to a new UNIT generation; never remove it.
                     for _,v in ipairs(mem) do
-                        if v.at==W+0xf349e0+old*24 then v.bytes=v.bytes:sub(1,12)..le(500,4)..v.bytes:sub(17) end
+                        if v.at==W+0xf998d8+old*24 then v.bytes=v.bytes:sub(1,12)..le(500,4)..v.bytes:sub(17) end
                     end
                 end
                 if slot~=3 then removed[old]=true end
                 clock=clock+1;editing:update(view);assert(swap.complete,swap.error)
                 assert(removed_count==1)
             end
-            local pos=offsets[slot]
+            local pos=offsets[slot==6 and 8 or slot]
             assert(inv.bytes==before:sub(1,pos)..le(next_eid,4)..before:sub(pos+5))
             assert(not pcall(editing.replace_loadout_item,editing,view,slot,target,old))
         end
@@ -261,10 +261,11 @@ do
         assert(removed[unissued] and held.bytes:sub(1,4)==le(previous,4))
         unissued=nil
         assert(selections==1 and notifications==3 and requests==3)
-        -- Equip the three hidden guns via the normal Spawner queue. Their native
+        -- Equip the unreleased guns via the normal Spawner queue. Their native
         -- slot and in-hand selection must agree, including the sidearm slot.
+        -- (The LAS-22 Shear is released and is an ordinary primary: not a Spawner extra.)
         local hidden=dofile('src/loadout_catalogue.lua').hidden
-        assert(#hidden==3)
+        assert(#hidden==2)
         menu.is_open=function()return false end
         local equipped
         fakes.SUPPORT_EQUIP=function(_,avatar,eid,slot)
@@ -273,7 +274,7 @@ do
         end
         fakes.SUPPORT_SELECT=function(_,avatar,slot)
             assert(avatar==AV and slot==equipped)
-            inv.bytes=inv.bytes:sub(1,28)..le(slot,4)..inv.bytes:sub(33)
+            inv.bytes=inv.bytes:sub(1,36)..le(slot,4)..inv.bytes:sub(41)
             held.bytes=le(next_eid,4)
         end
         for _,gun in ipairs(hidden) do
@@ -284,7 +285,7 @@ do
             DBFMCM=menu
             local at
             for i,name in ipairs(sp:choices()) do if name==gun.name then at=i end end
-            assert(at and at>38 and #sp:choices()==41)
+            assert(at and at>38 and #sp:choices()==40)
             sp:set_enabled(true)
             target,modifiers,commits=gun,nil,0
             equipped=gun.kind==1 and 1 or 2
@@ -312,9 +313,13 @@ do
     local function set(at,b)for i=1,#b do mem[at+i-1]=b:byte(i)end end
     local function get(at,n)local t={}for i=0,n-1 do t[#t+1]=string.char(mem[at+i]or 0)end;return table.concat(t)end
     local me=0xD12345;local rec=MIS;local pay=rec+0x38
-    set(G+0x2E38228,le(NET,8));set(NET+0xB398,le(me,4));set(G+0x2E38188,le(MIS,8));set(MIS+0x2D800,le(1,4))
+    set(G+0x301C190,le(NET,8));set(NET+0xB398,le(me,4));set(G+0x301C0E8,le(MIS,8));set(MIS+0x2ED00,le(1,4))
     set(rec,le(me,4));set(rec+8,'mission1');set(pay+0x788,le(2,4))
     set(pay+0x188,Slot.entry(127));set(pay+0x188+0x30,Slot.entry(139))
+    -- live stratagem definitions {kind, id} by kind (game+0x3367E90)
+    local DEF=0x70000000
+    local function define(kind,id)set(G+0x3367E90+kind*8,le(DEF+kind*0x100,8));set(DEF+kind*0x100,le(kind,4)..le(id,4))end
+    for kind,id in pairs({[60]=73468749,[139]=1001,[58]=3078242205,[137]=1002,[140]=1003,[57]=3183339606})do define(kind,id)end
     local solo=true
     local function setpm()set(PM+0x70,le(solo and 1 or 2,4))end;setpm()
     local fio={module=function()return G end,read=function(at,n)return get(at,n)end}
@@ -322,7 +327,7 @@ do
     local view={can_start=true,base={pm=PM,world=W}}
     local loaded,queued=false,nil
     local support={loaded=function(_,i,w)return loaded and w==W end,queue=function(_,i,d)queued={i,d};return true end,status=function()return'Loading fixture'end}
-    local list={{name='Orbital Railcannon',kind=60},{name='Orbital Strike',kind=139},{name='RS-422 Railgun',kind=58,item=3078242205}}
+    local list={{name='Orbital Railcannon',kind=60},{name='Orbital Strike',kind=139,id=1001},{name='RS-422 Railgun',kind=58,id=3078242205,item=3078242205}}
     local slot=Slot.new({io=fio,observe=function()return view end,support=support,items={[3078242205]=7},stratagems=list,
         write=function(at,b)writes=writes+1;set(at,b);return true end})
     assert(slot:queue(1));slot:update(false);assert(writes==0,'wrote while disabled')
@@ -360,6 +365,12 @@ do
         assert(get(pay+0x188+index*0x30,4)==le(list[index].kind,4))
         assert(writes==start+2*(index-3))
     end
+    -- a stale kind (Hover Pack at its 26251122 kind 57, now Gas Mortar Sentry) refuses and writes nothing
+    set(rec+8,'mission4')
+    slot=Slot.new({io=fio,observe=function()return view end,support=support,items={},
+        stratagems={{name='Hover Pack',kind=57,id=73468749}},write=function()error('no write')end})
+    assert(slot:queue(1));slot:update(true)
+    assert(slot:status()=='Hover Pack: stratagem kind 57 holds id 3183339606 on this game build, not 73468749; not added',slot:status())
     -- co-op refused
     set(rec+8,'mission3');solo=false;setpm()
     slot=Slot.new({io=fio,observe=function()return view end,support=support,items={},stratagems=list,write=function()error('no write')end})
@@ -434,8 +445,10 @@ for _,section in ipairs(page.controls) do
 end
 assert(table.concat(groups,',')=='Eagles,Orbitals,Weapons,Backpacks,Turrets,Deployables')
 assert(total==#rows and total==102 and closed==total+1)
-for _,kind in ipairs({137,57,69,140,12,108,28}) do assert(seen[kind]) end
-for _,kind in ipairs({7,51,119,127,149}) do assert(not seen[kind]) end
+-- 26926980 kinds (by enum: Jumppack, Hoverpack, TurretMachinegun, TurretAutocannon, MineDeployer_AntiTank, DropoffFrv,
+-- SniperRifleDuo; not offered: ExtractionBeacon, EagleRearm, DropoffSEAFSquad, ReinforcementBeacon, SOSBeacon)
+for _,kind in ipairs({149,60,73,152,12,116,30}) do assert(seen[kind],kind) end
+for _,kind in ipairs({7,54,128,136,163}) do assert(not seen[kind],kind) end
 local add=byid.spawner_stratagem_backpacks_section.children[2]
 -- a refusal reaches the menu: MCM shows a string result as the notice and drops a second value
 function fake:queue()return false,'A support request is already pending'end

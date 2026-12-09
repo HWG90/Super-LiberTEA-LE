@@ -1,64 +1,64 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "regions": {
     "vector_pool_witness": {
-      "entry": "0x9f930",
-      "end": "0x9fa95",
-      "sha256": "624f98c056aadc65339cc5f5da78f597ca9336fc456f6435cc908ec220757ec0",
+      "entry": "0x9f8b0",
+      "end": "0x9fa15",
+      "sha256": "0312a70d39c6afe6d98bc517b9d596b30a04eafeef9f7dd9f350f1c6ca8765cd",
       "same_in_both_captures": true
     },
     "vector_format_witness": {
-      "entry": "0x70570",
-      "end": "0x705cd",
-      "sha256": "a3c15afb3341af724ded95fb7b97015c5fe239c609d0f1a8f1e947e50783896b",
+      "entry": "0x705e0",
+      "end": "0x7063d",
+      "sha256": "71e52c91e0e37dddfe15878cb9afb6d6513c309197e931e57ce52e8384ce398e",
       "same_in_both_captures": true
     },
     "vector2_witness": {
-      "entry": "0x41a090",
-      "end": "0x41e5e4",
-      "sha256": "be34ec4a7453e4056340fab082065f7b61304ad1665355f51f01436176fc0cd3",
+      "entry": "0x41b5c0",
+      "end": "0x41fb24",
+      "sha256": "b2b989335dd8d59349dd966d7bc233a2e4847d4cae3857b1a71b708a1db16b8b",
       "same_in_both_captures": true
     },
     "temp_count_witness": {
-      "entry": "0x48f370",
-      "end": "0x48f3c5",
-      "sha256": "7472318ae96eb6976782234b405cb0f6b734a24d504eadf0835a345b0201ae4d"
+      "entry": "0x490bb0",
+      "end": "0x490c05",
+      "sha256": "9839bc96c069542b0824650b53a43179b6b49711cbc55b56326f5da5f659565e"
     },
     "temp_set_witness": {
-      "entry": "0x48f480",
-      "end": "0x48f511",
-      "sha256": "bb8329b7d228d8938a0e7fd6dea7a834d9d484259da6283c0b5a7e5c1b2441a9"
+      "entry": "0x490cc0",
+      "end": "0x490d51",
+      "sha256": "f8242fca10ca331257e6674cf5e33e4ec60d884588fa663128d1f2f7723be514"
     },
     "temp_cleanup_witness": {
-      "entry": "0x4f0470",
-      "end": "0x4f0596",
+      "entry": "0x4f2110",
+      "end": "0x4f2236",
       "sha256": "d8192347a1108f9ad277c043161d3dca039386e580542161748a237761d1931c"
     },
     "temp_overflow_clear_witness": {
-      "entry": "0x4f07a0",
-      "end": "0x4f080e",
+      "entry": "0x4f2440",
+      "end": "0x4f24ae",
       "sha256": "b76146db36b47f17d4adfa5dfc94c3f809441cfaa3c8a2730d088227ec3c9236"
     },
     "temp_allocator_witness": {
-      "entry": "0x6021b0",
-      "end": "0x60226e",
+      "entry": "0x6045a0",
+      "end": "0x60465e",
       "sha256": "f2caf1d762155fbeaf480fac7418716fbea2b0c78a3d84af4a1aa37d00f915a8"
     },
     "temp_deallocator_witness": {
-      "entry": "0x602270",
-      "end": "0x6022cb",
-      "sha256": "cbf6c2f9d94e5dd2ab5a1580172fb13dcb84a04fdb2c4c9e3c2bae206329f2dd"
+      "entry": "0x604660",
+      "end": "0x6046ba",
+      "sha256": "e726c1561c5b1d41b3e4972d8fcfb2b7e6f6301a7e463be63245bbf8a6e7a5d9"
     },
     "temp_size_witness": {
-      "entry": "0x4f9e10",
-      "end": "0x4f9e1b",
+      "entry": "0x4fbac0",
+      "end": "0x4fbacb",
       "sha256": "bf51ce75e00dd531d0416ef221d18c65d6a6cbb4b651ce1624897eaf246a4156"
     },
     "temp_array_resize_witness": {
-      "entry": "0x2878c0",
-      "end": "0x287948",
-      "sha256": "5bfe4f22257f2f0d1aa468c266db50c73ca8634b6628de2931cce337953178bf"
+      "entry": "0x287a30",
+      "end": "0x287ab8",
+      "sha256": "5ceb6486f9e30e5f23256bd497ecdc2e7bdb8e7385b8b708daa773a4850f9335"
     }
   },
   "layout": {
@@ -67,41 +67,41 @@
     "x_offset": 4,
     "y_offset": 8
   },
-  "native_temporary_allocator_rva": "0x9f930",
-  "float_formatter_rva": "0x70570",
+  "native_temporary_allocator_rva": "0x9f8b0",
+  "float_formatter_rva": "0x705e0",
   "normalization_threshold": 0.0001,
   "registration_scope": "26 exposed Vector2 functions, module and registry metadata, basic lightuserdata operators and first-character member lookup; other native vector types and boxes remain unported",
   "live_validation": "../live-load/2026-10-24/LIVE-VECTOR2-VALIDATION.json",
   "live_index_helpers": {
     "file": "../live-load/2026-10-24/vector2-index-live.bin",
-    "entry": "0x419d10",
-    "end": "0x41a090",
+    "entry": "0x41b240",
+    "end": "0x41b5c0",
     "sha256": "7dde742c3e3d463fe1c4fa16b89e9db06e2e3a746905ce31f11d1659a7f91d10",
     "capture_batch": 794,
     "reason": "These bytes were absent in the earlier capture; read from the real game after exercising the indexed member paths."
   },
   "intentional_input_boundary": "Named element/set_element reject indexes outside 1 and 2 rather than reproduce original unchecked out-of-bounds memory access.",
   "temporary_pool": {
-    "count_callback_rva": "0x48f370",
-    "set_callback_rva": "0x48f480",
+    "count_callback_rva": "0x490bb0",
+    "set_callback_rva": "0x490cc0",
     "frame_cleanup_prefix": [
-      "0x4f0470",
-      "0x4f0596"
+      "0x4f2110",
+      "0x4f2236"
     ],
     "ring_size": 1048576,
-    "overflow": "Guarded original pure-native page cleanup at 0x4f0850; owning allocator vtable and methods checked, pages preflighted before releasing.",
+    "overflow": "Guarded original pure-native page cleanup at 0x4f24f0; owning allocator vtable and methods checked, pages preflighted before releasing.",
     "invalid_checkpoints": "Only aligned values no greater than the current native byte count are accepted; original unchecked out-of-range cursor writes are not reproduced.",
     "allocator": {
-      "vtable_rva": "0x172b320",
-      "allocate_rva": "0x6021b0",
-      "release_rva": "0x602270",
-      "size_rva": "0x4f9e10",
-      "array_resize_rva": "0x2878c0",
+      "vtable_rva": "0x1733a40",
+      "allocate_rva": "0x6045a0",
+      "release_rva": "0x604660",
+      "size_rva": "0x4fbac0",
+      "array_resize_rva": "0x287a30",
       "inline_owner_offset": 8,
       "count_offset": "0x100128",
       "array_offset": "0x100130",
       "overflow_cursor_offset": "0x100140"
     }
   },
-  "regions_note": "26568081: entry/end moved by the verified per-function deltas (rewrite_literals.ranges); sha256 from the 26568081 capture"
+  "regions_note": "26926980: entry/end moved by the verified per-function deltas (rewrite_literals.ranges); sha256 from the 26926980 capture"
 }

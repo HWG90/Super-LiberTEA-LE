@@ -83,7 +83,9 @@ local function fixture()
     end,function_address=function()return f.bad_binding and exe or exe+0x4128E0 end,
         handle_ref=function(handle)return handle.ref end,world_address=function(world)return world.native end}
     f.deps={memory=memory,clock=function()return f.time end,fallback_ready=function()return not f.fallback_unready end,
-        full_body=function()return f.full_body==true end,hide_torso=function()return f.hide_torso==true end}
+        full_body=function()return f.full_body==true end,hide_torso=function()return f.hide_torso==true end,
+        show_torso=function()return f.show_torso==true end,
+        seated_head=function()return f.seated_head==true end}
     f.manager=Head.new(f.backend,nil,sr,f.deps)
     function f:mask(mesh)return self.bytes[mesh+0xDC]end
     function f:update()return self.manager:update(self.controller)end
@@ -469,6 +471,37 @@ test('backpack restores when first person stops and foreign attachments are refu
     assert(f:update());equal(f:mask(pack.meshes[1]),255)
 end)
 
+test('a seated interaction keeps the head hidden only when the seated head camera is on',function()
+    local f=fixture();assert(f:update());equal(f:mask(f.head.meshes[1]),254)
+    f.snapshot.camera_kind=4;f.snapshot.seated=true;f.snapshot.safe=false
+    f.snapshot.weapon_transition=false;f.snapshot.head_camera_transition=false
+    assert(f:update());equal(f:mask(f.head.meshes[1]),255)
+    f.seated_head=true;assert(f:update());equal(f:mask(f.head.meshes[1]),254)
+    f.fallback_unready=true;assert(f:update());equal(f:mask(f.head.meshes[1]),255)
+end)
+test('show torso keeps only the torso drawn and follows the option both ways',function()
+    local f=fixture();local torso=f:garment(4,2,0);local shoulder=f:garment(5,8,0)
+    assert(f:update());equal(f:mask(torso.meshes[1]),254);equal(f:mask(shoulder.meshes[1]),254)
+    -- The torso appears only after the rig-less, action-free state has been steady for 0.6 s.
+    f.snapshot.controller_bytes=string.rep('\0',6)
+    f.show_torso=true;assert(f:update());equal(f:mask(torso.meshes[1]),254)
+    f.time=f.time+.7;assert(f:update())
+    equal(f:mask(torso.meshes[1]),255);equal(f:mask(shoulder.meshes[1]),254);equal(f:mask(f.head.meshes[1]),254)
+    -- A swap (action mask 2) hides it at once; it returns 0.6 s after the swap ends.
+    f.snapshot.controller_bytes='\2\0\0\0\0\0';assert(f:update());equal(f:mask(torso.meshes[1]),254)
+    f.snapshot.controller_bytes=string.rep('\0',6);assert(f:update());equal(f:mask(torso.meshes[1]),254)
+    f.time=f.time+.7;assert(f:update());equal(f:mask(torso.meshes[1]),255)
+    equal(f.manager:result().hidden_torso,0)
+    f.show_torso=false;assert(f:update());equal(f:mask(torso.meshes[1]),254)
+    -- With the first-person rig up (native request) the torso is hidden whatever the option says.
+    f.show_torso=true;assert(f:update());f.time=f.time+.7;assert(f:update());equal(f:mask(torso.meshes[1]),255)
+    f.snapshot.camera_kind=6;assert(f:update());equal(f:mask(torso.meshes[1]),254)
+    f.time=f.time+1;assert(f:update());equal(f:mask(torso.meshes[1]),254)
+    f.snapshot.camera_kind=4;assert(f:update());equal(f:mask(torso.meshes[1]),254)
+    f.time=f.time+.7;assert(f:update());equal(f:mask(torso.meshes[1]),255)
+    f.show_torso=true;assert(f:update());f.controller.enabled=false;assert(f:update())
+    equal(f:mask(torso.meshes[1]),255);equal(f:mask(f.head.meshes[1]),255)
+end)
 test('Fird full body keeps torso shoulder armour and backpack visible across mode changes',function()
     local f=fixture();local torso=f:garment(4,2,0);local shoulder=f:garment(5,8,0)
     local pack=f:unit(20,{255},f.body.object);f.allowed[pack.handle]=true

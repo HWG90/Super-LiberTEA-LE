@@ -45,24 +45,24 @@ struct Fixture {
     NADS_Config c{};uint64_t controller=0,descriptor=0,registry=0,gens=0,objects=0,api=0;
     Setter calls[2]{};
     Fixture() {
-        c.size=sizeof c;c.abi=1;c.game=allocate(0x3382000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x29fe000);
-        fake_image(c.game,0x6af322c1,0x3382000);fake_image(c.exe,0x6af2d5e6,0x29fe000);
+        c.size=sizeof c;c.abi=1;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
+        fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
         // Independent literal captured 48-byte prefixes, not generated from PREFIX.
-        literal(c.exe+0x1f25e0,"48895c24084889742410574883ec20498bf08bfa8bd9e8d5e0eaff4c8b5018b801000000f0410fc182380017008bc04c");
-        literal(c.exe+0x1f2740,"48895c24084889742410574883ec20498bf08bfa8bd9e875dfeaff4c8b5018b801000000f0410fc182380017008bc04c");
+        literal(c.exe+0x1f23d0,"48895c240848896c24104889742418574883ec20498be88bf28bf9e860e2eaff488bc8488bd84c8b0841ff91e8000000");
+        literal(c.exe+0x1f2550,"48895c240848896c24104889742418574883ec20498be88bf28bf9e8e0e0eaff488bc8488bd84c8b0841ff91e8000000");
         c.context=allocate(0x3000);c.avatar_owner=allocate(0x540000);controller=allocate(0x1000);descriptor=allocate(0x1000);
         c.avatar_index=0;c.avatar=0x333;c.weapon=0x444;c.body=0x222;c.viewmodel=0x400003;c.duration_ms=100;
-        put<uint64_t>(c.game+0x2e287d0,c.context);put<uint64_t>(c.game+0x2ce1ee0,c.avatar_owner);
-        put<uint64_t>(c.game+0x2e381a8,controller);put<uint64_t>(c.context,allocate(0x1000));
+        put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.game+0x2ec5180,c.avatar_owner);
+        put<uint64_t>(c.game+0x301c108,controller);put<uint64_t>(c.context,allocate(0x1000));
         put<uint32_t>(c.avatar_owner+0x6C,1);put<uint64_t>(c.avatar_owner+0x110,descriptor);
         put<uint32_t>(descriptor+8,c.avatar);put<uint32_t>(descriptor+12,c.body);
-        put<uint32_t>(c.avatar_owner+0x53e9c0,c.viewmodel);
+        put<uint32_t>(c.avatar_owner+0x53e9f8,c.viewmodel);
         registry=allocate(0x1000);gens=allocate(0x1000);objects=allocate(0x1000);
-        put<uint64_t>(c.exe+0x1ab76f8,registry);put<uint32_t>(registry+0x98,16);
+        put<uint64_t>(c.exe+0x1ac08b8,registry);put<uint32_t>(registry+0x98,16);
         put<uint64_t>(registry+0xA0,gens);put<uint8_t>(gens+3,1);put<uint64_t>(registry+0x88,objects);
         put<uint64_t>(objects+3*8,allocate(0x1000));
         uint64_t root=allocate(0x1000);api=allocate(0x1000);
-        put<uint64_t>(c.game+0x2ce14c8,root);put<uint64_t>(root+0x18,api);
+        put<uint64_t>(c.game+0x2ec46e0,root);put<uint64_t>(root+0x18,api);
         fixture_targets[0]=synthetic_position;fixture_targets[1]=synthetic_rotation;
         put<uint64_t>(api+0x38,reinterpret_cast<uint64_t>(synthetic_position));
         put<uint64_t>(api+0x48,reinterpret_cast<uint64_t>(synthetic_rotation));
@@ -72,7 +72,7 @@ struct Fixture {
         put<uint32_t>(c.context+0x1F8,0);put<uint32_t>(c.context+0x1FC,1);
         put<uint32_t>(c.context+0x200,4);put<uint32_t>(c.context+0x204,c.avatar);
         c.request=c.context+0x200+0xE8;
-        put<uint8_t>(c.avatar_owner+0x53e88e,0);std::memset(reinterpret_cast<void*>(controller),0,6);
+        put<uint8_t>(c.avatar_owner+0x53e8c6,0);std::memset(reinterpret_cast<void*>(controller),0,6);
     }
     void fpv() {
         put<uint32_t>(c.context+0x1FC,2);put<uint32_t>(c.request,6);
@@ -88,8 +88,8 @@ int main() {
     uint8_t code_before[2][64]{};CHECK(read(reinterpret_cast<uint64_t>(synthetic_position),code_before[0],64));
     CHECK(read(reinterpret_cast<uint64_t>(synthetic_rotation),code_before[1],64));
     CHECK(NADS_Begin(nullptr)==0);auto bad=f.c;bad.duration_ms=10501;CHECK(NADS_Begin(&bad)==0);
-    put<uint8_t>(f.c.exe+0x1f25e0,0);CHECK(NADS_Validate(&f.c)==0 && NADS_Error()==CODE_MISMATCH);
-    CHECK(!f.begin());literal(f.c.exe+0x1f25e0,PREFIX[0]);
+    put<uint8_t>(f.c.exe+0x1f23d0,0);CHECK(NADS_Validate(&f.c)==0 && NADS_Error()==CODE_MISMATCH);
+    CHECK(!f.begin());literal(f.c.exe+0x1f23d0,PREFIX[0]);
     fixture_slot_readonly=true;CHECK(NADS_Validate(&f.c)==0 && NADS_Error()==SLOT_NOT_WRITABLE);
     CHECK(!f.begin() && fixture_cas_calls==0);fixture_slot_readonly=false;
     uint32_t bits[4]={0x80000000,0x7FC12345,0x7F800000,0x00000001};const float* pose=reinterpret_cast<const float*>(bits);
@@ -100,7 +100,7 @@ int main() {
     f.calls[0](f.c.viewmodel,1,pose);f.calls[1](f.c.viewmodel+1,0,pose);CHECK(actual_calls==initial+2);
     Setter cached=reinterpret_cast<Setter>(callback(0));cached(f.c.viewmodel,0,pose);CHECK(actual_calls==initial+3);
     CHECK(actual_pose==pose && std::memcmp(actual_bits,bits,16)==0);
-    put<uint8_t>(f.c.avatar_owner+0x53e88e,1);f.calls[0](f.c.viewmodel,0,pose);
+    put<uint8_t>(f.c.avatar_owner+0x53e8c6,1);f.calls[0](f.c.viewmodel,0,pose);
     CHECK(actual_calls==initial+4 && NADS_ReadStats(&stats)==1 && stats.armed==0);
     f.normal();CHECK(!f.begin() && NADS_Error()==BUSY);CHECK(NADS_End()==1);
     CHECK(NADS_ReadStats(&stats)==1 && stats.installed==0 && reserved.load()==0);

@@ -195,7 +195,6 @@ for _, defect in ipairs({
     "pe_short",
     "pe_magic",
     "machine",
-    "timestamp",
     "optional_magic",
     "image_size",
     "no_execute",
@@ -221,12 +220,10 @@ for _, defect in ipairs({
         f:put(base + 0x100, "BAD!")
     elseif defect == "machine" then
         f:uint(base + 0x104, 0x14c, 2)
-    elseif defect == "timestamp" then
-        f:uint(base + 0x108, Build.modules.exe.timestamp + 1)
     elseif defect == "optional_magic" then
         f:uint(base + 0x118, 0x10b, 2)
     elseif defect == "image_size" then
-        f:uint(base + 0x150, Build.modules.exe.image_size - 4096)
+        f:uint(base + 0x150, Build.calls.unit_alive.rva)
     elseif defect == "no_execute" then
         f.executable = false
     elseif defect == "head_short" then
@@ -266,8 +263,12 @@ do
     f.bases.exe = 2 ^ 47
     eq(f.native:call("unit_alive", 77), nil)
     local g = fixture()
-    g:uint(g.bases.game + 0x108, Build.modules.game.timestamp + 1)
-    eq(g.native:call("reloading", 0x65000000, 123), nil, "Game.dll getter also requires exact module identity")
+    g:uint(g.bases.game + 0x104, 0x14c, 2)
+    eq(g.native:call("reloading", 0x65000000, 123), nil, "Game.dll getter also requires the x64 module identity")
+    local stamped = fixture()
+    stamped:uint(stamped.bases.exe + 0x108, Build.modules.exe.timestamp + 1)
+    stamped:uint(stamped.bases.game + 0x108, Build.modules.game.timestamp + 1)
+    eq(stamped.native:call("unit_alive", 77), true, "no build stamp: a different PE timestamp alone is not refused")
     local outside = fixture()
     outside.native.specs.unit_alive.rva = Build.modules.exe.image_size
     eq(outside.native:call("unit_alive", 77), nil, "target bounds precede executable/bind")
@@ -350,7 +351,7 @@ do
         "explicit node does not resolve or consume a semantic hash"
     )
     eq(table.concat(f.calls, ","), "unit_alive,unit_world_position,camera_world_to_screen")
-    eq(Build.numbers.avatar_viewmodel_offset, 0x10c0)
+    eq(Build.numbers.avatar_viewmodel_offset, 0x10f8)
     eq(Build.numbers.camera_queue_head, 0x1f8)
     eq(Build.numbers.camera_queue_tail, 0x1fc)
 end
@@ -370,9 +371,9 @@ end
 -- witness: they changed from old CC padding in the same pinned executable.
 do
     local live = {
-        unit_alive = "4883ec28e857b9eaff4885c00f95c04883c428c3",
-        unit_world_position = "40534883ec204863dae872d6eaff488bc84c8b0041ff90e8000000488bcb48c1e1064883c130488b40284803c14883c4205bc3",
-        unit_world_pose = "40534883ec204863dae8e2d5eaff488bc84c8b0041ff90e8000000488bcb48c1e10648034828488bc14883c4205bc3",
+        unit_alive = "4883ec28e857baeaff4885c00f95c04883c428c3",
+        unit_world_position = "40534883ec204863dae872d7eaff488bc84c8b0041ff90e8000000488bcb48c1e1064883c130488b40284803c14883c4205bc3",
+        unit_world_pose = "40534883ec204863dae8e2d6eaff488bc84c8b0041ff90e8000000488bcb48c1e10648034828488bc14883c4205bc3",
     }
     for name, head in pairs(live) do
         eq(Build.calls[name].head, head, "current live semantic getter witness")

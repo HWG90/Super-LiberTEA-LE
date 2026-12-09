@@ -70,16 +70,16 @@ static uint64_t fixture_depth_frame=0;
 static uint64_t fixture_depth_mutation=0;
 static uint8_t fixture_depth_mutation_byte=0;
 #endif
-static constexpr uint32_t POSITION=0x1f25e0,ROTATION=0x1f2740,BRANCH_ROTATION=0x1f2660,LOCAL_POSITION=0x1f2310;
-static constexpr uint32_t CALLS[2]={0x111a809,0x111a829};
-static constexpr uint32_t RIG_CALL=0x111a460,ROTATION_CALL=0x111b11b,OBSERVE_CALL=0x1119a81,GRAPH_GETTER=0x28d3c0,RIG_NODE=5;
+static constexpr uint32_t POSITION=0x1f23d0,ROTATION=0x1f2550,BRANCH_ROTATION=0x1f2470,LOCAL_POSITION=0x1f2100;
+static constexpr uint32_t CALLS[2]={0x129d615,0x129d635};
+static constexpr uint32_t RIG_CALL=0x129d26c,ROTATION_CALL=0x129df3b,OBSERVE_CALL=0x129c881,GRAPH_GETTER=0x28d540,RIG_NODE=5;
 static constexpr uint32_t API_OFFSETS[SLOT_COUNT]={0x38,0x48,0x40,0};
 static constexpr uint32_t WRAPPERS[SLOT_COUNT]={POSITION,ROTATION,BRANCH_ROTATION,LOCAL_POSITION};
 static constexpr const char* PREFIX[SLOT_COUNT]={
-    "48895c24084889742410574883ec20498bf08bfa8bd9e8d5e0eaff4c8b5018b801000000f0410fc182380017008bc04c",
-    "48895c24084889742410574883ec20498bf08bfa8bd9e875dfeaff4c8b5018b801000000f0410fc182380017008bc04c",
-    "48895c24084889742410574881eca0000000440f29b42490000000498bd84863fae84ae0eaff488bc8488bf04c8b0841",
-    "40534883ec204863dae8b2e3eaff488bc84c8b0041ff90e8000000488bcb48c1e1064883c124488b40204803c14883c4205bc3"};
+    "48895c240848896c24104889742418574883ec20498be88bf28bf9e860e2eaff488bc8488bd84c8b0841ff91e8000000",
+    "48895c240848896c24104889742418574883ec20498be88bf28bf9e8e0e0eaff488bc8488bd84c8b0841ff91e8000000",
+    "48895c24084889742410574881eca0000000440f29b42490000000498bd84863fae8bae1eaff488bc8488bf04c8b0841",
+    "40534883ec204863dae842e5eaff488bc84c8b0041ff90e8000000488bcb48c1e1064883c124488b40204803c14883c4205bc3"};
 enum Error:uint32_t { OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4,
     CODE_MISMATCH=5,API_MISMATCH=6,OWNER_MISMATCH=7,UNIT_MISMATCH=8,PIN_FAILED=9,
     SLOT_NOT_WRITABLE=10,CAS_MISMATCH=11,CAS_FAULT=12,CLEANUP_PENDING=13,SIGHT_NODE_UNAVAILABLE=14,
@@ -87,7 +87,7 @@ enum Error:uint32_t { OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=
 struct DepthProbe {uint64_t buckets=0;uint32_t cap=0,start=0,count=0;uint64_t rows[64]{};};
 struct DepthData {
     uint64_t pool=0,world=0,settings=0,data=0,resource_table=0,resource_row=0,parameters=0,packed=0;
-    uint8_t pool_bytes[0x88]{},data_bytes[0xdc]{},parameter_bytes[16]{},resource_bytes[16]{};
+    uint8_t pool_bytes[0x88]{},data_bytes[0xfc]{},parameter_bytes[16]{},resource_bytes[16]{};
     DepthProbe primary,overrides;float degrees=0,zoom[3]{},coefficient[3]{},near_term[2]{};
 };
 struct DepthState {
@@ -99,7 +99,7 @@ struct DepthState {
 };
 struct DepthObservation {
     uint64_t native_stack=0,generation=0,request=0;uint32_t thread=0;bool ready=false;
-    uint8_t frame[0x20]{};
+    uint8_t frame[0x24]{};
     uint8_t request_state[0x24]{};
 };
 struct CarrierPending {DepthObservation observation;float delta=0;bool ready=false;};
@@ -117,6 +117,10 @@ struct Policy {
     bool authored_ads_rotation=false;
     float rotation[4]{0,0,0,1};
     PresentationPhase::State shared{};float weight=0,target=1,start_weight=0;uint64_t blend_start=0;
+    // Entry guard and trace for rig node 5's rotation (see entry_rotation).
+    bool entry_position_seen=false,steady=false;
+    uint64_t armed_at=0;bool guard_have[2]{},guard_seen=false;uint32_t guarded=0,trace_count=0,guard_still=0;float guard_previous[4]{};
+    NADSE_RotationTraceRow trace[NADSE_ROTATION_TRACE_ROWS]{};
     DepthState depth;
     DepthObservation observation;
     CarrierPending carrier;
@@ -179,7 +183,7 @@ static bool executable(uint64_t at) {
 static bool unit_object(const NADSE_Config& c,uint32_t ref,uint64_t& object) {
     uint64_t registry=0,gens=0,objects=0;uint32_t cap=0;uint8_t generation=0;
     const uint32_t index=ref&0x3fffff;
-    return pointer(c.exe+0x1ab76f8,registry) && value(registry+0x98,cap) && index<cap && cap<=0x400000
+    return pointer(c.exe+0x1ac08b8,registry) && value(registry+0x98,cap) && index<cap && cap<=0x400000
         && pointer(registry+0xA0,gens) && value(gens+index,generation)
         && generation==static_cast<uint8_t>(ref>>22) && pointer(registry+0x88,objects)
         && pointer(objects+static_cast<uint64_t>(index)*8,object);
@@ -189,13 +193,13 @@ static bool ownership(Policy& p,bool entering) {
     uint64_t ctx=0,owner=0,camera=0,controller=0,descriptor=0,object=0,weapon_object=0;
     uint32_t count=0,head=0,tail=0,viewmodel=0;
     uint8_t d[20]{},wd[20]{},flags[24]{},controller_bytes[6]{};uint32_t request[4]{};
-    if(!pointer(c.game+0x2e287d0,ctx) || ctx!=c.context || !pointer(ctx,camera)
-        || !pointer(c.game+0x2ce1ee0,owner) || owner!=c.avatar_owner
-        || !pointer(c.game+0x2e381a8,controller) || !read(controller,controller_bytes,sizeof controller_bytes)
+    if(!pointer(c.game+0x300be00,ctx) || ctx!=c.context || !pointer(ctx,camera)
+        || !pointer(c.game+0x2ec5180,owner) || owner!=c.avatar_owner
+        || !pointer(c.game+0x301c108,controller) || !read(controller,controller_bytes,sizeof controller_bytes)
         || !value(owner+0x6C,count) || count==0 || count>8 || c.avatar_index>=count
         || !pointer(owner+0x110+static_cast<uint64_t>(c.avatar_index)*8,descriptor)
-        || !read(descriptor,d,sizeof d) || !read(owner+0x53e888+static_cast<uint64_t>(c.avatar_index)*0x1240,flags,sizeof flags)
-        || !value(owner+0x53e9c0+static_cast<uint64_t>(c.avatar_index)*0x1240,viewmodel)
+        || !read(descriptor,d,sizeof d) || !read(owner+0x53e8c0+static_cast<uint64_t>(c.avatar_index)*0x1278,flags,sizeof flags)
+        || !value(owner+0x53e9f8+static_cast<uint64_t>(c.avatar_index)*0x1278,viewmodel)
         || viewmodel!=c.viewmodel || !unit_object(c,c.viewmodel,object) || !unit_object(c,c.weapon_unit,weapon_object)
         || !read(c.weapon_descriptor,wd,sizeof wd) || !value(ctx+0x1F8,head) || !value(ctx+0x1FC,tail)
         || head>=32 || tail>=32)return false;
@@ -301,12 +305,12 @@ static bool cas(uint64_t slot,uint64_t expected,uint64_t desired,uint64_t& obser
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool contract(const NADSE_Config& c,Setter (&out)[SLOT_COUNT],uint64_t (&addresses)[SLOT_COUNT]) {
-    if(!image(c.game,0x6af322c1,0x3382000) || !image(c.exe,0x6af2d5e6,0x29fe000))return reject(IMAGE_MISMATCH);
+    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH);
     if(!bytes(c.game+CALLS[0],"41ff5138") || !bytes(c.game+CALLS[1],"41ff5148")
         || !bytes(c.game+RIG_CALL,"41ff5138") || !bytes(c.game+ROTATION_CALL,"41ff5140")
         || !bytes(c.game+OBSERVE_CALL,"41ffd0"))return reject(CODE_MISMATCH);
     uint64_t root=0,api=0;
-    if(!pointer(c.game+0x2ce14c8,root) || !pointer(root+0x18,api))return reject(API_MISMATCH);
+    if(!pointer(c.game+0x2ec46e0,root) || !pointer(root+0x18,api))return reject(API_MISMATCH);
     for(unsigned i=0;i<SLOT_COUNT;++i) {
         addresses[i]=api+API_OFFSETS[i];
         if(!writable_slot(addresses[i],c.exe))return reject(SLOT_NOT_WRITABLE);
@@ -326,7 +330,7 @@ static bool contract(const NADSE_Config& c,Setter (&out)[SLOT_COUNT],uint64_t (&
 static uint64_t callback(unsigned which);
 static bool dispatch_owned(const NADSE_Config& c) {
     uint64_t root=0,api=0;
-    if(!pointer(c.game+0x2ce14c8,root) || !pointer(root+0x18,api))return false;
+    if(!pointer(c.game+0x2ec46e0,root) || !pointer(root+0x18,api))return false;
     for(unsigned i=0;i<SLOT_COUNT;++i) {
         uint64_t current=0;
         if(api+API_OFFSETS[i]!=slots[i] || !slot_read(slots[i],current) || current!=callback(i))return false;
@@ -376,21 +380,21 @@ static bool depth_probe_valid(const DepthProbe& probe) {
     return std::memcmp(rows,probe.rows,probe.count*8)==0;
 }
 static bool depth_data_valid(const Policy& p,const DepthData& d) {
-    uint64_t pool=0,world=0,settings=0,table=0;uint8_t bytes_[0xdc]{};float degrees=0;
-    if(!pointer(p.c.game+0x2ce1ea0,pool) || pool!=d.pool || !pointer(p.c.game+0x2ce41b8,world) || world!=d.world
-        || !pointer(p.c.game+0x2ce1508,settings) || settings!=d.settings
+    uint64_t pool=0,world=0,settings=0,table=0;uint8_t bytes_[0xfc]{};float degrees=0;
+    if(!pointer(p.c.game+0x2ec5140,pool) || pool!=d.pool || !pointer(p.c.game+0x2ec7478,world) || world!=d.world
+        || !pointer(p.c.game+0x2ec4730,settings) || settings!=d.settings
         || !read(pool+0x30,bytes_,sizeof d.pool_bytes) || std::memcmp(bytes_,d.pool_bytes,sizeof d.pool_bytes)
         || !depth_probe_valid(d.primary) || !depth_probe_valid(d.overrides)
         || !read(d.parameters,bytes_,16) || std::memcmp(bytes_,d.parameter_bytes,16)
         || !read(d.data+0x74,bytes_,sizeof d.data_bytes) || std::memcmp(bytes_,d.data_bytes,sizeof d.data_bytes)
-        || !value(settings+0xac488,degrees) || degrees!=d.degrees)return false;
-    if(d.resource_row && (!pointer(world+0xf146a0,table) || table!=d.resource_table
+        || !value(settings+0xae4f8,degrees) || degrees!=d.degrees)return false;
+    if(d.resource_row && (!pointer(world+0xf79580,table) || table!=d.resource_table
         || !read(d.resource_row,bytes_,16) || std::memcmp(bytes_,d.resource_bytes,16)))return false;
     return true;
 }
 static bool depth_data(const Policy& p,DepthData& d,uint32_t& selected) {
-    if(!pointer(p.c.game+0x2ce1ea0,d.pool) || !pointer(p.c.game+0x2ce41b8,d.world)
-        || !pointer(p.c.game+0x2ce1508,d.settings) || !read(d.pool+0x30,d.pool_bytes,sizeof d.pool_bytes))return false;
+    if(!pointer(p.c.game+0x2ec5140,d.pool) || !pointer(p.c.game+0x2ec7478,d.world)
+        || !pointer(p.c.game+0x2ec4730,d.settings) || !read(d.pool+0x30,d.pool_bytes,sizeof d.pool_bytes))return false;
     uint32_t wi=UINT32_MAX,di=UINT32_MAX;
     if(!depth_map(d.pool_bytes,p.c.weapon,d.primary,wi) || wi>=4096
         || !depth_map(d.pool_bytes+0x40,p.c.weapon,d.overrides,di))return false;
@@ -400,18 +404,18 @@ static bool depth_data(const Policy& p,DepthData& d,uint32_t& selected) {
     if(di!=UINT32_MAX) {
         const uint64_t data=field<uint64_t>(d.pool_bytes,0x80);
         if(!address(data) || di>=4096)return false;
-        d.data=data+static_cast<uint64_t>(di)*0x4D8;
+        d.data=data+static_cast<uint64_t>(di)*0x4F8;
     } else {
         uint64_t resource=0;std::memcpy(&resource,p.weapon_bytes,8);
-        if(!resource || !pointer(d.world+0xf146a0,d.resource_table))return false;
-        const uint32_t bucket=static_cast<uint32_t>(resource%746);
-        for(uint32_t n=0;n<746;) {
-            const uint32_t at=(bucket+n)%746;uint32_t count=746-at;if(count>16)count=16;if(count>746-n)count=746-n;
+        if(!resource || !pointer(d.world+0xf79580,d.resource_table))return false;
+        const uint32_t bucket=static_cast<uint32_t>(resource%792);
+        for(uint32_t n=0;n<792;) {
+            const uint32_t at=(bucket+n)%792;uint32_t count=792-at;if(count>16)count=16;if(count>792-n)count=792-n;
             uint8_t rows[256]{};if(!read(d.resource_table+static_cast<uint64_t>(at)*16,rows,count*16))return false;
             for(uint32_t i=0;i<count;++i,++n) {
                 const uint64_t key=field<uint64_t>(rows,i*16);if(!key)return false;
                 if(key==resource) {
-                    di=field<uint32_t>(rows,i*16+8);if(di>=746)return false;
+                    di=field<uint32_t>(rows,i*16+8);if(di>=792)return false;
                     d.resource_row=d.resource_table+static_cast<uint64_t>(at+i)*16;
                     std::memcpy(d.resource_bytes,rows+i*16,16);break;
                 }
@@ -419,38 +423,38 @@ static bool depth_data(const Policy& p,DepthData& d,uint32_t& selected) {
             if(d.resource_row)break;
         }
         if(!d.resource_row)return false;
-        d.data=d.resource_table+0x2EA0+static_cast<uint64_t>(di)*0x4D8;
+        d.data=d.resource_table+0x3180+static_cast<uint64_t>(di)*0x4F8;
     }
     const uint64_t parameters=field<uint64_t>(d.pool_bytes,0x28),packed=field<uint64_t>(d.pool_bytes,0x30);
     if(!address(parameters) || !address(packed))return false;
     d.parameters=parameters+static_cast<uint64_t>(wi)*0x3F0+0x350;d.packed=packed+static_cast<uint64_t>(wi)*12+4;
     uint32_t bits=0;
     if(!read(d.parameters,d.parameter_bytes,16) || !value(d.packed,bits)
-        || !read(d.data+0x74,d.data_bytes,sizeof d.data_bytes) || !value(d.settings+0xac488,d.degrees))return false;
+        || !read(d.data+0x74,d.data_bytes,sizeof d.data_bytes) || !value(d.settings+0xae4f8,d.degrees))return false;
     unsigned matches=0;for(unsigned i=0;i<4;++i)if(field<uint32_t>(d.parameter_bytes,i*4)==1)++matches;
     if(matches!=1)return false;selected=(bits>>4)&3;if(selected>2)return false;
     for(unsigned i=0;i<3;++i) {
-        d.zoom[i]=field<float>(d.data_bytes,i*4);d.coefficient[i]=field<float>(d.data_bytes,0xC8+i*4);
+        d.zoom[i]=field<float>(d.data_bytes,i*4);d.coefficient[i]=field<float>(d.data_bytes,0xE8+i*4);
         if(!std::isfinite(d.zoom[i]) || d.zoom[i]<.1f || d.zoom[i]>100
             || !std::isfinite(d.coefficient[i]) || d.coefficient[i]<.0001f || d.coefficient[i]>100)return false;
     }
-    d.near_term[0]=field<float>(d.data_bytes,0xD4);d.near_term[1]=field<float>(d.data_bytes,0xD8);
+    d.near_term[0]=field<float>(d.data_bytes,0xF4);d.near_term[1]=field<float>(d.data_bytes,0xF8);
     if(!std::isfinite(d.degrees) || d.degrees<10 || d.degrees>170
         || !std::isfinite(d.near_term[0]) || !std::isfinite(d.near_term[1]) || std::fabs(d.near_term[0])>1 || std::fabs(d.near_term[1])>1)return false;
     return depth_data_valid(p,d);
 }
 static bool depth_code(const NADSE_Config& c) {
-    // Current-build weapon overrides and resource rows use 0x4D8 records.
+    // Current-build weapon overrides and resource rows use 0x4F8 records (0x4D8 on 26568081).
     // Pin the owning getters as well as the evaluator frame we consume.
-    return bytes(c.game+0x5120b2,"4869c0d8040000490383b00000004883c428c3")
-        && bytes(c.game+0x511b3f,"4c8b90a046f10048b80fdf6f49a121b3af48f7e148c1ea09")
-        && bytes(c.game+0x511b57,"69c2ea020000442bc0")
-        && bytes(c.game+0x511bb1,"4869c1d80400004805a02e00004903c2c3")
-        && bytes(c.game+0x11193f3,"f30f1044245cf30f10159f241301")
-        && bytes(c.game+0x1119419,"f30f5c4424600f54c2f30f5ec1")
-        && bytes(c.game+0x1119ad1,"f3450f58fb")
-        && bytes(c.game+0x1119b83,"f30f59faf3410f59cff3")
-        && bytes(c.game+0x1119c44,"f3410f11774cf3450f114750");
+    return bytes(c.game+0x5373c2,"4869c0f8040000490383b00000004883c428c3")
+        && bytes(c.game+0x536e2f,"4c8b908095f70048b815a8f52b056afd4a48f7e1")
+        && bytes(c.game+0x536e53,"69c018030000442bc0")
+        && bytes(c.game+0x536ea1,"4869c1f80400004805803100004903c2c3")
+        && bytes(c.game+0x129c1f1,"f30f10442448f30f101511621501")
+        && bytes(c.game+0x129c217,"f30f5c4424640f54c2f30f5ec1")
+        && bytes(c.game+0x129c8d1,"f3450f58fb")
+        && bytes(c.game+0x129c983,"f30f59faf3410f59cff3")
+        && bytes(c.game+0x129ca44,"f3410f11774cf3450f114750");
 }
 static bool depth_reference(const DepthData& d,uint32_t selected,float distance,float& reference) {
     constexpr float rad=.01745329238474369f;
@@ -497,9 +501,9 @@ static float depth_delta(Policy& p,const DepthObservation& observation,uint64_t 
         || std::memcmp(request,observation.request_state,8)
         || std::memcmp(request+0xC,observation.request_state+0xC,sizeof request-0xC))return depth_pass(s,3);
     const float current=field<float>(request,0x10),previous=field<float>(request,0x1C),prior=field<float>(request,0x20);
-    const float target=field<float>(frame,0x18),lens=field<float>(frame,0x1C),mix=field<float>(request,8);
+    const float target=field<float>(frame,0x04),lens=field<float>(frame,0x20),mix=field<float>(request,8);
     if(request[0xD]>1 || request[0xF]!=0 || frame[0]!=0 || frame[1]>1 || field<float>(request,0x18)!=0)return depth_pass(s,4);
-    if(field<uint32_t>(request,4)!=field<uint32_t>(frame,0x1C)
+    if(field<uint32_t>(request,4)!=field<uint32_t>(frame,0x20)
         || !std::isfinite(target) || target<.0002f || target>2.96f || !std::isfinite(lens) || lens<.0002f || lens>2.96f
         || !std::isfinite(prior) || prior<0 || prior>2.96f || !std::isfinite(current) || !std::isfinite(previous)
         || std::fabs(current)>4 || std::fabs(previous)>4 || (request[0xD] && (!std::isfinite(mix) || mix<0 || mix>1)))return depth_pass(s,5);
@@ -552,7 +556,7 @@ static float depth_delta(Policy& p,const DepthObservation& observation,uint64_t 
 // of the exact owned camera6 request. All backing records remain pinned.
 enum InputReason:uint32_t {INPUT_READY=0,INPUT_DISABLED=1,INPUT_CODE_UNAVAILABLE=2,
     INPUT_SDK_UNAVAILABLE=3,INPUT_OWNER=4,INPUT_SAMPLE=5,INPUT_MATH=6,INPUT_POOL=7,
-    INPUT_FOREIGN=8,INPUT_REENTRY=9,INPUT_PENDING=10,INPUT_SOURCE_CHANGED=11};
+    INPUT_FOREIGN=8,INPUT_REENTRY=9,INPUT_PENDING=10,INPUT_SOURCE_CHANGED=11,INPUT_ADS=12};
 struct InputClone {
     uint64_t game=0,address=0;uint32_t original=0,index=0;
     uint8_t source[144]{};bool used=false,busy=false,quarantined=false;
@@ -579,22 +583,22 @@ struct InputPin {uint32_t offset,length;uint64_t fnv;bool exe;};
 // Whole evaluator plus both outer preset consumers close the synthetic-index
 // domain. The second FOV copy cannot interpret the changed gain fields.
 static constexpr InputPin INPUT_PINS[]={
-    {0x1118370,9688,0xac98356760db02c9ULL,false},
-    {0x111a948,24,0xded70c3fd0eba95cULL,false},
-    {0x1114950,1724,0x3690803fb2e8bcedULL,false},
-    {0x1f8ff70,1013,0xe4a380a8807b6ec2ULL,false},
-    {0x1109110,1328,0xabb508e82158f3f1ULL,false},
-    {0x1109640,0x1a0,0xf17ad9ae58e57ab0ULL,false},
-    {0x110b830,0x5b0,0xd77b549041450f76ULL,false},
-    {0x111f860,0x124,0x23ae2b71a5e0f871ULL,false},
-    {0xe69ca0,0xdc,0x91b780e54d5bb826ULL,false},
-    {0x110fcf0,0xbb0,0x32dc74e3dc6a26e9ULL,false},
-    {0x11108a0,0x1dd0,0x1a26ca7b7bbba077ULL,false},
-    {0x1f3050,51,0xdafbc85ae8dffa23ULL,true},
-    {0x1f3090,76,0x9f25c14a58784f1fULL,true},
-    {0x1f30e0,47,0xd34dcd5634fed114ULL,true},
-    {0x1f2310,51,0x542e94a63b7ebae6ULL,true},
-    {0x28d3c0,5,0x86a7f411c046a30cULL,true}};
+    {0x129b160,9716,0xe37e28fb7a3d225fULL,false},
+    {0x129d754,32,0x03a7efa6e23f97f4ULL,false},
+    {0x1297740,1724,0xbb2755d0dcd9c84bULL,false},
+    {0x21506e0,1013,0xca7bc6bf017fe8d6ULL,false},
+    {0x128bc90,1328,0x32c20973d7031fa2ULL,false},
+    {0x128c1c0,0x1a0,0x577d9956b1ba1e8bULL,false},
+    {0x128e4a0,0x5b0,0x731061269287c5b3ULL,false},
+    {0x12a2680,0x124,0x7e64888e07512614ULL,false},
+    {0xf2b870,0xdc,0x8fd7fd0aa8266837ULL,false},
+    {0x1292ad0,0xbb0,0xa26d9efa4eec45c1ULL,false},
+    {0x1293680,0x1d70,0x1b2ebd05cb08da6dULL,false},
+    {0x1f2ed0,51,0x4459a69fa3139a76ULL,true},
+    {0x1f2f10,76,0xd48266df5c6327acULL,true},
+    {0x1f2f60,47,0xc366e8f5e36a2dbbULL,true},
+    {0x1f2100,51,0xd164b9deb0f1e9e8ULL,true},
+    {0x28d540,5,0x86a7f411c046a30cULL,true}};
 static bool input_code(const NADSE_Config& c) {
     for(const auto& pin:INPUT_PINS) {
         uint64_t hash=0xcbf29ce484222325ULL;uint32_t done=0;
@@ -607,10 +611,10 @@ static bool input_code(const NADSE_Config& c) {
         if(hash!=pin.fnv)return false;
     }
     const struct {uint32_t offset,bits;} constants[]={
-        {0x22465c4,0x3f800000},{0x2247894,0xbf800000},{0x2246fb0,0x42652ee0},
-        {0x22478c8,0xbfc90fdb},{0x2246774,0x3fc90fdb},{0x2247ab0,0xc2960000}};
+        {0x23ecfe4,0x3f800000},{0x23ee334,0xbf800000},{0x23eda00,0x42652ee0},
+        {0x23ee368,0xbfc90fdb},{0x23ed1c4,0x3fc90fdb},{0x23ee550,0xc2960000}};
     for(const auto& row:constants){uint32_t bits=0;if(!value(c.game+row.offset,bits)||bits!=row.bits)return false;}
-    uint64_t one=0;return value(c.game+0x2246900,one)&&one==0x3ff0000000000000ULL;
+    uint64_t one=0;return value(c.game+0x23ed340,one)&&one==0x3ff0000000000000ULL;
 }
 static void input_check_code() {
     if(!input_mode || input_state.failed_closed || input_state.code_ok || tick()<input_state.retry_at)return;
@@ -621,22 +625,22 @@ static void input_check_code() {
 }
 static bool input_sdk(const NADSE_Config& c,Getter& original,uint64_t& slot) {
     uint64_t root=0,api=0,current=0;
-    if(!pointer(c.game+0x2ce14c8,root)||!pointer(root+0x18,api))return false;
+    if(!pointer(c.game+0x2ec46e0,root)||!pointer(root+0x18,api))return false;
     slot=api+0x90;
     if(!writable_slot(slot,c.exe)||!slot_read(slot,current))return false;
 #if defined(NADSE_FIXTURE)
     if(current!=reinterpret_cast<uint64_t>(fixture_targets[3]))return false;
 #else
-    if(current!=c.exe+0x1f30e0)return false;
+    if(current!=c.exe+0x1f2f60)return false;
 #endif
     // The native callsite is covered by the lazy whole-evaluator fingerprint.
     // Reading it here would prevent automatic activation on a cold code page.
-    if(!bytes(c.exe+0x1f30e0,"40534883ec204863dae8e2d5eaff488bc84c8b0041ff90e8000000488bcb48c1e10648034828488bc14883c4205bc3"))return false;
+    if(!bytes(c.exe+0x1f2f60,"40534883ec204863dae8e2d6eaff488bc84c8b0041ff90e8000000488bcb48c1e10648034828488bc14883c4205bc3"))return false;
     original=reinterpret_cast<Getter>(current);return executable(current);
 }
 static bool input_dispatch() {
     uint64_t root=0,api=0,current=0;
-    return pointer(policy.c.game+0x2ce14c8,root)&&pointer(root+0x18,api)
+    return pointer(policy.c.game+0x2ec46e0,root)&&pointer(root+0x18,api)
         &&api+0x90==input_slot&&slot_read(input_slot,current)
         &&current==reinterpret_cast<uint64_t>(&NADSE_Input90Thunk)&&dispatch_owned(policy.c);
 }
@@ -648,44 +652,44 @@ static bool input_map(uint64_t owner,uint32_t offset,uint32_t key,uint32_t& resu
 }
 static bool input_steering(const NADSE_Config& c,float (&out)[2]) {
     uint64_t player=0;uint32_t count=0,avatar=0,disabled=0;
-    if(!pointer(c.game+0x2ce1618,player)||!value(player+0x88,count)||!value(c.game+0x2e3fcb8,disabled))return false;
+    if(!pointer(c.game+0x2ec4898,player)||!value(player+0x88,count)||!value(c.game+0x3023a0c,disabled))return false;
     if(count) {
         uint32_t entity=0;if(!value(player+0x3a8,entity))return false;
-        if(entity==0x7fff){if(!value(c.game+0x2e3fa9c,avatar))return false;}
+        if(entity==0x7fff){if(!value(c.game+0x30239dc,avatar))return false;}
         else {
             uint64_t world=0;uint32_t row=0;
-            if(!pointer(c.game+0x2ce41b8,world)||!input_map(world,0xf24990,entity,row)||row>0x100000
-                ||!value(world+0xf349e8+static_cast<uint64_t>(row)*24,avatar))return false;
+            if(!pointer(c.game+0x2ec7478,world)||!input_map(world,0xf89888,entity,row)||row>0x100000
+                ||!value(world+0xf998e0+static_cast<uint64_t>(row)*24,avatar))return false;
         }
-    } else if(!value(c.game+0x2e3f0e4,avatar))return false;
+    } else if(!value(c.game+0x302303c,avatar))return false;
     if(avatar==disabled){out[0]=out[1]=0;return true;}
     uint32_t index=0;if(avatar!=c.avatar||!input_map(c.avatar_owner,0xf8,avatar,index)||index!=c.avatar_index)return false;
-    return read(c.avatar_owner+0x53e9ac+static_cast<uint64_t>(index)*0x1240,out,sizeof out);
+    return read(c.avatar_owner+0x53e9e4+static_cast<uint64_t>(index)*0x1278,out,sizeof out);
 }
 struct InputSample {
     ZoomGainMath::Input math{};uint32_t original=0;uint8_t preset[144]{};
     uint64_t context=0,index=0,input_owner=0,settings=0,time=0;
-    uint8_t flags[0x5c]{};uint32_t device=0;
+    uint8_t flags[0x60]{};uint32_t device=0;
 };
 static bool input_sample(uint64_t native_stack,InputSample& s) {
 #if defined(NADSE_FIXTURE)
     if(fixture_input_fail_read)return false;
 #endif
     const auto& c=policy.c;uint8_t inhibit=0,gate=0;
-    if(!value(native_stack+0x80,s.context)||s.context!=c.context||!value(native_stack+0x48,s.index)||s.index!=c.avatar_index
-        ||!value(native_stack+0xa0,s.math.dt_eval)||!value(c.context+0x1a9,inhibit)||inhibit
+    if(!value(native_stack+0x80,s.context)||s.context!=c.context||!value(native_stack+0x50,s.index)||s.index!=c.avatar_index
+        ||!value(native_stack+0x90,s.math.dt_eval)||!value(c.context+0x1a9,inhibit)||inhibit
         ||!read(c.avatar_owner+0xa7c24+s.index*0xa7aec,s.math.raw,sizeof s.math.raw)
         ||!read(c.request+0x3c,s.math.history,sizeof s.math.history)||!value(c.request+0x80,s.original)
         ||!value(c.request+0x84,s.math.lens_radians)||!value(c.request+0x8c,gate)
-        ||!pointer(c.game+0x2e38250,s.input_owner)||!value(s.input_owner+0x324,s.device)
-        ||!read(s.input_owner+0xa7af8,s.flags,sizeof s.flags)
-        ||!pointer(c.game+0x2ce1508,s.settings)||!value(s.settings+0xac488,s.math.tpv_degrees)
-        ||!pointer(c.game+0x2ce14f8,s.time)||!value(s.time,s.math.dt_global)
+        ||!pointer(c.game+0x300bd88,s.input_owner)||!value(s.input_owner+0x328,s.device)
+        ||!read(s.input_owner+0xa7b00,s.flags,sizeof s.flags)
+        ||!pointer(c.game+0x2ec4730,s.settings)||!value(s.settings+0xae4f8,s.math.tpv_degrees)
+        ||!pointer(c.game+0x2ec4738,s.time)||!value(s.time,s.math.dt_global)
         ||!read(c.context+0x15c,s.math.context,sizeof s.math.context)||!input_steering(c,s.math.steering))return false;
     // Only original native presets are admitted. A foreign/private selector is
     // never recursively cloned; our own cache has a separate backing domain.
     if(s.original>255)return false;
-    const uint64_t preset=c.game+0x2cb2140+static_cast<uint64_t>(s.original)*144;
+    const uint64_t preset=c.game+0x2e921b0+static_cast<uint64_t>(s.original)*144;
     if(!read(preset,s.preset,sizeof s.preset))return false;
     std::memcpy(s.math.native_gain,s.preset+4,sizeof s.math.native_gain);s.math.pitch_gate=gate!=0;
     const bool pad=s.device==1||s.device==2;
@@ -693,7 +697,7 @@ static bool input_sample(uint64_t native_stack,InputSample& s) {
         const unsigned first=(pad?0:2)+axis,second=(pad?4:8)+axis;
         s.math.sign[axis]=(s.flags[first]? -1.0f:1.0f)*(s.flags[second]? -1.0f:1.0f);
     }
-    s.math.device=field<float>(s.flags,pad?0x4c:0x58);return true;
+    s.math.device=field<float>(s.flags,pad?0x50:0x5c);return true;
 }
 static bool input_same(const InputSample& a,const InputSample& b) {
     // Deliberately exclude C++ padding from the scalar transaction proof.
@@ -716,7 +720,7 @@ static InputClone* input_clone(const InputSample& s,unsigned& selected) {
     }
     unsigned free=INPUT_CLONES;for(unsigned i=0;i<INPUT_CLONES;++i)if(!input_clones[i].used){free=i;break;}
     if(free==INPUT_CLONES)return nullptr;
-    const uint64_t table=c.game+0x2cb2140,limit=table+0x9000000000ULL;
+    const uint64_t table=c.game+0x2e921b0,limit=table+0x9000000000ULL;
     uint64_t at=(table+0x1ffff)&~0xffffULL;
     for(unsigned tries=0;tries<4096&&at+0x10000<limit;++tries) {
         MEMORY_BASIC_INFORMATION region{};
@@ -761,7 +765,7 @@ static bool input_cas32(uint64_t at,uint32_t expected,uint32_t desired,uint32_t&
 // revoke an old live row's exact-owned index. No unit/weapon memory is written.
 static bool input_row(const InputPending& p) {
     uint64_t context=0;uint32_t ring[2]{},header[4]{};
-    if(!pointer(p.c.game+0x2e287d0,context)||context!=p.c.context
+    if(!pointer(p.c.game+0x300be00,context)||context!=p.c.context
         ||!read(context+0x1f8,ring,sizeof ring)||ring[0]>=32||ring[1]>=32)return false;
     const uint64_t first=context+0x200;
     if(p.request<first||p.request>=first+32*0xe8||(p.request-first)%0xe8)return false;
@@ -827,11 +831,15 @@ extern "C" const float* NADSE_Input90Call(uint32_t unit,uint32_t node,uint64_t r
     if(request!=policy.c.request||!native_stack||(policy.deadline&&tick()>=policy.deadline)) {
         ++input_state.stats.unsupported;input_state.stats.reason=INPUT_OWNER;return result;
     }
+    // In the sights the game's own gains stay: a scope's zoom level is meant to scale look input there, and
+    // normalising it left up/down aim dead in full ADS (live). Bit 48 covers the frames where the aim-view
+    // keeper has cleared the controller's active byte.
+    if(ownership(policy,false)&&(policy.full_ads||policy.native_aiming)) {input_state.stats.reason=INPUT_ADS;return result;}
     InputSample sample{};if(!input_sample(native_stack,sample)) {
         ++input_state.stats.unsupported;input_state.stats.reason=INPUT_SAMPLE;return result;
     }
     ZoomGainMath::Prepared prepared{};
-    auto exp=reinterpret_cast<ZoomGainMath::ExpFn>(policy.c.game+0x1f8ff70);
+    auto exp=reinterpret_cast<ZoomGainMath::ExpFn>(policy.c.game+0x21506e0);
 #if defined(NADSE_FIXTURE)
     exp=fixture_input_exp;
 #endif
@@ -866,8 +874,8 @@ extern "C" const float* NADSE_Input90Call(uint32_t unit,uint32_t node,uint64_t r
 
 // No counters, locks or memory walks for unrelated getter callers. The narrow
 // observation forwards the original arguments/return pointer exactly, under
-// the same drain lock as End. It reads the native lens locals BEFORE1287F41
-// reuses+5C for orientation scratch, and is consumed once by the paired setter.
+// the same drain lock as End. It reads the native lens locals (rsp+0x44..0x67 on 26926980)
+// before the evaluator reuses them for orientation scratch, and is consumed once by the paired setter.
 static const float* position_getter_call(uint32_t unit,uint32_t node,uint64_t native_stack,uint64_t native_request,uint64_t caller) {
     const Getter original=reinterpret_cast<Getter>(originals[3].load(std::memory_order_acquire));
     if(caller!=getter_return.load(std::memory_order_relaxed)
@@ -959,14 +967,14 @@ static void carrier_position(uint64_t caller,uint32_t unit,uint32_t node,const f
     const auto& observation=pending.observation;
     if(!native_stack || observation.native_stack!=native_stack || observation.request!=policy.c.request
         || observation.generation!=active_generation.load(std::memory_order_relaxed)
-        || observation.thread!=GetCurrentThreadId() || reinterpret_cast<uint64_t>(pose)!=native_stack+0x240) {
+        || observation.thread!=GetCurrentThreadId() || reinterpret_cast<uint64_t>(pose)!=native_stack+0x250) {
         forward_position(unit,node,pose);return;
     }
     if(!policy.carrier_checked) {
         policy.carrier_checked=true;
-        policy.carrier_code_ok=bytes(policy.c.game+0x1118375,"5556574154415541564157488dac24f0fcffff4881ec10040000")
-            && bytes(policy.c.game+0x111a7cb,"4c8d8540010000f2410f11475433")
-            && bytes(policy.c.game+0x111a814,"4c8d8530010000");
+        policy.carrier_code_ok=bytes(policy.c.game+0x129b165,"5556574154415541564157488dac24e0fcffff4881ec20040000")
+            && bytes(policy.c.game+0x129d5d7,"4c8d8550010000f2410f11475433")
+            && bytes(policy.c.game+0x129d620,"4c8d8540010000");
     }
     if(!policy.carrier_code_ok || !sole_request(policy)) {forward_position(unit,node,pose);return;}
     uint32_t failure=OK;
@@ -1001,6 +1009,25 @@ static void carrier_position(uint64_t caller,uint32_t unit,uint32_t node,const f
     policy.carrier_poses=poses;policy.carrier_shifted=std::memcmp(shifted,source+4,12)!=0;
     if(policy.carrier_shifted)forward_position(unit,node,shifted);else forward_position(unit,node,pose);
 }
+// Draw animation: for the first entry_animation_ms of a steady lease the rig starts lowered (and slightly
+// pulled back) and rises to its placement with an ease-out, so the weapon comes up into view instead of
+// appearing in place. It is a pure offset on node 5 added after everything else; full ADS is never offset.
+#if defined(NADSE_FIXTURE)
+static std::atomic<uint32_t> entry_animation_ms{0}; // the older fixture cases assert exact positions
+#else
+static std::atomic<uint32_t> entry_animation_ms{220};
+#endif
+static std::atomic<float> entry_animation_drop{.35f},entry_animation_back{.06f};
+static_assert(std::atomic<float>::is_always_lock_free,"draw animation settings");
+// Remaining share of the offset: 1 at arming, 0 once the animation is over.
+static float entry_animation_remaining(uint64_t armed_at,uint64_t now) {
+    const uint32_t duration=entry_animation_ms.load(std::memory_order_relaxed);
+    if(!duration || !armed_at || now<armed_at)return 0;
+    const float t=static_cast<float>(now-armed_at)/static_cast<float>(duration);
+    if(t>=1)return 0;
+    const float left=1-t;return left*left*left;
+}
+static void entry_position_remember(uint32_t viewmodel,uint32_t weapon,const float* pose);
 static void position_call(uint64_t caller,uint32_t unit,uint32_t node,const float* pose,uint64_t native_stack=0) {
     // Only this owned unit's root can need invalidation; all other global
     // position setters keep the exact no-lock/no-read forwarding path.
@@ -1091,6 +1118,17 @@ static void position_call(uint64_t caller,uint32_t unit,uint32_t node,const floa
     std::memcpy(policy.baseline,native,16);
     if(applied_depth!=0) {policy.carrier.observation=observation;policy.carrier.delta=applied_depth;policy.carrier.ready=true;}
     policy.rig_shifted=std::memcmp(shifted,native,16)!=0;
+    if(!policy.entry_position_seen && !policy.full_ads && policy.weight==1) {
+        policy.entry_position_seen=true;entry_position_remember(policy.c.viewmodel,policy.c.weapon,shifted);
+    }
+    if(policy.steady && !policy.full_ads) {
+        const float remaining=entry_animation_remaining(policy.armed_at,now);
+        if(remaining>0) {
+            shifted[1]-=entry_animation_back.load(std::memory_order_relaxed)*remaining;
+            shifted[2]-=entry_animation_drop.load(std::memory_order_relaxed)*remaining;
+            policy.rig_shifted=true;
+        }
+    }
     if(policy.rig_shifted) {
         weapon_updates.fetch_add(1,std::memory_order_relaxed);
         forward_position(unit,node,shifted);
@@ -1101,8 +1139,110 @@ static void position_hook(uint32_t unit,uint32_t node,const float* pose) {
     position_call(reinterpret_cast<uint64_t>(_ReturnAddress()),unit,node,pose,
         reinterpret_cast<uint64_t>(_AddressOfReturnAddress())+8);
 }
+static bool quaternion(const float (&q)[4],float tolerance);
+static bool identity(const float (&q)[4]);
+static std::atomic<uint32_t> rotation_guard_enabled{1};
+// Live on build 26568081 (per-frame probe and three write traces): the first
+// frame of a freshly entered native view is drawn with the rig's previous node
+// 5 rotation and is correct. The game then writes node 5 every frame, starting
+// from a rotation unrelated to the view (56 to 94 degrees of local yaw were
+// seen) and halving the error each frame until it is back at the settled
+// rotation: arms and weapon swing out of view and take about eight frames to
+// return.
+//
+// Within the first ENTRY_GUARD_MS of a lease, while the game's branch-rotation
+// write to node 5 is more than ENTRY_GUARD_DEGREES from the rig's last settled
+// rotation, that settled rotation is forwarded in its place. The settled
+// rotation is the last write forwarded unchanged, carried across leases on the
+// same rig; the first lease on a rig has none and is not guarded. Once the
+// game's value is back inside the limit, has stopped changing (it settled
+// somewhere else: two successive writes within a quarter degree), or the
+// window ends, every write is forwarded as given. With a 12 degree limit the
+// release itself showed as an 8 degree nudge live, hence the tight limit. Every write in the window is traced with its caller.
+// "Settled" means ENTRY_GUARD_STABLE consecutive unchanged writes that were
+// forwarded as given, so a rotation caught mid-animation when a lease ends is
+// never taken as the reference. policy_lock is held.
+static constexpr uint64_t ENTRY_GUARD_MS=300;
+static constexpr float ENTRY_GUARD_COSINE_HALF=.99991f; // cos(1.5 degrees / 2)
+static constexpr float ENTRY_GUARD_STILL=.999998f;      // cos(0.25 degrees / 2)
+static constexpr uint32_t ENTRY_GUARD_STABLE=8;static constexpr float ENTRY_GUARD_SAME=.99999f; // about half a degree
+static float guard_reference[4]{0,0,0,1},guard_candidate[4]{0,0,0,1};
+static uint32_t guard_reference_unit=0,guard_candidate_unit=0,guard_candidate_count=0;
+// Live on build 26568081: the frame on which a lease is armed renders before the game writes node 5 for the
+// new weapon, so the rig is drawn at the previous weapon's position for one frame (the new weapon appears out
+// of place, then jumps). The first position this helper forwards in each lease is remembered per rig and
+// weapon, and written when a later steady lease for the same pair is armed.
+struct EntryPosition {uint32_t viewmodel=0,weapon=0;float pose[4]{};};
+static EntryPosition entry_positions[16];static uint32_t entry_position_next=0,entry_position_writes=0;
+#if defined(NADSE_FIXTURE)
+static std::atomic<uint32_t> entry_position_enabled{0}; // the older fixture cases assert a write-free arming
+#else
+static std::atomic<uint32_t> entry_position_enabled{1};
+#endif
+static EntryPosition* entry_position_find(uint32_t viewmodel,uint32_t weapon) {
+    for(auto& entry:entry_positions)if(entry.viewmodel==viewmodel && entry.weapon==weapon && weapon)return &entry;
+    return nullptr;
+}
+static void entry_position_remember(uint32_t viewmodel,uint32_t weapon,const float* pose) {
+    if(!viewmodel || !weapon)return;
+    EntryPosition* entry=entry_position_find(viewmodel,weapon);
+    if(!entry) {entry=&entry_positions[entry_position_next++%16];entry->viewmodel=viewmodel;entry->weapon=weapon;}
+    std::memcpy(entry->pose,pose,16);
+}
+static void entry_trace(unsigned which,uint64_t caller,const float* q,uint64_t now,bool held) {
+    if(policy.trace_count>=NADSE_ROTATION_TRACE_ROWS)return;
+    auto& row=policy.trace[policy.trace_count++];
+    row.slot=which+1;row.ms=static_cast<uint32_t>(now-policy.armed_at);row.replaced=held?1:0;
+    const uint64_t game=policy.c.game,exe=policy.c.exe;
+    row.caller=caller>=game && caller-game<0x40000000?static_cast<uint32_t>(caller-game)
+        :caller>=exe && caller-exe<0x40000000?static_cast<uint32_t>(caller-exe)|0x80000000u:0xffffffffu;
+    std::memcpy(row.q,q,16);
+}
+// True: forward `held` (the settled rotation) in place of this write.
+static bool entry_rotation(uint64_t caller,const float* pose,float (&held)[4]) {
+    // The setter about to run dereferences this same pointer; copying it here
+    // adds no fault the forwarded call would not have.
+    alignas(16) float q[4]{};
+    if(!pose)return false;
+    std::memcpy(q,pose,16);
+    if(!quaternion(q,.02f))return false;
+    const uint64_t now=tick();
+    const bool window=policy.armed_at && now>=policy.armed_at && now-policy.armed_at<=ENTRY_GUARD_MS;
+    bool hold=false;
+    if(window) {
+        const bool known=guard_reference_unit==policy.c.viewmodel;
+        const float dot=std::fabs(guard_reference[0]*q[0]+guard_reference[1]*q[1]+guard_reference[2]*q[2]+guard_reference[3]*q[3]);
+        // Once released in a lease the guard stays released: it bridges the
+        // game's recovery, it does not filter later motion.
+        const float* previous=policy.guard_previous;
+        const bool still=policy.guard_seen && std::fabs(previous[0]*q[0]+previous[1]*q[1]+previous[2]*q[2]+previous[3]*q[3])>=ENTRY_GUARD_STILL;
+        policy.guard_still=still?policy.guard_still+1:0;
+        std::memcpy(policy.guard_previous,q,16);policy.guard_seen=true;
+        hold=known && !policy.guard_have[1] && rotation_guard_enabled.load(std::memory_order_relaxed) && dot<ENTRY_GUARD_COSINE_HALF
+            && policy.guard_still<2
+            && ownership(policy,false) && graph(policy,false) && dispatch_owned(policy.c);
+        entry_trace(1,caller,q,now,hold);
+    }
+    if(hold) {std::memcpy(held,guard_reference,16);++policy.guarded;return true;}
+    policy.guard_have[1]=true;
+    const float same=std::fabs(guard_candidate[0]*q[0]+guard_candidate[1]*q[1]+guard_candidate[2]*q[2]+guard_candidate[3]*q[3]);
+    if(guard_candidate_unit==policy.c.viewmodel && same>=ENTRY_GUARD_SAME)++guard_candidate_count;
+    else {std::memcpy(guard_candidate,q,16);guard_candidate_unit=policy.c.viewmodel;guard_candidate_count=1;}
+    if(guard_candidate_count>=ENTRY_GUARD_STABLE) {std::memcpy(guard_reference,q,16);guard_reference_unit=policy.c.viewmodel;}
+    return false;
+}
 static void rotation_hook(uint32_t unit,uint32_t node,const float* pose) {
     seen[1].fetch_add(1,std::memory_order_relaxed);
+    // Every actor and bone uses this setter: only the watched rig node of an
+    // armed lease takes the lock, and only to trace its entry window.
+    if(node==RIG_NODE && pose && armed.load(std::memory_order_acquire) && unit==watched_viewmodel.load(std::memory_order_relaxed)) {
+        const uint64_t caller=reinterpret_cast<uint64_t>(_ReturnAddress());
+        AcquireSRWLockExclusive(&policy_lock);
+        const uint64_t now=tick();
+        if(armed.load(std::memory_order_acquire) && unit==policy.c.viewmodel && policy.armed_at && now>=policy.armed_at
+            && now-policy.armed_at<=ENTRY_GUARD_MS) {alignas(16) float q[4];std::memcpy(q,pose,16);entry_trace(0,caller,q,now,false);}
+        ReleaseSRWLockExclusive(&policy_lock);
+    }
     forwarded[1].fetch_add(1,std::memory_order_relaxed);originals[1].load(std::memory_order_acquire)(unit,node,pose);
 }
 static void forward_branch_rotation(uint32_t unit,uint32_t node,const float* pose) {
@@ -1142,6 +1282,10 @@ static void branch_rotation_call(uint64_t caller,uint32_t unit,uint32_t node,con
         // Another writer owns this newer pose. Do not replay our older cache.
         policy.rotation_shifted=false;forward_branch_rotation(unit,node,pose);return;
     }
+    // Entry guard: the rig's settled rotation stands in for the game's write
+    // while that write is still recovering from its wild starting value.
+    alignas(16) float held[4]{};
+    if(entry_rotation(caller,pose,held))pose=held;
     // No owned rotation remains to restore, and the input will be forwarded
     // untouched. Do not walk ownership/graph metadata for a no-write path.
     // The next nonidentity delta still performs the complete live guards.
@@ -1333,15 +1477,28 @@ static uint32_t begin_pose(const NADSE_Config* input,uint64_t* output,bool stead
     // of the incoming gun. Its native draw animation supplies the transition;
     // replaying an extra zero-to-offset ramp makes every weapon swap slide.
     if(steady)next.weight=next.start_weight=next.target=1;
+    next.steady=steady;
     AcquireSRWLockExclusive(&policy_lock);policy=next;
-    policy.deadline=c.duration_ms?tick()+c.duration_ms:0;policy.blend_start=tick();
+    // Owner, graph and all four slots were proven directly above. Through the
+    // hook-free original, like the helper's own restores.
+    if(steady && entry_position_enabled.load(std::memory_order_relaxed)) {
+        if(const EntryPosition* entry=entry_position_find(c.viewmodel,c.weapon)) {
+            alignas(16) float pose[4];std::memcpy(pose,entry->pose,16);
+            // With the draw animation on, the remembered position starts fully lowered.
+            if(entry_animation_ms.load(std::memory_order_relaxed)) {
+                pose[1]-=entry_animation_back.load(std::memory_order_relaxed);pose[2]-=entry_animation_drop.load(std::memory_order_relaxed);
+            }
+            verified[0](c.viewmodel,RIG_NODE,pose);++entry_position_writes;
+        }
+    }
+    policy.deadline=c.duration_ms?tick()+c.duration_ms:0;policy.blend_start=tick();policy.armed_at=policy.blend_start?policy.blend_start:1;
     stats_deadline=policy.deadline;publish_diagnostics(policy);
     for(unsigned i=0;i<2;++i) {seen[i].store(0);forwarded[i].store(0);}
     weapon_updates.store(0);zero_restores.store(0);
     rig_return.store(c.game+RIG_CALL+4,std::memory_order_relaxed);
     rotation_return.store(c.game+ROTATION_CALL+4,std::memory_order_relaxed);
     getter_return.store(c.game+OBSERVE_CALL+3,std::memory_order_relaxed);
-    input_return.store(c.game+0x111863e,std::memory_order_relaxed);
+    input_return.store(c.game+0x129b42e,std::memory_order_relaxed);
     carrier_return.store(c.game+CALLS[0]+4,std::memory_order_relaxed);watched_viewmodel.store(c.viewmodel,std::memory_order_relaxed);
     active_generation.store(owned_generation,std::memory_order_relaxed);
     expired.store(0,std::memory_order_release);armed.store(1,std::memory_order_release);ReleaseSRWLockExclusive(&policy_lock);
@@ -1513,4 +1670,38 @@ NADSE_EXPORT uint32_t NADSE_ReadInputStats(uint64_t generation,NADSE_InputStats*
     if(input_possible&&!s.installed)s.reason=INPUT_SDK_UNAVAILABLE;
     ReleaseSRWLockExclusive(&policy_lock);
     SIZE_T actual=0;return WriteProcessMemory(GetCurrentProcess(),output,&s,sizeof s,&actual)!=0&&actual==sizeof s;
+}
+
+// Diagnostics for the entry rotation guard. No generation: read-only copy of
+// the current or last lease's trace; the switch only selects pass-through.
+NADSE_EXPORT uint32_t NADSE_RotationTrace49(NADSE_RotationTraceData* output) {
+    AcquireSRWLockExclusive(&control_lock);struct Unlock {~Unlock(){ReleaseSRWLockExclusive(&control_lock);}} unlock;
+    NADSE_RotationTraceData data{};data.size=sizeof data;
+    AcquireSRWLockShared(&policy_lock);
+    data.count=policy.trace_count;data.guarded=policy.guarded;data.enabled=rotation_guard_enabled.load(std::memory_order_relaxed);
+    std::memcpy(data.rows,policy.trace,sizeof data.rows);
+    ReleaseSRWLockShared(&policy_lock);
+    SIZE_T done=0;return WriteProcessMemory(GetCurrentProcess(),output,&data,sizeof data,&done)&&done==sizeof data?1:0;
+}
+NADSE_EXPORT uint32_t NADSE_SetRotationGuard49(uint32_t enabled) {
+    rotation_guard_enabled.store(enabled?1:0,std::memory_order_relaxed);return 1;
+}
+
+NADSE_EXPORT uint32_t NADSE_EntryPositionStats50(NADSE_EntryPositionData* output) {
+    AcquireSRWLockExclusive(&control_lock);struct Unlock {~Unlock(){ReleaseSRWLockExclusive(&control_lock);}} unlock;
+    NADSE_EntryPositionData data{};data.size=sizeof data;data.enabled=entry_position_enabled.load(std::memory_order_relaxed);
+    AcquireSRWLockShared(&policy_lock);
+    data.writes=entry_position_writes;for(const auto& entry:entry_positions)if(entry.weapon)++data.remembered;
+    ReleaseSRWLockShared(&policy_lock);
+    SIZE_T done=0;return WriteProcessMemory(GetCurrentProcess(),output,&data,sizeof data,&done)&&done==sizeof data?1:0;
+}
+NADSE_EXPORT uint32_t NADSE_SetEntryPosition50(uint32_t enabled) {
+    entry_position_enabled.store(enabled?1:0,std::memory_order_relaxed);return 1;
+}
+
+// Draw animation settings: duration 0 switches it off; drop and back are metres (0 to 1).
+NADSE_EXPORT uint32_t NADSE_SetEntryAnimation50(uint32_t milliseconds,float drop,float back) {
+    if(milliseconds>1000 || !std::isfinite(drop) || drop<0 || drop>1 || !std::isfinite(back) || back<0 || back>1)return 0;
+    entry_animation_ms.store(milliseconds,std::memory_order_relaxed);
+    entry_animation_drop.store(drop,std::memory_order_relaxed);entry_animation_back.store(back,std::memory_order_relaxed);return 1;
 }

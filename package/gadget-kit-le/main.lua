@@ -1,10 +1,16 @@
 -- Goose Gadget Kit LE (Super LiberTEA - LE): the Spawner and First Person pages only.
--- Same lifecycle as the full kit's main.lua; the Unlocks and Gameplay parts (catalogue backend,
--- controller, Armory weapon registration, remembered equipment, freezes, objectives) are never loaded.
-local menu, first_person, spawner
+-- The full kit's main.lua (0.5.44-released.10) without the Unlocks and Gameplay parts: the catalogue preflight,
+-- controller, Armory weapon registration, remembered equipment, freezes, Rapid Vent and objectives never start.
+-- Kept as the full kit runs them: the code warm-up (8.0.0 keeps game.dll code pages encrypted until the game runs
+-- them; one ret per page a kit witness needs, gated on backend:warm_context) and the per-frame read cache. The
+-- loadout editor reads the game's own part rows for weapons the static tables do not list (game_parts, read only;
+-- the registration it belongs to stays off).
+local menu, backend, first_person, spawner, warm
 local stopping = false
+local warm_wait
 local function log(message) mod.log(tostring(message)) end
 local function shutdown(qualified_poll)
+    if backend and backend.mem.begin_frame then backend.mem:begin_frame() end
     stopping = true
     if spawner then spawner:shutdown() end
     if menu then menu:begin_shutdown() end
@@ -18,7 +24,7 @@ local function shutdown(qualified_poll)
         local done, why = menu:shutdown()
         if done ~= true then return false, why end
     end
-    menu, spawner = nil, nil
+    menu, spawner, warm = nil, nil, nil
     return true
 end
 return {
@@ -28,16 +34,34 @@ return {
     on_enable = function()
         assert(not menu, 'Previous Goose Gadget Kit cleanup has not completed')
         stopping = false
+        backend=mod.require('src/backend.lua').new(log)
+        local hidden=mod.require('src/loadout_catalogue.lua').hidden
+        local parts=mod.require('src/armory_weapons.lua').new(backend,hidden,mod.require('src/loadout_parts.lua').weapons)
         first_person=mod.require('src/first_person.lua')
         first_person.enable()
-        local hidden=mod.require('src/loadout_catalogue.lua').hidden
-        spawner = mod.require('src/spawner.lua').new(log,{extra_weapons=hidden})
+        spawner = mod.require('src/spawner.lua').new(log,{extra_weapons=hidden,
+            game_parts=function(id) return parts:game_parts(id) end})
+        -- One ret per cold code page a kit witness needs, one touch per frame once the game has a world and a local
+        -- player (backend:warm_context; not gameplay_context, which itself waits on the catalogue pages). Gate pages first.
+        warm = mod.require('src/code_warmup.lua').new({sites=mod.require('src/code_warmup_sites.lua'),log=log})
         menu = mod.require('src/mcm.lua').new(log, spawner, spawner:loadout_editor())
         menu:update(0)
         log('Loaded (Spawner, First Person); use MCM > Goose Gadget Kit')
     end,
     on_update = function(dt)
         if not menu or stopping then return end
+        if backend.mem.begin_frame then backend.mem:begin_frame() end
+        -- Look for a live actor twice a second; while one is seen, one page per frame.
+        if warm and not warm.done then
+            warm_wait = (warm_wait or 0) + (tonumber(dt) or 0)
+            if warm.index > 0 or warm_wait >= 0.5 then
+                warm_wait = 0
+                if backend:warm_context() then
+                    local ok, why = pcall(warm.step, warm)
+                    if not ok then log('Code warm-up stopped: '..tostring(why)); warm.done = true end
+                end
+            end
+        end
         menu:update(dt)
         first_person.update()
         spawner:update(dt)

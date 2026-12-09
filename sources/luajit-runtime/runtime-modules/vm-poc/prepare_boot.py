@@ -10,26 +10,26 @@ from trace import Image
 
 def prepare():
     image=Image('early')
-    want='1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7'
+    want='d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1'
     assert hashlib.sha256(image.data).hexdigest()==want
-    start,end=0x6cded0,0x6ce6db
+    start,end=0x6d0d80,0x6d156b
     code=image.data[start:end];ins={i.address:i for i in image.cs.disasm(code,start)}
-    calls={0x6ce0ac:0x2a35e0,0x6ce11c:0x7f4d70,0x6ce12b:0x7f7550,0x6ce136:0x7eb7c0,
-           0x6ce13e:0x7f9740,0x6ce161:0x7edd70,0x6ce16c:0x7f10c0,0x6ce17b:0x7f3e50}
-    spans=[(0x6cdf0d,0x6cdf52),*[(a,a+5) for a in calls],(0x6ce250,0x6ce44d),
-           (0x6ce578,0x6ce581),(0x6ce581,0x6ce6b9),(0x6ce6c1,0x6ce6c5)]
+    calls={0x6d0f5c:0x2a37b0,0x6d0fcc:0x7f8950,0x6d0fdb:0x7fb140,0x6d0fe6:0x7ef350,
+           0x6d0fee:0x7fd340,0x6d1011:0x7f1910,0x6d101c:0x7f4c60,0x6d102b:0x7f7a30}
+    spans=[(0x6d0dbd,0x6d0e02),*[(a,a+5) for a in calls],(0x6d1109,0x6d12fd),
+           (0x6d140b,0x6d1414),(0x6d1414,0x6d1549),(0x6d1551,0x6d1555)]
     for a,b in spans: assert a in ins and b in ins and b-a<=512
     for at,target in calls.items():
         i=ins[at];assert i.mnemonic=='call' and i.size==5 and i.operands[0].type==X86_OP_IMM and i.operands[0].imm==target
-    assert ins[0x6ce256].op_str=='byte ptr [rip + 0x14ecb25], cl'
-    assert ins[0x6ce6d4].mnemonic=='ret' and ins[0x6ce6da].mnemonic=='int3'
+    assert ins[0x6d110f].op_str=='byte ptr [rip + 0x14f2e2c], cl'
+    assert ins[0x6d1564].mnemonic=='ret' and ins[0x6d156a].mnemonic=='int3'
     # Every external branch into replaced interiors must have an explicit
     # preserved entry (the missing-key path lands three bytes into its patch).
     for at,i in ins.items():
         if i.mnemonic.startswith('j') and i.operands[0].type==X86_OP_IMM:
             target=i.operands[0].imm
             for a,b in spans:
-                if not a<=at<b and a<target<b: assert target==0x6ce57b
+                if not a<=at<b and a<target<b: assert target==0x6d140e
     (ROOT/'work/boot_witnesses.h').write_text('/* Local captured boot code, not a redistributable game package. */\n'
         +'static const unsigned char boot_witness[] = {'+','.join(map(str,code))+'};\n')
     evidence={'capture':str(image.path),'capture_sha256':want,'entry':hex(start),'end':hex(end),

@@ -160,9 +160,9 @@ function Fixture.new()
     pointer(inventory + 0x40, 0x54000000)
     pointer(0x54000000, actor_record)
     pointer(inventory + 0x50, 0x54001000)
-    zero(0x54001000, 48)
+    zero(0x54001000, Layout.inventory_row)
     uint(0x54001000, weapon_id)
-    uint(0x54001000 + 28, 1)
+    uint(0x54001000 + Layout.inventory_slot, 1)
     pointer(base + Layout.selector, selector)
     uint(selector + 0x10, 8)
     uint(selector + 0x18, 1)
@@ -425,11 +425,12 @@ function Fixture.new()
         else
             map(heat + 0x68, weapon_id + 1, 0)
             pointer(owner + Layout.static.heat[1], configs)
-            zero(configs, 60 * 16)
-            local home = ((high % 60) * (2 ^ 32 % 60) + low % 60) % 60
+            local slots = Layout.static.heat[2]
+            zero(configs, slots * 16)
+            local home = ((high % slots) * (2 ^ 32 % slots) + low % slots) % slots
             uint(configs + home * 16, low)
             uint(configs + home * 16 + 4, high)
-            config = configs + 60 * 16
+            config = configs + slots * 16
         end
         float(config + 0x60, limit)
         f.heat, f.heat_runtime, f.heat_config = heat, runtime, config

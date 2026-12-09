@@ -1,7 +1,7 @@
 -- Composite control/animation/visibility owner. Import and construction do not access the
 -- game. Saved MCM intent survives ordinary menu, actor and Photo Mode pauses.
 local M = {}
-local STAMP, EXE_STAMP = 0x6af322c1, 0x6af2d5e6
+local STAMP, EXE_STAMP = 0x6b071448, 0x6b06e80f
 local BODY = string.char(0x97,0xFA,0x4D,0x29,0x4D,0x33,0x1C,0x4D)
 local function word(bytes,offset)
     offset=offset or 0
@@ -77,11 +77,11 @@ function M.observer(backend,io,globals)
         local function u(at)return word(read(at,4))end
         local exe,_,stamp=io.module('helldivers2.exe')
         assert(exe and stamp==EXE_STAMP,'Unsupported animation executable')
-        local state=p(view.game+0x2ce1508)
-        assert(u(state+0xac29c)==3 and p(view.game+0x2ce41b8)==view.world
-            and p(view.game+0x2ce1ee0)==view.pm and p(view.game+0x2ce1eb8)==view.lc,
+        local state=p(view.game+0x2ec4730)
+        assert(u(state+0xae30c)==3 and p(view.game+0x2ec7478)==view.world
+            and p(view.game+0x2ec5180)==view.pm and p(view.game+0x2ec5158)==view.lc,
             'Ship actor managers changed during observation')
-        local player=p(view.game+0x2ce1618);local local_unit=u(player+0x3A8)
+        local player=p(view.game+0x2ec4898);local local_unit=u(player+0x3A8)
         assert(local_unit>0 and local_unit~=0xFFFFFFFF,'Local player Unit is absent')
         local local_count=u(player+0x88);assert(local_count>0 and local_count<=128,'Local player descriptors are unavailable')
         local local_descriptor=p(player+0xE8);local pid=u(local_descriptor+8)
@@ -90,7 +90,7 @@ function M.observer(backend,io,globals)
         assert(word(descriptor,8)==view.avatar and descriptor:byte(21)%2==1,'Actor descriptor is retired')
         local reference=word(descriptor,12)
         assert(reference>0 and reference~=0xFFFFFFFF,'Actor Unit reference is absent')
-        local registry=p(exe+0x1ab76f8)
+        local registry=p(exe+0x1ac08b8)
         local count=u(registry+0x98);local index=reference%4194304
         assert(count>0 and count<=0x1000000 and index<count,'Actor registry bounds differ')
         local generations,units=p(registry+0xA0),p(registry+0x88)
@@ -100,10 +100,10 @@ function M.observer(backend,io,globals)
         local animator=p(unit+0x178);local graph=p(animator+0x28)
         assert(u(graph+4)==31,'Actor body graph differs')
         local states=p(animator+0x50)
-        local context=backend.bit.band(u(view.pc+0xfd8),6)
-        local menu=p(view.game+0x2e38160)
-        local current,depth=u(menu+0x4294),u(menu+0x42B0)
-        assert(current<53 and depth<=5,'Native menu bounds differ')
+        local context=backend.bit.band(u(view.pc+0x1010),6)
+        local menu=p(view.game+0x301c0c0)
+        local current,depth=u(menu+0x1080c),u(menu+0x10820)
+        assert(current<54 and depth<=3,'Native menu bounds differ')
         local menu_closed=current==0 and depth==0
         local mcm=(rawget(globals,'GOOSE_BRIDGE_SERVICES')or rawget(globals,'DBFMCM'))
         local mcm_ready=type(mcm)=='table' and (type(mcm.register)=='function'or type(mcm.camera_input)=='table')
@@ -177,7 +177,7 @@ function M.new(options)
         local function read(at,n)local value=assert(io.read(at,n));assert(#value==n);return value end
         local function ptr(at)return pointer(read(at,8))end
         local function u32(at)return word(read(at,4))end
-        local function empty(entity)return entity==0 or entity==u32(view.game+0x2e3f0d0)or entity==u32(view.game+0x2e3f0e4)end
+        local function empty(entity)return entity==0 or entity==u32(view.game+0x3023028)or entity==u32(view.game+0x302303c)end
         local descriptor=read(view.ep,24)
         assert(word(descriptor,8)==view.avatar and descriptor:byte(21)%2==1
             and word(descriptor,12)==lease.render and descriptor:sub(1,8)==lease.resource,'Cleanup actor changed')
@@ -189,44 +189,44 @@ function M.new(options)
         -- PlayerManager; an animation event alone does not reset weapon presentation.
         if not lease.normal_action_returned then
             assert(not lease.normal_action_attempted,'Normal ship action result unknown; no replay')
-            assert(ptr(view.game+0x2ce1ee0)==view.pm and u32(view.pm+0x70)==1,'Cleanup player manager changed')
+            assert(ptr(view.game+0x2ec5180)==view.pm and u32(view.pm+0x70)==1,'Cleanup player manager changed')
             assert(io.hashmap(view.pm+0xF8,view.avatar)==0 and ptr(view.pm+0x110)==view.ep,'Cleanup local player changed')
-            reset_ship_action=reset_ship_action or assert(io.native(view.game+0x842dc0,
+            reset_ship_action=reset_ship_action or assert(io.native(view.game+0x884090,
                 'void (*)(void *, uint32_t, uint32_t, uint32_t, uint32_t)',
-                '415641574883ec283b1502c35f02458bf1458bf84c8bd90f','BRIDGE_CLEANUP_NORMAL_SHIP_ACTION'))
+                '415641574883ec283b158aef7902458bf1458bf84c8bd90f','BRIDGE_CLEANUP_NORMAL_SHIP_ACTION'))
             unarmed_ffi=unarmed_ffi or require('ffi');lease.normal_action_attempted=true
             reset_ship_action(unarmed_ffi.cast('void *',view.pm),view.avatar,0x39,0,0)
             lease.normal_action_returned=true
         end
-        local inventory=ptr(view.game+0x2ce18e8);local row=assert(io.hashmap(inventory+0x28,view.avatar))
+        local inventory=ptr(view.game+0x2ec4b68);local row=assert(io.hashmap(inventory+0x28,view.avatar))
         assert(row<1048576 and row<u32(inventory+0x18),'Unarmed inventory row changed')
         local descriptors,rows=ptr(inventory+0x40),ptr(inventory+0x50)
         assert(ptr(descriptors+row*8)==view.ep,'Unarmed actor changed')
-        if u32(rows+row*0x30+0x1C)~=0 then
+        if u32(rows+row*0x38+0x24)~=0 then
             assert(not lease.unarmed_calling and not lease.unarmed_returned,'Unarmed acknowledgement pending; no repeated setter')
-            select_unarmed=select_unarmed or assert(io.native(view.game+0x9bc6a0,'void (*)(void *, uint32_t, uint32_t)',
-                '488bc444894018535541554881ec800000003b15182a4802418b','BRIDGE_CLEANUP_UNARMED'))
+            select_unarmed=select_unarmed or assert(io.native(view.game+0xa0f4a0,'void (*)(void *, uint32_t, uint32_t)',
+                '40555741554881ec800000003b15763b61028bfa418be84c8be9','BRIDGE_CLEANUP_UNARMED'))
             unarmed_ffi=unarmed_ffi or require('ffi');lease.unarmed_calling=true
             select_unarmed(unarmed_ffi.cast('void *',inventory),view.avatar,0)
             lease.unarmed_calling=nil;lease.unarmed_returned=true
         end
-        assert(ptr(view.game+0x2ce18e8)==inventory and ptr(inventory+0x50)==rows
-            and u32(rows+row*0x30+0x1C)==0,'Unarmed selection was not acknowledged')
+        assert(ptr(view.game+0x2ec4b68)==inventory and ptr(inventory+0x50)==rows
+            and u32(rows+row*0x38+0x24)==0,'Unarmed selection was not acknowledged')
         -- Inventory selection alone is insufficient: the Wielder can retain a
         -- weapon in its hand. Detach only its main hand, without deleting gear.
-        local manager=ptr(view.game+0x2ce1fd0);local wi=assert(io.hashmap(manager+0x30,view.avatar))
+        local manager=ptr(view.game+0x2ec4850);local wi=assert(io.hashmap(manager+0x30,view.avatar))
         assert(wi<u32(manager+0x1C) and u32(manager+0x1C)<=65536,'Cleanup Wielder row changed') -- .12: +0x20 is not a capacity
         assert(ptr(ptr(manager+0x48)+wi*8)==view.ep,'Cleanup Wielder actor changed')
         local runtime=ptr(manager+0x60)+wi*0x1D0
         if not empty(u32(runtime))then
             assert(not lease.hand_detach_attempted,'Empty hand acknowledgement pending; no repeated detach')
-            detach_hand=detach_hand or assert(io.native(view.game+0x791290,'void (*)(void *, uint32_t, uint32_t, uint32_t)',
-                '4053415641574883ec403b1530de6a02458bf9458bf08bda','BRIDGE_CLEANUP_EMPTY_HAND'))
+            detach_hand=detach_hand or assert(io.native(view.game+0x7ce4a0,'void (*)(void *, uint32_t, uint32_t, uint32_t)',
+                '4053415641574883ec403b15784b8502458bf9458bf08bda','BRIDGE_CLEANUP_EMPTY_HAND'))
             unarmed_ffi=unarmed_ffi or require('ffi');lease.hand_detach_attempted=true
             detach_hand(unarmed_ffi.cast('void *',manager),view.avatar,0,1)
             lease.hand_detach_returned=true
         end
-        assert(ptr(view.game+0x2ce1fd0)==manager and ptr(manager+0x60)+wi*0x1D0==runtime
+        assert(ptr(view.game+0x2ec4850)==manager and ptr(manager+0x60)+wi*0x1D0==runtime
             and empty(u32(runtime)),'Held weapon is not empty yet')
         lease.empty_hand_acknowledged=true
         -- Selection0 clears the hand record but leaves the last hand socket.
@@ -234,12 +234,12 @@ function M.new(options)
         -- assignment. This moves the whole weapon/accessory hierarchy to its
         -- authored holster, without hiding or recreating any loadout entity.
         if not lease.loadout_holstered then
-            local equipment=ptr(view.game+0x2ce1f88)
+            local equipment=ptr(view.game+0x2ec5230)
             local items=lease.loadout_holsters
             if not items then
                 items={}
                 for _,offset in ipairs({0,4})do
-                    local entity=u32(rows+row*0x30+offset)
+                    local entity=u32(rows+row*0x38+offset)
                     if not empty(entity)then
                         local ei=assert(io.hashmap(equipment+0x20,entity))
                         assert(ei<u32(equipment+0x18) and ei<1048576,'Holster equipment row changed')
@@ -253,17 +253,17 @@ function M.new(options)
                 lease.loadout_holsters=items
             end
             for _,item in ipairs(items)do
-                assert(ptr(view.game+0x2ce18e8)==inventory and ptr(inventory+0x50)==rows
-                    and u32(rows+row*0x30+item.offset)==item.entity,'Holster loadout changed')
+                assert(ptr(view.game+0x2ec4b68)==inventory and ptr(inventory+0x50)==rows
+                    and u32(rows+row*0x38+item.offset)==item.entity,'Holster loadout changed')
                 local ei=assert(io.hashmap(equipment+0x20,item.entity))
-                assert(ptr(view.game+0x2ce1f88)==equipment and ei<u32(equipment+0x18)
+                assert(ptr(view.game+0x2ec5230)==equipment and ei<u32(equipment+0x18)
                     and ptr(ptr(equipment+0x38)+ei*8)==item.ep and read(item.ep,24)==item.identity
                     and u32(ptr(equipment+0x40)+ei*0x30+4)==view.avatar,'Holster attachment ownership changed')
                 if not item.returned then
                     assert(not item.attempted,'Holster result unknown; no repeated attachment')
-                    stow_loadout=stow_loadout or assert(io.native(view.game+0x8cf890,
+                    stow_loadout=stow_loadout or assert(io.native(view.game+0x913b20,
                         'void (*)(void *, uint32_t, uint32_t, uint8_t, uint8_t, uint64_t)',
-                        '4c8bdc55534156498d6ba84881ec40010000488b056757be01','BRIDGE_LOADOUT_NORMAL_ATTACHMENT'))
+                        '4c8bdc55534156498d6ba84881ec40010000488b05d704d601','BRIDGE_LOADOUT_NORMAL_ATTACHMENT'))
                     unarmed_ffi=unarmed_ffi or require('ffi');item.attempted=true
                     stow_loadout(unarmed_ffi.cast('void *',equipment),item.entity,view.avatar,0,0,0)
                     item.returned=true
@@ -273,23 +273,23 @@ function M.new(options)
         end
         -- Restore the ordinary bridge graph route even if slot zero was already
         -- selected. Release of our partial layer leases does not emit this event.
-        local exe,_,stamp=io.module('helldivers2.exe');assert(exe and stamp==0x6AF2D5E6,'Cleanup executable changed')
-        local reference=lease.render;local index=reference%0x400000;local registry=ptr(exe+0x1ab76f8)
+        local exe,_,stamp=io.module('helldivers2.exe');assert(exe and stamp==0x6B06E80F,'Cleanup executable changed')
+        local reference=lease.render;local index=reference%0x400000;local registry=ptr(exe+0x1ac08b8)
         assert(index<u32(registry+0x98) and read(ptr(registry+0xA0)+index,1):byte()==math.floor(reference/0x400000),'Cleanup body generation changed')
         local body=ptr(ptr(registry+0x88)+index*8);assert(u32(body+8)==reference,'Cleanup body reference changed')
         assert(ptr(body+0x178)>=65536,'Cleanup animator unavailable')
         if not lease.normal_animation_returned then
             assert(not lease.normal_animation_attempted,'Normal animation result unknown; no repeated event')
-            has_bridge_event=has_bridge_event or assert(io.native(exe+0x1f75d0,'uint8_t (*)(uint32_t, uint32_t)',
-                '48895c2408574883ec208bfae8ef90eaff488bc8488bd84c','BRIDGE_CLEANUP_HAS_NORMAL_ANIMATION'))
-            send_bridge_event=send_bridge_event or assert(io.native(exe+0x1f77c0,'void (*)(uint32_t, uint32_t)',
-                '48895c2408574883ec208bda8bf9e8fd8eeaff448bc38bd7','BRIDGE_CLEANUP_NORMAL_ANIMATION'))
+            has_bridge_event=has_bridge_event or assert(io.native(exe+0x1f7470,'uint8_t (*)(uint32_t, uint32_t)',
+                '48895c2408574883ec208bfae8cf91eaff488bc8488bd84c','BRIDGE_CLEANUP_HAS_NORMAL_ANIMATION'))
+            send_bridge_event=send_bridge_event or assert(io.native(exe+0x1f7660,'void (*)(uint32_t, uint32_t)',
+                '48895c2408574883ec208bda8bf9e8dd8feaff448bc38bd7','BRIDGE_CLEANUP_NORMAL_ANIMATION'))
             assert(has_bridge_event(reference,0x712947D6)~=0,'Normal bridge animation event unavailable')
             lease.normal_animation_attempted=true
             send_bridge_event(reference,0x712947D6)
             lease.normal_animation_returned=true
         end
-        assert(read(view.ep,24)==descriptor and u32(rows+row*0x30+0x1C)==0 and empty(u32(runtime)),
+        assert(read(view.ep,24)==descriptor and u32(rows+row*0x38+0x24)==0 and empty(u32(runtime)),
             'Cleanup identity or empty hand changed during animation reset')
         return true
     end
@@ -394,7 +394,10 @@ function M.new(options)
         local owned=base_matches(observation)
         return {token=observation.token,ready=observation.ready==true and owned and not hud_pause,
             hold=observation.hold==true and owned and not hud_pause,
-            reason=not owned and 'Waiting for acknowledged bridge controls' or hud_pause and 'Native weapon menu unavailable (Armory or HUD change)' or observation.reason}
+            -- .2 (26568081): while the observation cannot start (Photo Mode, a fixed pose, a ship menu, a private bridge
+            -- test) its own reason is the status; the lease wait names only a start that is under way.
+            reason=observation.can_start~=true and observation.reason
+                or not owned and 'Waiting for acknowledged bridge controls' or hud_pause and 'Native weapon menu unavailable (Armory or HUD change)' or observation.reason}
     end
     animation=(options.AnimationController or load('src/animation_controller.lua')).new({
         pose=pose,idle=idle,clips=clips,assets=assets,blend=blend,

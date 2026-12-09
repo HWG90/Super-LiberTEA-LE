@@ -126,7 +126,7 @@ local function fixture(limiter_factory)
             return false
         end,
         pointer = function(at)
-            if at == 100000 + 0x2e28788 then
+            if at == 100000 + 0x300bdd0 then
                 return f.root
             end
         end,

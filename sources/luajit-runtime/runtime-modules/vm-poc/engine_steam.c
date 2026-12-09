@@ -7,19 +7,19 @@
 #endif
 static uint32_t word(const unsigned char *p){return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;}
 int hd2env_probe_steam_host(const HD2SteamHost *h){
-    if(!h||!h->image_base||h->image_base>UINTPTR_MAX-0x29fe000||!h->read||!h->write||!h->callable)return 0;
+    if(!h||!h->image_base||h->image_base>UINTPTR_MAX-0x2a07000||!h->read||!h->write||!h->callable)return 0;
     unsigned char header[0x1200],buffer[2048];
     if(h->read(h->context,h->image_base,header,sizeof(header))!=1||header[0]!='M'||header[1]!='Z')return 0;
     uint32_t nt=word(header+0x3c);
     if(nt>0x1000||memcmp(header+nt,"PE\0\0",4)||header[nt+4]!=0x64||header[nt+5]!=0x86||
-       word(header+nt+8)!=0x6af2d5e6||header[nt+24]!=0x0b||header[nt+25]!=2||word(header+nt+24+56)!=0x29fe000)return 0;
+       word(header+nt+8)!=0x6b06e80f||header[nt+24]!=0x0b||header[nt+25]!=2||word(header+nt+24+56)!=0x2a07000)return 0;
     for(size_t i=0;i<sizeof(steam_regions)/sizeof(*steam_regions);i++){
         if(steam_regions[i].size>sizeof(buffer)||h->read(h->context,h->image_base+steam_regions[i].rva,buffer,steam_regions[i].size)!=1||
            memcmp(buffer,steam_regions[i].bytes,steam_regions[i].size))return 0;
     }
     for(size_t i=0;i<20;i++)for(size_t k=0;k<2;k++){
         uintptr_t address;size_t n=strlen(steam_languages[i][k])+1;
-        if(h->read(h->context,h->image_base+0x16fa8b0+i*16+k*8,&address,8)!=1||
+        if(h->read(h->context,h->image_base+0x1702f80+i*16+k*8,&address,8)!=1||
            address!=h->image_base+steam_language_rvas[i][k]||
            h->read(h->context,address,buffer,n)!=1||memcmp(buffer,steam_languages[i][k],n))return 0;
     }

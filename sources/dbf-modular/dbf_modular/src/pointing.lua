@@ -31,8 +31,8 @@ local function native_pointing(b)
     local ffi=require('ffi')
     local state=ffi.new('uint64_t[928]') -- 0x1d00, aligned; no native widget pointers
     local address=tonumber(ffi.cast('uintptr_t',state))
-    local reader=b.fn('void (*)(uintptr_t, uintptr_t, float)',0x16ac610)
-    local binding=b.fn('uintptr_t (*)(uintptr_t, uint64_t, uint8_t)',0x118c640)
+    local reader=b.fn('void (*)(uintptr_t, uintptr_t, float)',0x1868890)
+    local binding=b.fn('uintptr_t (*)(uintptr_t, uint64_t, uint8_t)',0x1311f60)
     local owner
     local self={}
     function self.reset()
@@ -54,8 +54,8 @@ local function native_pointing(b)
             -- A disabled/empty sector must not retain the previous selection.
             ffi.cast('uint32_t *',target+0x1cd8)[0]=0xffffffff
         end
-        assert(b.pointer(b.base+0x2e287d0),'Native radial input state unavailable')
-        local controls=assert(b.pointer(b.base+0x2e38250),'Native controls unavailable')
+        assert(b.pointer(b.base+0x300be00),'Native radial input state unavailable')
+        local controls=assert(b.pointer(b.base+0x300bd88),'Native controls unavailable')
         if b.checkpoint then b.checkpoint('pointing binding query enter') end
         local bound=tonumber(binding(controls,0x700000003,1))
         if b.checkpoint then b.checkpoint('pointing binding query returned') end
@@ -67,7 +67,7 @@ local function native_pointing(b)
         local v=ffi.cast('float *',target+0x1ce8)
         local x,y=tonumber(v[0]),tonumber(v[1])
         assert(x==x and y==y and math.abs(x)<=1.01 and math.abs(y)<=1.01,'Invalid radial direction')
-        local active=b.read(controls+0xa7c18,4)
+        local active=b.read(controls+0xa7c20,4)
         local device=active and tonumber(ffi.cast('const int32_t *',active)[0])
         local kind=bound_bytes:byte(1)%16
         local result={x,y,controller=controller_pointing(kind,device)}

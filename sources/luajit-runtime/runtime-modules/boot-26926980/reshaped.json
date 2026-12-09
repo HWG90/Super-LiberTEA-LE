@@ -1,0 +1,18 @@
+{
+ "vector2_witness": {
+  "diff_sha256": "bc732c79d8e0e68d867866b5970f1d4fe2eebc5d5be80ef2c49f1ce41c8006f8",
+  "note": "The registration function ends by unwinding a temporary allocator scope inline. 8.0.0 adds byte accounting there: 'mov rax,[rdx+0x10]; sub [rbx+0x68],rax' on the pooled path and 'mov rax,[rdx+8]; sub [rbx+0x78],rax' on the freed path (two existing instructions move around them). The function grows by 16 bytes; no native in the block changes. In Vector2's registration function the compiler also swapped ecx and edx in the loop before it (seven instruction pairs, same logic)."
+ },
+ "vector3_a_witness": {
+  "diff_sha256": "8f4c9f76c2a5eeb02216639e65324668307cd0fa967dc606ce65589d04d867a9",
+  "note": "Reviewed 08:25 on the warm-up capture: the same changes as Vector2's registration function (ecx/edx swapped in the loop, stack slot [rbp+0x800] instead of 0x7e0, and the two byte-accounting additions in the inlined temp-allocator scope exit). +16 bytes; no native changed."
+ },
+ "vector4_a_witness": {
+  "diff_sha256": "5dcd57cf44105e597b0146e03df31fd414497f98965e25149627001e64b38c69",
+  "note": "The registration function ends by unwinding a temporary allocator scope inline. 8.0.0 adds byte accounting there: 'mov rax,[rdx+0x10]; sub [rbx+0x68],rax' on the pooled path and 'mov rax,[rdx+8]; sub [rbx+0x78],rax' on the freed path (two existing instructions move around them). The function grows by 16 bytes; no native in the block changes."
+ },
+ "temp_deallocator_witness": {
+  "diff_sha256": "756a2093d91d30465d21edc318e9979ea072e369dcea6991bf64f2ee2813c122",
+  "note": "The 'lock xadd [allocator+0x28],-1' live-count decrement moved from before the underlying free call to after it, and the vtable load uses rax instead of r8. One byte shorter. Same fields, same call."
+ }
+}

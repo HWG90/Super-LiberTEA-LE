@@ -23,9 +23,9 @@ function M.new(log, options)
     local support = (options.support_module or mod.require('src/spawner/support_weapons.lua')).new({
         io=io, load=mod.require, catalogue=catalogue, anchor=ANCHOR, scene=SCENE, observe=observe,
         delivery='inventory', can_equip=function() return self.enabled end, log=log, now=options.now,
-        -- "Pickup component count owner" (game 0x4D4190) guards ground-pickup zones, which inventory
+        -- "Pickup component count owner" (game 0x4F9A70) guards ground-pickup zones, which inventory
         -- delivery never uses; it can stay packed until the game first runs it.
-        optional_guards={[0x4D4190]=true},
+        optional_guards={[0x4F9A70]=true},
     })
     local items = {}
     for i, row in ipairs(catalogue) do
@@ -39,7 +39,7 @@ function M.new(log, options)
     local adapter
     function self:loadout_editor()
         local parts=mod.require('src/loadout_parts.lua')
-        local attachments=mod.require('src/loadout_attachments.lua').new(parts)
+        local attachments=mod.require('src/loadout_attachments.lua').new(parts,options.game_parts)
         adapter=mod.require('src/loadout_backend.lua').new(backend,io,observe,support,attachments)
         return mod.require('src/loadout_editor.lua').new(adapter,mod.require('src/loadout_catalogue.lua'))
     end

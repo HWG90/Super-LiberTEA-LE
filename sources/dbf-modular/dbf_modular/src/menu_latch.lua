@@ -7,8 +7,8 @@ local function native_menu_latch(b)
     local function num(at) local v=b.read_u32(at);assert(v,'Menu mapping unavailable');return v end
     local function packed(value) local v=ffi.new('uint32_t[1]',value);return ffi.string(v,4) end
     local function bucket(owner)
-        assert(b.pointer(b.base+0x2e38250)==owner,'Native controls owner changed')
-        local map=owner+686800
+        assert(b.pointer(b.base+0x300bd88)==owner,'Native controls owner changed')
+        local map=owner+686808
         assert(num(map+8)==256,'Unexpected native binding map capacity')
         local table_address=assert(b.pointer(map),'Native binding map unavailable')
         for i=0,255 do
@@ -24,7 +24,7 @@ local function native_menu_latch(b)
     function self.acquire(owner,actions)
         local lease={owner=owner,actions=actions,records={},types={}}
         function lease.restore(avatar_valid)
-            if b.pointer(b.base+0x2e38250)~=owner then return end
+            if b.pointer(b.base+0x300bd88)~=owner then return end
             local at,count=bucket(owner)
             -- Resolve the current map again: a config reload may relocate it.
             -- Restore only exact values we installed, never a user's new edit.
@@ -35,7 +35,7 @@ local function native_menu_latch(b)
                 end
             end
             for _,record in ipairs(lease.types) do
-                if record.at==owner+808+32*(97*5)+24 or avatar_valid then
+                if record.at==owner+812+32*(97*5)+24 or avatar_valid then
                     if b.read(record.at,4)==packed(0) then
                         assert(b.replace_bytes(record.at,packed(0),record.original),'Menu trigger restoration failed')
                     end
@@ -50,7 +50,7 @@ local function native_menu_latch(b)
             end
             -- The current frame may still contain the old Hold trigger. Match
             -- the Press mapping now; future native evaluations derive it.
-            for _,p in ipairs({owner+808+32*(97*5)+24,actions+24}) do
+            for _,p in ipairs({owner+812+32*(97*5)+24,actions+24}) do
                 local original=read(p,4);local trigger=b.u32(original,0)
                 assert(trigger==0 or trigger==2 or trigger==9,'Unexpected menu trigger state')
                 if trigger~=0 then

@@ -4,12 +4,12 @@
 -- No loads, writes, inserting lookups, default-resource success, or atlas guesses.
 local M = {}
 local attached=setmetatable({},{__mode='k'})
-local STAMPS={game=0x6AF322C1,exe=0x6AF2D5E6}
+local STAMPS={game=0x6B071448,exe=0x6B06E80F}
 local MATERIAL='EAC0B497876ADEDF'
-local PRESENT={0x632110,
+local PRESENT={0x634510,
     'uint8_t (*)(void *, const uint64_t *, const uint64_t *)',
     '4053415641574883ec30488b02488bd98b89c00200004533'}
-local FETCH={0x632240,
+local FETCH={0x634640,
     'uintptr_t (*)(void *, const uint64_t *, const uint64_t *, uint64_t *)',
     '4c894424184889542410535556574155415641574883ec30'}
 local ZERO8=string.rep('\0',8)
@@ -84,12 +84,12 @@ function M.attach(io,b)
         if bound_exe then
             assert(game==bound_game and exe==bound_exe,'Material module identity changed')
         end
-        local gui=p(game+0x2e381c8)
+        local gui=p(game+0x301c128)
         local context=gui+5*0x3698
         local device=p(context+0x18)
         assert(b:u8(device+0x89)==0,'GUI device does not support material definitions')
         local gui_rm=p(device+0x90)
-        local material_root=p(exe+0x1AB77C8)
+        local material_root=p(exe+0x1AC0988)
         local material_rm=p(material_root+0x3F8)
         local managers={{role='gui',address=gui_rm}}
         if material_rm~=gui_rm then managers[#managers+1]={role='d8',address=material_rm}end
@@ -102,10 +102,10 @@ function M.attach(io,b)
             local g,e=modules()
             assert(g==game and e==exe,'Material module identity changed during query')
             fingerprints(exe)
-            assert(p(game+0x2e381c8)==gui and p(context+0x18)==device
+            assert(p(game+0x301c128)==gui and p(context+0x18)==device
                 and b:u8(device+0x89)==0 and p(device+0x90)==gui_rm,
                 'GUI material owner changed during query')
-            assert(p(exe+0x1AB77C8)==material_root and p(material_root+0x3F8)==material_rm,
+            assert(p(exe+0x1AC0988)==material_root and p(material_root+0x3F8)==material_rm,
                 'D8 material owner changed during query')
             for _,manager in ipairs(managers)do
                 assert(u(manager.address+0x2C0)==manager.registrations

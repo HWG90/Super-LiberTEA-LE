@@ -12,10 +12,13 @@
 --  * Options (4.0.5), each a tiny addon that sets a flag read every frame: Guard Dogs; Sentries (all, or all but the
 --    Tesla Tower); Intelligence (Armor Intelligence and/or Target Prioritization); Safety (you and/or your teammates);
 --    Targeting Laser (your screen only).
---  * Finds the game addresses it needs by scanning the game's code after a patch.
+--  * Uses each game address only after the game code that refers to it has been read and matches (byte proof).
 -- Keeps a small status log (SmarterGuardDogsAndSentries.log) in the local app-data folder for bug reports.
--- (LuaJIT 26568081 port) game builds 26088801, 26251122, 26568081 are added as known builds: their addresses and the AI behavior ids
--- that moved in 26088801 (KNOWN_BUILDS). Everything else is the 5.2.0 release unchanged.
+-- (LuaJIT port, checked on 26926980) the addresses and AI behavior ids of game build 26926980 (KNOWN_BUILDS), each address
+-- proven by game code before use. The release's own code scan is no longer called.
+-- (range.3) the guard dogs' real firing distances and the damage check that goes with them (DOGS: fire_start,
+-- the Rover's range; plan(); DOG_NODMG; FAST.reach), as in the installed 26568081 package. The sentries are
+-- untouched. Everything else is the 5.2.0 release.
 local VERSION = '5.2.0'
 local READ_ONLY = false            -- diagnostic builds set this to true: nothing is ever written to game memory
 local TESTER = false               -- test builds only: F8 markers and the list of enemy types the dog picked, in the log
@@ -125,7 +128,7 @@ local function write_counts(f, title, t)
 end
 local function mmss(s) return string.format('%dm%02ds', math.floor(s / 60), math.floor(s % 60)) end
 local function write_log_to(f)
-  f:write('Smarter Guard Dogs & Sentries ' .. VERSION .. ' (LuaJIT 26568081 port)' .. (READ_ONLY and ' (read-only diagnostic build: actions below were NOT carried out)' or '') .. '\n')
+  f:write('Smarter Guard Dogs & Sentries ' .. VERSION .. ' (LuaJIT port, checked on 26926980, range.3, names.1)' .. (READ_ONLY and ' (read-only diagnostic build: actions below were NOT carried out)' or '') .. '\n')
   f:write('started ' .. tostring(session.started) .. ', running for ' .. mmss(os.clock() - T0) .. '\n')
   for _, n in ipairs(startup_notes) do f:write(n .. '\n') end
   f:write('status: ' .. tostring(SGD.status) .. (SGD.dog and (' (' .. SGD.dog .. ')') or '') .. ', last action: ' .. tostring(last_reason) .. '\n')
@@ -444,6 +447,15 @@ for h, n in pairs({
 -- ((5.0 Test 18, my note: the Rover "was avoiding a predator strain stalker") enemies that cloak: while cloaked the game marks
 -- them out of its line of sight, so the cover rule (no firing into walls) hid them - a Stalker closing in on you left alone.
 -- They count as in sight (read_candidates)
+-- (26926980 port, names.1) enemy types the sentries fired at on Update 8.0.0 that the lists did not name (by resource
+-- path: content/<path>; log names only, no armor guessed)
+for h, n in pairs({
+  ['4019623142351cb6'] = 'Trooper (tier 1)',   -- fac_cyborgs/cha_conscript/cha_conscript_tier_1
+  ['9d8827fed763650e'] = 'Cyborg Elite',   -- fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite
+  ['09fe0be51a23396c'] = 'Cyborg Elite (female)',   -- fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_female
+  ['cbb1ba3366009c3a'] = 'Radical (female)',   -- fac_cyborgs/cha_cyborg_elite/cha_cyborg_elite_rusher_female
+  ['6914d7705e2e23c5'] = 'Cyborg Dog',   -- fac_cyborgs/cha_cyborg_dog/cha_cyborg_dog
+}) do LABELS[type_hash(h)] = n end
 SGD.cloaks = { [type_hash('f540ca9d9d4a422e')] = true, [type_hash('d1e990baf22d5a52')] = true }   -- Stalker, Predator Stalker
 -- (4.0) names from the HD2 Enemy Codex (the enemy models matched to their wiki pages; names checked by a tester);
 -- armored enemies are named by the armor list (engine_armor.lua) instead
@@ -478,7 +490,17 @@ for h, n in pairs({
 }) do LABELS[type_hash(h)] = n end
 local DOGS = {
   { name = 'Rover', pack = type_hash('af9b683ccb6ddc02'), drone = type_hash('5beec97f4c7f4ae9'), laser = true,
-    fast = true, radius = 0.35, safety_keep = 0.4, linger = 0.3, range = 35,
+    fast = true, radius = 0.35, safety_keep = 0.4, linger = 0.3, range = 20, fire_start = 20, free_fire = true,
+    -- ((range.2) free_fire: its fire costs no ammo (the Rover's beam, the K-9's arc), so the damage check below never
+    -- leaves it with nothing to shoot. The Guard Dog's does, and its rule is as it was)
+    -- ((range.1) fire_start: the game's own rule, the same in the 2026-09-24 build and in 26568081 - a laser drone's AI
+    -- (Rover, K-9) only leaves its line-up step (6) for its firing step (7) while its target is within 20 m of the drone
+    -- (game.dll, the drone's step-6 update: squared distance <= 400.0); the Guard Dog's within 30 m (900.0). Lined up on
+    -- an enemy farther out it is waiting for it to come closer, not failing to get a shot. The Rover's 'range' was 35: in
+    -- a 420 s recording on 26568081 (2026-11-12) all 18 of a Rover's fire starts were inside ~20 m, and 46 of the 47
+    -- enemies set aside for 'lining up without firing' were simply farther out than 20 m - hidden from it for 4 s each,
+    -- often still hidden when they arrived. ((range.3) Once it IS firing it goes on to enemies out to ~50 m and hurts
+    -- them; range.1 read a first recording as 'no damage beyond ~25 m', which was 9 s of hops too short to get there)
     gun = type_hash('2c66c201b2543d2c'), barrel = { 2, 1 } },   -- (4.5.3: its laser comes out of its barrel too, a tester's call)
     -- ((5.0 Test 5, my ask: "the beam should follow where the actual gun is turned like an actual laser mount")
     -- barrel: its muzzle part's axis 2, forward - the axis Test 17 kept finding - followed as it is, sweep and all,
@@ -490,11 +512,11 @@ local DOGS = {
     -- beyond ~35 m it often lines up without firing, so farther enemies wait while something closer is available:
     -- it is a guard dog, the enemies near you come first)
   { name = 'K-9', pack = type_hash('c28da712b12e3dfa'), drone = type_hash('4b071633584e4594'), laser = true,
-    fast = false, radius = 0.6, chain = 3.0, aim_rise = 1.0, gun = type_hash('a0532c3616528cbf'), barrel = { 2, 1 } },   -- (gun: 4.5.3 Test 15 log; (5.0) barrel as the Rover's)
+    fast = false, radius = 0.6, chain = 3.0, aim_rise = 1.0, fire_start = 20, free_fire = true, gun = type_hash('a0532c3616528cbf'), barrel = { 2, 1 } },   -- (gun: 4.5.3 Test 15 log; (5.0) barrel as the Rover's)
     -- (4.5.3 Test 18: beam_to_aim like the Rover's - its arc weapon's muzzle part lost its barrel direction twice in a
     -- tester's Test 17 log (0.697, 0.883) and the laser twitched at times)   -- (4.5.3: out of its barrel too; its arc weapon sways, and so does the laser)
   { name = 'Guard Dog', pack = type_hash('255ebc5767d7ceec'), drone = type_hash('a0ff2f9a0ca6992a'), laser = false,
-    fast = false, radius = 0.35, safety_keep = 0.4, linger = 0.3, range = 32, hard_range = true, aim_rise = 1.2,
+    fast = false, radius = 0.35, safety_keep = 0.4, linger = 0.3, range = 32, hard_range = true, fire_start = 30, aim_rise = 1.2,
     gun = type_hash('a32621e3bde13379') },   -- it only ever opens fire within ~32 m (measured from test logs); gun: its weapon's own entity (4.5.3 Test 11 log)
     -- (safety trimmed like the Rover's: slightly smaller margin, shorter look-ahead after a fast turn and hide time;
     -- hard_range: it never fires beyond ~32 m, so enemies farther out stay hidden even when nothing is closer)
@@ -644,42 +666,132 @@ local PATTERNS = {
   },
   exe_units = { { p = '488905????????488d95c801000041b858010000', disp_at = 3, size = 7 }, { p = '488b3d????????4c8b35????????4885ff', disp_at = 3, size = 7 }, { p = '48892d????????4885ff74??488b0733d2488b35????????', disp_at = 3, size = 7 } },
 }
--- known build (game.dll 2E2C3B7C / exe F5FEE03D, 2026-09-24 patch): addresses are RVAs
--- (4.6.4 review) dll_stamp/exe_stamp: the modules' PE time stamp and image size, checked first so a known build needs
--- no hashing of ~135 MB of game files at every start
-local KNOWN = { dll_hash = '2E2C3B7C2500646DADD5F2B4C6E0504DBB7E7896139F64CDDC0D1813C718F51E', exe_hash = 'F5FEE03DCFDB2E553A4752C283590950AC13316B376D8196AA556FF0400D5F06',
-  dll_stamp = '1790161983/74727424', exe_stamp = '1790149348/60719104',
-  globals = { mission = 53634720, players = 53634152, owners = 54968216, equipment = 53634872, backpacks = 53634536, attachments = 53636544, targeting = 53636400, behaviours = 53634880, perception = 53634376, registry = 53636280, clock = 53633864, weapons = 53636320, heatbar = 53636424, health = 53634696 },
-  owner_index = 15871688, owner_rows = 15937304, stride = 504, exe_units = 27328752, laser_behaviour = 190 }
--- (LuaJIT 26568081 port) the ping record (SpottableComponent manager) of each known build: Ping Targeting kept it for
--- this build only
-KNOWN.ping = 53634128
--- (LuaJIT 26568081 port) builds 26088801, 26251122, 26568081 (the 2026-10-22, 2026-10-29 and 2026-11-11 patches): the same layout, their
--- addresses found by matching the 2026-09-24 build's code (behaviours, registry and the behavior dispatcher match
--- none of the patterns above in them, and their code pages are unreadable to the scan). From 26088801 on, AI
--- behavior ids 42-103 moved down one and 115-497 up one (ai_shift: first, last, by), so the laser drones run 191
--- and the Guard Dog 192, and the sentries' ids are moved at start-up (resolve_layout). 26251122 and 26568081
--- have the same addresses and numbering as 26088801 (26568081: game.dll code moved, but not these .data
--- globals, the behavior dispatcher or its jump table)
-local KNOWN_BUILDS = { KNOWN,
-{ build = 26088801, dll_hash = '6D1D4D3BC6FC84801D9F8F1B310E13A603D07409F3D9495D74B42E1D0BB1C08F', exe_hash = '0ACC07DEBE04714AE04281E1A66BD2EB9D3D85232953E32A93C8A3DD0874EABE',
-  dll_stamp = '1792524381/54009856', exe_stamp = '1792510989/44032000',
-  globals = { mission = 47061072, players = 47060504, owners = 47071672, equipment = 47061224, backpacks = 47060888, attachments = 47062920, targeting = 47062768, behaviours = 47061232, perception = 47060728, registry = 47062648, clock = 47060216, weapons = 47062688, heatbar = 47062792, health = 47061048 },
-  owner_index = 15878544, owner_rows = 15944160, stride = 504, exe_units = 28014328, laser_behaviour = 191, ping = 47060480,
-  ai_shift = { { 42, 103, -1 }, { 115, 497, 1 } } },
-{ build = 26251122, dll_hash = '61DCFCD201DACBF3545C97BEB8A5A6186E9850D2670BF60B0E058320B477F6DF', exe_hash = '257FD7DE21A04E8668E02E5C820EDF3435176FBDE3569765255CC52A5EA20F9D',
-  dll_stamp = '1793123839/54009856', exe_stamp = '1793103434/44032000',
-  globals = { mission = 47061072, players = 47060504, owners = 47071672, equipment = 47061224, backpacks = 47060888, attachments = 47062920, targeting = 47062768, behaviours = 47061232, perception = 47060728, registry = 47062648, clock = 47060216, weapons = 47062688, heatbar = 47062792, health = 47061048 },
-  owner_index = 15878544, owner_rows = 15944160, stride = 504, exe_units = 28014328, laser_behaviour = 191, ping = 47060480,
-  ai_shift = { { 42, 103, -1 }, { 115, 497, 1 } } },
-{ build = 26568081, dll_hash = '08B756F535CDB9BDD1B4953FBA53C3DFACD25730A155EA6593E5DE63211ACF5F', exe_hash = 'B434F6F326B7759978265F5863EF72E3C5EDD4AA5315CC1EF4B640D204EAE0BB',
-  dll_stamp = '1794319041/54009856', exe_stamp = '1794299366/44032000',
-  globals = { mission = 47061072, players = 47060504, owners = 47071672, equipment = 47061224, backpacks = 47060888, attachments = 47062920, targeting = 47062768, behaviours = 47061232, perception = 47060728, registry = 47062648, clock = 47060216, weapons = 47062688, heatbar = 47062792, health = 47061048 },
-  owner_index = 15878544, owner_rows = 15944160, stride = 504, exe_units = 28014328, laser_behaviour = 191, ping = 47060480,
-  ai_shift = { { 42, 103, -1 }, { 115, 497, 1 } } } }
+-- (LuaJIT port, checked on 26926980) byte proof instead of known builds. The values below were checked on game build
+-- 26926980; that number is a label, never compared. Each address or layout number is used only once the game
+-- code that refers to it has been read in the running game and matches bytes recorded from that build
+-- (proof: rows of { rva, bytes }; PROOF is the shared classifier, byte_proof.lua, verbatim). Code not read yet
+-- is never a pass: the mod waits and tries again. When every row of a value was read and none matches, the
+-- value differs: a core value keeps the whole mod off, an optional one (KNOWN_BUILDS.optional) only its part
+local PROOF = (function()
+-- Byte proof: compare recorded game bytes with the running game. Lua 5.1 and LuaJIT; no FFI, no globals.
+-- read(address, count) returns a string of exactly count bytes, or nil when any of them is unreadable.
+-- rows = { { rva, bytes }, ... }. An unread row is never a pass.
+local P = {}
+
+-- 'proven' when one row matches; 'differs', rva when every row was read and none matches; else 'waiting'.
+function P.value(read, base, rows)
+    local unread = #rows == 0
+    for i = 1, #rows do
+        local got = read(base + rows[i][1], #rows[i][2])
+        if type(got) ~= 'string' or #got ~= #rows[i][2] then unread = true
+        elseif got == rows[i][2] then return 'proven' end
+    end
+    if unread then return 'waiting' end
+    return 'differs', rows[1][1]
+end
+
+-- values = { { name, base, rows }, ... }.
+-- 'ready' | 'off', name, rva (a value differs) | 'waiting', name (first value still unread).
+function P.feature(read, values)
+    local waiting
+    for i = 1, #values do
+        local state, rva = P.value(read, values[i][2], values[i][3])
+        if state == 'differs' then return 'off', values[i][1], rva end
+        if state == 'waiting' then waiting = waiting or values[i][1] end
+    end
+    if waiting then return 'waiting', waiting end
+    return 'ready'
+end
+
+return P
+end)()
+local KNOWN_BUILDS = {
+{ build = 26926980,                       -- a label: the build these values were checked on
+  globals = { mission = 49040080, players = 49039512, owners = 49050744, equipment = 49040232, backpacks = 49039904, attachments = 49041968, targeting = 49041808, behaviours = 49040240, perception = 49039744, registry = 49041688, clock = 49039160, weapons = 49041728, heatbar = 49041832, health = 49040056 },
+  owner_index = 16291976, owner_rows = 16357592, stride = 504, perception_stride = 5144, targeting_stride = 220,
+  exe_units = 28051640,
+  laser_behaviour = 198, ping = 49039488, ai_shift = { { 207, 324, 9 }, { 603, 611, 23 }, { 661, 685, 31 } },
+  proof = {
+    mission = { 'game', { { 0x39CA3B, "\072\139\005\142\128\178\002\072\139\217\131\120\008\000\015\132\144\000\000\000" },
+      { 0x4DAF84, "\072\139\013\069\155\158\002\232\128\233\070\000\133\192\117\007" },
+      { 0x4DB03A, "\072\139\005\143\154\158\002\131\120\008\000\118\006\131\120\064\004" },
+      { 0x521542, "\076\139\029\135\053\154\002\069\051\192\072\137\092\036\048\072\137\108\036\056" } } },
+    players = { 'game', { { 0x3C509E, "\072\139\005\243\247\175\002\072\141\084\036\072\072\139\136\232\000\000\000" },
+      { 0x4DB00E, "\121\245\072\139\005\129\152\158\002\139\128\132\000\000\000\195" },
+      { 0x4EF30F, "\076\139\029\130\085\157\002\069\139\147\132\000\000\000\255\197" },
+      { 0x546CE0, "\072\139\061\177\219\151\002\072\139\207\232\161\075\015\000\139\084\036\112" } } },
+    owners = { 'game', { { 0xBDAE3, "\072\139\013\142\153\224\002\139\080\008\072\131\196\032\091\233\169\011\231\000" },
+      { 0x16ED1F, "\072\139\001\072\139\013\079\135\213\002\139\080\008\233\111\249\219\000" },
+      { 0x1AB948, "\072\139\013\041\187\209\002\139\080\008\232\073\045\216\000\235\017" },
+      { 0x27D48F, "\072\139\001\072\139\013\223\159\196\002\139\080\008\233\255\017\203\000" } } },
+    equipment = { 'game', { { 0x3CA2B0, "\076\139\005\177\168\175\002\051\219\139\203\069\139\072\048\069\139\080\056" },
+      { 0x4475CB, "\072\139\013\150\213\167\002\065\185\003\000\000\000\243\015\089\232" },
+      { 0x4DD474, "\076\139\029\237\118\158\002\059\194\116\061\069\139\075\048\069\139\083\056" },
+      { 0x4DF051, "\076\139\029\016\091\158\002\069\051\201\069\139\209\065\139\091\048" } } },
+    backpacks = { 'game', { { 0x4D08AB, "\072\139\005\110\065\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024" },
+      { 0x4E15DD, "\072\139\029\060\052\158\002\069\051\219\076\139\226\069\139\195" },
+      { 0x4E7521, "\072\139\029\248\212\157\002\059\194\015\132\172\000\000\000\139\123\040" },
+      { 0x5309B2, "\076\139\029\103\064\153\002\069\051\192\072\137\092\036\048\072\137\108\036\056" } } },
+    attachments = { 'game', { { 0xC6ADF, "\076\139\029\074\231\223\002\051\210\072\137\108\036\064\069\139\075\040" },
+      { 0x4D0BCB, "\072\139\005\094\070\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024" },
+      { 0x4E1135, "\072\139\029\244\064\158\002\069\139\209\072\137\124\036\080\076\137\124\036\032" },
+      { 0x4EE74E, "\072\139\061\219\106\157\002\076\137\124\036\048\068\139\095\040" } } },
+    targeting = { 'game', { { 0x4D485B, "\072\139\005\046\009\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024" },
+      { 0x4DD3BC, "\072\139\045\205\125\158\002\139\064\008\137\068\036\072\072\139\006" },
+      { 0x4EB178, "\076\139\005\017\160\157\002\051\201\072\137\116\036\056\069\139\136\088\001\000\000" },
+      { 0x4F88C0, "\072\139\013\201\200\156\002\068\139\202\139\218\068\139\064\008" } } },
+    behaviours = { 'game', { { 0xC629C, "\072\139\013\205\232\223\002\198\068\036\040\000\139\080\008\243\015\017\092\036\032" },
+      { 0x187C7E, "\072\139\013\235\206\211\002\065\184\248\148\046\013\139\080\008" },
+      { 0x18F8AB, "\072\139\013\190\082\211\002\065\184\248\148\046\013\139\080\008" },
+      { 0x19365B, "\072\139\013\014\021\211\002\065\184\248\148\046\013\139\080\008" } } },
+    perception = { 'game', { { 0xBC65B, "\072\139\005\030\131\224\002\069\051\192\072\137\092\036\016\072\137\116\036\024" },
+      { 0xD78C1, "\072\139\013\184\208\222\002\139\240\076\105\198\024\020\000\000" },
+      { 0xFBC7A, "\072\139\013\255\140\220\002\139\240\076\105\198\024\020\000\000" },
+      { 0x101C90, "\072\139\013\233\044\220\002\232\068\069\125\000\186\005\000\000\000" } } },
+    registry = { 'game', { { 0x196AA7, "\076\139\053\106\230\210\002\051\210\069\139\142\088\032\001\000" },
+      { 0x4D0F9B, "\072\139\005\118\065\159\002\069\051\192\072\137\092\036\016\072\137\116\036\024" },
+      { 0x4DA4EE, "\072\139\013\035\172\158\002\065\139\208\068\139\145\088\032\001\000" },
+      { 0x4DBB83, "\072\139\053\142\149\158\002\069\051\192\068\139\142\088\032\001\000" } } },
+    clock = { 'game', { { 0xBC62A, "\072\139\005\007\129\224\002\072\059\072\024\119\006\184\001\000\000\000" },
+      { 0xC50CA, "\072\139\005\103\246\223\002\072\139\087\008\072\139\072\024\072\137\138\144\000\000\000" },
+      { 0xD70FC, "\072\139\005\053\214\222\002\072\129\193\064\075\076\000\072\059\072\024" },
+      { 0xEFF54, "\072\139\005\221\071\221\002\072\139\087\008\072\139\072\024\072\137\138\144\000\000\000" } } },
+    exe_units = { 'exe', { { 0x8871A, "\072\137\005\151\129\163\001\072\141\149\216\001\000\000\065\184\088\001\000\000" },
+      { 0x896AE, "\072\139\061\003\114\163\001\076\139\053\060\116\163\001\072\133\255" },
+      { 0xA065F, "\072\139\053\082\002\162\001\139\217\072\141\142\208\000\000\000" },
+      { 0xD5E7F, "\072\139\053\050\170\158\001\139\217\072\141\142\208\000\000\000" } } },
+    owner_index = { 'game', { { 0xF2B327, "\069\139\147\144\152\248\000\051\210\072\137\092\036\016\065\139\155\152\152\248\000" } } },
+    owner_rows = { 'game', { { 0x63B93B, "\072\141\012\064\072\141\133\224\152\249\000\072\141\004\200\235\007" } } },
+    stride = { 'game', { { 0x892986, "\072\105\221\248\001\000\000\072\003\095\096\057\051\116\114\069\051\201" } } },
+    perception_stride = { 'game', { { 0x19605F, "\076\105\193\024\020\000\000\066\131\164\002\012\020\000\000\254" },
+      { 0x19F188, "\077\105\199\024\020\000\000\068\137\124\036\048\076\003\065\080" },
+      { 0x1A02AC, "\076\105\198\024\020\000\000\137\116\036\032\076\003\065\080\065\139\136\032\013\000\000" },
+      { 0x26EB23, "\076\105\198\024\020\000\000\137\116\036\068\076\003\065\080\065\139\136\032\013\000\000" } } },
+    targeting_stride = { 'game', { { 0x4DD43B, "\077\105\200\220\000\000\000\065\139\076\009\028\137\076\036\056" },
+      { 0x4FE0BF, "\073\105\201\220\000\000\000\102\015\110\004\048\065\131\195\008" },
+      { 0x63FD26, "\072\105\209\220\000\000\000\073\139\138\120\001\000\000\139\064\008" },
+      { 0x6FCF87, "\072\105\218\220\000\000\000\072\139\012\209\073\003\154\120\001\000\000" } } },
+    weapons = { 'game', { { 0x1CE715, "\072\139\013\036\106\207\002\069\139\199\068\139\073\056\068\139\081\064" },
+      { 0x339CFC, "\072\139\021\061\180\184\002\069\051\192\068\139\074\056\068\139\082\064" },
+      { 0x33FD7C, "\072\139\021\189\083\184\002\069\051\192\068\139\074\056\068\139\082\064" },
+      { 0x34DD41, "\072\139\021\248\115\183\002\069\051\192\068\139\074\056\068\139\082\064" } } },
+    heatbar = { 'game', { { 0x4E60F4, "\076\139\053\173\240\157\002\065\139\210\069\139\070\048\065\139\126\056" },
+      { 0x4EB422, "\076\139\029\127\157\157\002\069\051\192\069\139\075\048\065\139\091\056" },
+      { 0x53B7E2, "\076\139\029\191\153\152\002\069\051\192\072\137\092\036\048\072\137\108\036\056" },
+      { 0x575B7A, "\072\139\029\039\246\148\002\072\139\249\068\139\067\020\068\059\067\048" } } },
+    health = { 'game', { { 0x3A8165, "\072\139\013\076\201\177\002\069\051\192\072\137\180\036\136\000\000\000" },
+      { 0x4CF22A, "\076\139\021\135\088\159\002\117\007\184\255\255\255\255\235\126" },
+      { 0x4DCD83, "\072\139\013\046\125\158\002\051\210\068\139\145\056\016\000\000" },
+      { 0x4DD59D, "\072\139\013\020\117\158\002\069\051\192\068\139\137\056\016\000\000" } } },
+    ping = { 'game', { { 0x4DBF39, "\072\139\013\064\137\158\002\051\219\068\139\195\068\139\073\040" },
+      { 0x4E0944, "\076\139\021\053\063\158\002\072\137\092\036\016\072\137\116\036\024" },
+      { 0x55A7CA, "\072\139\029\175\160\150\002\072\139\249\068\139\067\012\068\059\067\040" },
+      { 0x599BA3, "\072\137\005\214\172\146\002\072\141\131\056\076\130\000\072\137\005\128\180\146\002" } } } } } }
+KNOWN_BUILDS.core = { 'mission', 'players', 'owners', 'equipment', 'backpacks', 'attachments', 'targeting', 'behaviours', 'perception', 'registry', 'clock', 'exe_units', 'owner_index', 'owner_rows', 'stride', 'perception_stride', 'targeting_stride' }
+KNOWN_BUILDS.optional = { 'weapons', 'heatbar', 'health', 'ping' }
 
 -- ======================================================================================================
--- Layout: where the game keeps things. Known build -> built-in table; new build -> scan the game's code.
+-- Layout: where the game keeps things. An entry's addresses are used once the game code that refers to them matches.
 -- ======================================================================================================
 local function file_sha256(module)
   local path = ffi.new('uint16_t[4096]')
@@ -884,73 +996,56 @@ end
 local function resolve_layout()
   local game, exe = K32.SgdGetModuleHandleA('game.dll'), K32.SgdGetModuleHandleA(nil)
   assert(game ~= nil and exe ~= nil, 'game modules not loaded')
-  local gst, est = pe_stamp(game), pe_stamp(exe)
-  local L, gsha, esha
-  local cache = CACHEDIR and (CACHEDIR .. '\\SmarterGuardDogsAndSentries.cache')
-  -- the cached scan, when it is complete and from this version of the mod ((4.6.4 review) with every required address)
-  local function cached()
-    local f = cache and io.open(cache, 'r')
-    if not f then return nil end
-    local src = f:read('*a'); f:close()
-    local fn = loadstring and loadstring('return ' .. src)
-    local ok, c = pcall(fn or error)
-    if not (ok and type(c) == 'table') then return nil end
-    local whole = type(c.globals) == 'table'
-    if whole then for k in pairs(PATTERNS.globals) do if not c.globals[k] then whole = false end end end
-    return c, whole and c.mod == cache_tag()
-  end
-  -- (LuaJIT 26568081 port) any of the known builds
-  local known
-  for _, k in ipairs(KNOWN_BUILDS) do if gst and est and gst == k.dll_stamp and est == k.exe_stamp then known = k end end
-  if known then
-    -- (a known build, by its stamps: no hashing)
-    gsha, esha = known.dll_hash, known.exe_hash
-    note('game.dll ' .. gsha:sub(1, 16) .. '  exe ' .. esha:sub(1, 16) .. ' (by stamp)')
-  else
-    -- ((4.6.6 review) a cached scan of this build, by its stamps: no hashing either - before, every start after a game
-    -- patch hashed both files, about 135 MB, until a mod update knew the new build)
-    local c, usable = cached()
-    if c and usable and gst and est and c.dll_stamp == gst and c.exe_stamp == est then
-      L, gsha, esha = c, c.dll_hash, c.exe_hash
-      note('game.dll ' .. tostring(gsha):sub(1, 16) .. '  exe ' .. tostring(esha):sub(1, 16) .. ' (by stamp, cached)')
-    else
-      gsha, esha = file_sha256(game), file_sha256(exe)
-      note('game.dll ' .. gsha:sub(1, 16) .. '  exe ' .. esha:sub(1, 16))
-    end
-  end
-  -- ((5.1.5 Test 18, test builds) whether the game's Lua compiles mod code or only interprets it: it decides what
-  -- costs the most in a big fight (uncompiled, every small throwaway object counts)
-  if TESTER then
-    local okj, j = pcall(function() return rawget(_G, 'jit') or require('jit') end)
-    if okj and type(j) == 'table' then
-      local okst, on = pcall(j.status)
-      note(string.format('lua (test): %s, compiler %s', tostring(j.version), okst and (on and 'on' or 'off') or 'unknown'))
-    else note('lua (test): no jit library') end
-  end
-  if not known then for _, k in ipairs(KNOWN_BUILDS) do if gsha == k.dll_hash and esha == k.exe_hash then known = k end end end
-  if L then
-    note('layout: cached scan of this game version')
-  elseif known then
-    L = known; note('layout: built-in (known game version' .. (known.build and ' ' .. known.build .. ', added by the LuaJIT port' or '') .. ')')
-  else
-    local c, usable = cached()
-    if c and usable and c.dll_hash == gsha and c.exe_hash == esha then L = c; note('layout: cached scan of this game version')
-    elseif c and c.dll_hash == gsha then note(c.mod ~= cache_tag() and 'layout: the cached scan is from another version of the mod' or 'layout: the cached scan is from another game build') end   -- ((4.6.7 review) which one)
-    if not L then
-      note('layout: new game version, scanning game code...')
-      L = scan_layout(game, exe, gsha, esha)
-      L.mod = cache_tag()
-      L.dll_stamp, L.exe_stamp = gst, est      -- ((4.6.6 review) so the next start finds it without hashing)
-      if cache then local w = io.open(cache, 'w'); if w then w:write(serialize(L)); w:close() end end
-    end
-  end
-  -- absolute addresses
   local gbase, ebase = tonumber(ffi.cast('uintptr_t', game)), tonumber(ffi.cast('uintptr_t', exe))
+  if not SGD.stamps_noted then
+    SGD.stamps_noted = true
+    note('game.dll ' .. tostring(pe_stamp(game)) .. '  exe ' .. tostring(pe_stamp(exe)) .. ' (stamp/size, logged only)')
+  end
+  local function values(k, names)
+    local out = {}
+    for i, name in ipairs(names) do
+      local p = assert(k.proof[name], 'no proof rows for ' .. name)
+      out[i] = { name, p[1] == 'exe' and ebase or gbase, p[2] }
+    end
+    return out
+  end
+  local L, waiting, differs
+  for _, k in ipairs(KNOWN_BUILDS) do
+    local state, name, rva = PROOF.feature(read, values(k, KNOWN_BUILDS.core))
+    if state == 'ready' then L = k; break end
+    if state == 'waiting' then waiting = waiting or name
+    else differs = differs or string.format('%s (%s+0x%X)', name, k.proof[name][1] == 'exe' and 'exe' or 'game.dll', rva) end
+  end
+  if not L then
+    if waiting then return nil, waiting end
+    error('the game code this mod was checked against differs: ' .. tostring(differs), 0)
+  end
+  note('layout: proven by game code (values checked on game version ' .. L.build .. ')')
   local A = { stride = L.stride, owner_index = L.owner_index, owner_rows = L.owner_rows, laser_behaviour = L.laser_behaviour,
-    exe_units = ebase + L.exe_units, g = {}, gbase = gbase, ping = L.ping and gbase + L.ping }
-  for k, v in pairs(L.globals) do A.g[k] = gbase + v end
+    perception_stride = L.perception_stride, targeting_stride = L.targeting_stride, exe_units = ebase + L.exe_units,
+    g = {}, gbase = gbase, pending = {} }
+  for _, name in ipairs(KNOWN_BUILDS.core) do if L.globals[name] then A.g[name] = gbase + L.globals[name] end end
+  -- each optional value is used once its own rows match; one that differs stays off; one still unread is tried again
+  function A.settle()
+    local open = false
+    for _, name in ipairs(KNOWN_BUILDS.optional) do
+      if A.pending[name] ~= false then
+        local state, _, rva = PROOF.feature(read, values(L, { name }))
+        if state == 'ready' then
+          A.pending[name] = false
+          if name == 'ping' then A.ping = gbase + L.ping else A.g[name] = gbase + L.globals[name] end
+          note(name .. ': proven by game code')
+        elseif state == 'off' then
+          A.pending[name] = false
+          note(string.format('%s: off (game.dll+0x%X differs from the checked code)', name, rva))
+        else A.pending[name] = true; open = true end
+      end
+    end
+    return open
+  end
+  A.unsettled = A.settle()
   note(string.format('laser behavior %d, guard dog behavior %d', L.laser_behaviour, L.laser_behaviour + 1))
-  -- (LuaJIT 26568081 port) the sentries' AI behavior ids (written for the 2026-09-24 build) in this build's numbering
+  -- (LuaJIT port, checked on 26926980) the sentries' AI behavior ids (written for the 2026-09-24 build) in this build's numbering
   if L.ai_shift and not SGD.ai_shifted then
     SGD.ai_shifted = L.build or true
     local function shifted(id)
@@ -1218,7 +1313,7 @@ local function locate()
   if not q then return nil, 'no loadout' end
   need(q < 4096, 'equipment index')
   need(rd(rptr(rptr(equipment + 64, 'equipment owners') + q * 8, 'equipment owner'), 20, 'equipment owner') == me:sub(1, 20), 'equipment owner')
-  local slot = rd(rptr(equipment + 80, 'equipment slots') + q * 48, 16, 'equipment slot')
+  local slot = rd(rptr(equipment + 80, 'equipment slots') + q * 56, 16, 'equipment slot')
   local pack_id = u32(slot, 12)
   if pack_id == 0 or pack_id == 4294967295 then return nil, 'no backpack worn' end
 
@@ -1295,7 +1390,7 @@ local function locate()
   if not pi then return nil, 'dog has no perception' end
   need(pi < 16384, 'perception index')
   need(rptr(rptr(perception + 72, 'perception owners') + pi * 8, 'perception owner') == drone_ptr, 'perception owner')
-  local pbase = rptr(perception + 80, 'perception records') + pi * 5112
+  local pbase = rptr(perception + 80, 'perception records') + pi * A.perception_stride
   -- (4.5.3 Test 9) the dog's fire node: the part the game fires its weapon from (the muzzle), from the same weapon
   -- records as the sentries' (optional). The laser starts there. Before, the barrel was guessed from the drone's parts,
   -- and the guess could land on an aiming helper higher up on the drone (a tester's picture: the Guard Dog's beam
@@ -1411,7 +1506,7 @@ local function locate()
   end
   return {
     dog = dog, key = me:sub(1, 20) .. pack_id .. drone_ent:sub(1, 20), team_key = me:sub(1, 20), rec_addr = rec_addr, want = want_behaviour,
-    drone_id = drone_id, drone_unit = drone_unit, player_unit = player_unit, tstate = tstates + slot_i * 208, owners = owners,
+    drone_id = drone_id, drone_unit = drone_unit, player_unit = player_unit, tstate = tstates + slot_i * A.targeting_stride, owners = owners,
     fire_nodes = fire_nodes, wr_addr = wr_addr, fire_unit = fire_nodes and fire_unit,
     pbase = pbase, registry = global('registry'), clock = rptr(g.clock, 'clock'), bi = bi, pi = pi,
   }
@@ -1773,7 +1868,7 @@ end
 local function same_records()
   local beh, per = rptr(A.g.behaviours, 'behaviours'), rptr(A.g.perception, 'perception')
   return map_lookup(beh + 64, ctx.drone_id, 32768) == ctx.bi and map_lookup(per + 48, ctx.drone_id, 32768) == ctx.pi
-    and rptr(beh + 96, 'behavior records') + ctx.bi * A.stride == ctx.rec_addr and rptr(per + 80, 'perception records') + ctx.pi * 5112 == ctx.pbase
+    and rptr(beh + 96, 'behavior records') + ctx.bi * A.stride == ctx.rec_addr and rptr(per + 80, 'perception records') + ctx.pi * A.perception_stride == ctx.pbase
 end
 function IDLE.dog_peek(t)
   if not ctx or not in_mission() then return nil end
@@ -1800,8 +1895,9 @@ function IDLE.dog_wake() ctx_until = 0 end
 -- its targeting, but if after a short delay, its realizing its firing at something that isnt taking damage, it should
 -- change targets") The game keeps every enemy's health in its health component (manager at the 'health' global, from
 -- the 2026-09-24 module dump, our own reading): entity id -> index in a hash map at +0x1030 (slots, capacity, empty,
--- multiplier), the entity objects at +0x1048 (id at +8), the records at +0x1058 (0x1b8 bytes; +0x14 = health now, an
--- integer, which goes negative while bleeding out) and the settings at +0x1060 (0x1c bytes; +0x14 = full health).
+-- multiplier), the entity objects at +0x1048 (id at +8), the records at +0x1058 (0x1a8 bytes; +0x14 = health now, an
+-- integer, which goes negative while bleeding out) and the settings at +0x1060 (24 bytes; +0x10 = full health).
+-- (LuaJIT port, checked on 26926980) these sizes and the full-health field are those of game build 26926980 (0x1b8, 0x1c and +0x14 before).
 -- A shooter's target whose health hasn't gone down over a while of firing at it isn't being hurt: a wall, a rock,
 -- cover or armor in the way. Only armed once a health value has been seen going down this mission (so the check never
 -- acts where the records don't follow the fight, e.g. if a joined game doesn't keep them up to date).
@@ -1836,7 +1932,7 @@ local function hp_raw(g, id)
   local eo = ptr_of(read(ents + idx * 8, 8), 0)
   local ek = eo and read(eo + 8, 4)
   if not ek or u32(ek, 0) ~= id then return nil end
-  local r, m = read(recs + idx * 0x1b8 + 0x14, 4), read(sets + idx * 0x1c + 0x14, 4)
+  local r, m = read(recs + idx * 0x1a8 + 0x14, 4), read(sets + idx * 24 + 0x10, 4)
   if not (r and m) then return nil end
   return s32(u32(r, 0)), s32(u32(m, 0))
 end
@@ -1844,7 +1940,14 @@ end
 function HEALTH.of(id)
   if HEALTH.off then return nil end
   local g = A and A.g and A.g.health
-  if not g then HEALTH.off = true; note('damage check: off (the health records were not found in this game build)'); return nil end
+  -- (LuaJIT port, checked on 26926980) no address yet: while its game code is unread, wait (nothing latched); off for the
+  -- session only once that code differs
+  if not g then
+    if A and A.pending and A.pending.health == false then
+      HEALTH.off = true; note('damage check: off (the game code for the health records differs)')
+    end
+    return nil
+  end
   HEALTH.reads = HEALTH.reads + 1
   local ok, hp, mx = pcall(hp_raw, g, id)
   if not ok or not hp then
@@ -4668,7 +4771,10 @@ end
 -- helpers stop counting toward Lua's 200 locals of the main chunk once the file ends
 local SAFE, dot3, segment_distance, M, TEAM, P, PRIORITY, union, plan, BLANK, hidden, hider_restore, hider_apply, restore, apply, steer
 do
-local FAST = { fire = 0.5, lock = 0.5, recent = 8, recent_seconds = 3.0, near = 20, reach = 35 }
+local FAST = { fire = 0.5, lock = 0.5, recent = 8, recent_seconds = 3.0, near = 20, reach = 22 }
+-- ((range.1) reach was 35: moved on to an enemy 25-35 m out for half a second at a time, its beam mostly never got
+-- there (16% and 56% of its firing out there hurt its target in two recordings). (range.3) Kept at 22: it now stays
+-- on a far enemy until that one is dead, or the damage check below moves it on)
 -- (4.6.7 Test 2, my note: the Rover hesitated) fire 0.15 -> 0.5 s, as the Laser Sentry's: each switch costs it a
 -- fresh line-up (about half a second), so after only 0.15 s of beam it spent about half its time lining up (sim: firing
 -- 48% -> 67% of the time in a fight, 36% -> 57% surrounded). 'lock' is now checked against P.fire_step, its time in
@@ -4987,7 +5093,11 @@ local BACKOFF_SECONDS = 1.0   -- slow down after the dog ignores two redirects i
 local COMMIT = { after = 1.0, burst = 0.6, timeout = 4.0 }
 -- ((5.1.5 Test 5) the damage check: seconds of firing without its target's health going down (the Rover's beam hurts at
 -- once), and how long that enemy is then left alone (longer the second time)
-local DOG_NODMG = { wait = 1.0, rover = 0.8, hide = 4.0, hide2 = 10.0, notes = 0 }
+local DOG_NODMG = { wait = 1.0, rover = 0.8, hide = 4.0, hide2 = 10.0, notes = 0, near = 10, near_hide = 1.5, far = 2.0 }
+-- ((range.3) far: seconds of firing without damage for an enemy beyond the dog's range - its beam takes longer to get
+-- there: in a recording of 2026-11-12 it first hurt an enemy beyond 22 m within 0.76 s on 75% of its turns and within
+-- 2 s on 90% (within 22 m: 0.37 s and 0.66 s))
+-- ((range.2) near, near_hide: an enemy within 'near' m of you is only left alone 'near_hide' s (free_fire dogs))
 -- no shot: an enemy the dog keeps lining up without ever firing at (the game still lists it, but the dog can't
 -- get a shot: e.g. an enemy stuck under the map). Line-up time on it adds up over repeated picks; once it passes
 -- the limit the enemy rests hidden for a while so the dog moves on. The Guard Dog and K-9 get longer (a Guard
@@ -5004,7 +5114,10 @@ local NOSHOT = { rover = 1.0, far = 1.0, other = 2.0, fair = 0.6, far_m = 25, re
   near_m = 15, near = 2.0, near_rest = 1.5,
   -- (an enemy set aside again within 'again' seconds gets the full rest: one it truly can't reach - stuck under the map
   -- right next to you - must not hold the dog for good)
-  again = 15 }
+  again = 15,
+  -- ((range.1) line-up time only counts while the enemy is within the dog's fire_start less this many meters: the
+  -- game measures to where the enemy is, the mod to where the dog last saw it, a little behind an enemy running in)
+  start_margin = 1.0 }
 
 -- ((4.6.4 review) without packing the sets into a table first: one less table per call, several per frame)
 function union(...)
@@ -5123,28 +5236,33 @@ function plan(st)
   -- (4.6.3 review) measured from when it last had no target: before, time spent idle counted too, so the first enemy
   -- it picked after a quiet spell was committed to at once and a closer threat couldn't pull it during its line-up
   if st.target == 0 or not P.out_since then P.out_since = t end
-  if st.target ~= 0 and P.commit ~= st.target and st.node == 6 and t - math.max(P.last_fire_t or -99, P.out_since) >= COMMIT.after then
+  -- ((range.1) its target, looked up here (was: below, for the no-shot limit), and whether the dog could open fire on
+  -- it at all: within its fire_start. Farther out it is waiting, so it isn't committed to it (the commitment hides
+  -- every other enemy until it has fired, and beyond its fire_start it never would) and its wait isn't line-up time)
+  local tgt_c
+  for _, c in ipairs(st.candidates) do if c.id == st.target then tgt_c = c end end
+  local startable = not st.dog.fire_start
+    or (tgt_c ~= nil and tgt_c.d2 ~= nil and tgt_c.d2 <= (st.dog.fire_start - NOSHOT.start_margin) ^ 2)
+  if st.target ~= 0 and P.commit ~= st.target and st.node == 6 and startable and t - math.max(P.last_fire_t or -99, P.out_since) >= COMMIT.after then
     P.commit = st.target   -- it has gone too long without a shot: let it finish this one
   end
-  if P.commit and (P.commit ~= st.target or P.fire >= COMMIT.burst) then P.commit = nil end
+  if P.commit and (P.commit ~= st.target or P.fire >= COMMIT.burst or not startable) then P.commit = nil end
   -- (counted on the enemy it was pulled to, not the one it was pulled from)
   if P.need_fire and ((st.target ~= P.need_fire_from and (P.fire >= COMMIT.burst or st.target == 0)) or t - P.need_fire >= COMMIT.timeout) then P.need_fire = nil end
   -- (4.6.3 review: and only once it is on another enemy - while the game hadn't yet answered the pull it was still on
   -- the one it was pulled from, so 'focus' hid every other enemy, the closer one too, and the dog sat with nothing)
-  local committed = not st.dog.fast and ((P.commit ~= nil and P.commit == st.target) or (P.need_fire ~= nil and st.target ~= 0 and st.target ~= P.need_fire_from))
+  local committed = not st.dog.fast and startable and ((P.commit ~= nil and P.commit == st.target) or (P.need_fire ~= nil and st.target ~= 0 and st.target ~= P.need_fire_from))
   -- line-up time without a shot, per enemy (kept across re-picks, reset as soon as the dog fires at it)
   if st.target ~= 0 then
     local L = P.lineup[st.target] or { acc = 0 }
     -- ((5.0 Test 17) not while the safety is what keeps it from firing - you in its line, or about to be: that is not the
     -- dog being unable to get a shot, and setting the enemy aside for it left a close one alone for seconds)
     local held = P.unsafe_seen and P.unsafe_seen[st.target] and t - P.unsafe_seen[st.target] < 1.0
-    if st.node == 6 and not held then L.acc = L.acc + dt elseif st.node == 7 and st.synced then L.acc = 0 end
+    if st.node == 6 and not held and startable then L.acc = L.acc + dt elseif st.node == 7 and st.synced then L.acc = 0 end
     L.t = t; P.lineup[st.target] = L
   end
   for id, L in pairs(P.lineup) do if t - L.t > NOSHOT.forget then P.lineup[id] = nil end end
   if P.noshot_last then for id, tl in pairs(P.noshot_last) do if t - tl > NOSHOT.again then P.noshot_last[id] = nil end end end
-  local tgt_c
-  for _, c in ipairs(st.candidates) do if c.id == st.target then tgt_c = c end end
   local noshot_limit = st.dog.fast and NOSHOT.rover or ((tgt_c and tgt_c.d2 and tgt_c.d2 > NOSHOT.far_m ^ 2) and NOSHOT.far or NOSHOT.other)
   local mp = st.player_pos
   local near = tgt_c and tgt_c.pos and mp and (tgt_c.pos[1] - mp[1]) ^ 2 + (tgt_c.pos[2] - mp[2]) ^ 2 + (tgt_c.pos[3] - mp[3]) ^ 2 < NOSHOT.near_m ^ 2
@@ -5205,13 +5323,18 @@ function plan(st)
   -- (not a Heavy Devastator behind its shield: the Guard Dog's short bursts there are meant to keep it down)
   local ND = {}
   P.nd = P.nd or {}
+  -- ((range.3) beyond the dog's range too, with the longer limit DOG_NODMG.far. range.1 had switched the check off
+  -- out there ('its beam ends short of it'), which was wrong: in the session recorded 2026-11-12 22:50 the Rover
+  -- hurt enemies out to ~50 m for about half of its firing out there, and fired on at Rupture Warriors it could not
+  -- hurt for up to 54 s with other enemies in sight)
+  local nd_far = st.dog.range ~= nil and not (tgt_c ~= nil and tgt_c.d2 ~= nil and tgt_c.d2 <= (st.dog.range + RANGE_SLACK) ^ 2)
   if st.target ~= 0 and st.node == 7 and st.synced and tgt_c and tgt_c.alive and not P.nd[st.target] then
     local a = tgt_c.kind and ARMOR[tgt_c.kind]
     -- ((5.1.5 review) nor a shielded enemy: its shield takes the hits first, HEALTH.shielded)
     if not (a and a.burst) and not HEALTH.shielded[tgt_c.kind] and not (a and a.av >= 5) then   -- ((5.1.5 Test 16) nor AV5+: see nodmg_set
       P.dw = P.dw or {}
       local secs = HEALTH.watch(P.dw, st.target, P.fire, t, st.dog.name)
-      if secs and secs >= (st.dog.fast and DOG_NODMG.rover or DOG_NODMG.wait) then
+      if secs and secs >= (nd_far and DOG_NODMG.far or (st.dog.fast and DOG_NODMG.rover or DOG_NODMG.wait)) then
         P.nd_n = P.nd_n or {}
         local n = (P.nd_n[st.target] or 0) + 1
         P.nd_n[st.target] = n
@@ -5233,6 +5356,19 @@ function plan(st)
     end
   end
   for id, u in pairs(P.nd) do if t >= u then P.nd[id] = nil else ND[id] = true end end
+  -- ((range.2) one beside you is only left alone a moment: 4 or 10 s is long at arm's length. In a Rover recording on
+  -- 26568081 (2026-11-12) a Rupture Warrior that had just come up 3 m from me - the beam did nothing to it for its
+  -- first second - stayed hidden from the Rover for 4 s, and one with 22 health left at my feet for 10)
+  if st.dog.free_fire and st.player_pos and next(ND) then
+    local me = st.player_pos
+    for _, c in ipairs(st.candidates) do
+      local u = ND[c.id] and c.pos and P.nd[c.id]
+      if u and t - (u - ((P.nd_n[c.id] or 1) == 1 and DOG_NODMG.hide or DOG_NODMG.hide2)) >= DOG_NODMG.near_hide
+        and (c.pos[1] - me[1]) ^ 2 + (c.pos[2] - me[2]) ^ 2 + (c.pos[3] - me[3]) ^ 2 <= DOG_NODMG.near ^ 2 then
+        ND[c.id], P.nd[c.id] = nil, nil
+      end
+    end
+  end
   if TESTER and #HEALTH.open > 0 then HEALTH.track_step(st.dog.name, st.target, P.fire, t) end
   local S = {}
   for _, c in ipairs(st.candidates) do
@@ -5247,6 +5383,21 @@ function plan(st)
     end
     if not other then S = {} end
   end
+  -- ((range.2) the same for the damage check, for the dogs whose fire costs no ammo: while there is another enemy it
+  -- could open fire on right now, the one it couldn't hurt stays set aside; with none, it comes back (and the dog is
+  -- not asked to leave it). In two Rover recordings on 26568081 (2026-11-12) every enemy within its 20 m was at times
+  -- set aside like this and it hovered idle: 20 s of the 142 s and 31 s of the 107 s it had an enemy in sight in reach)
+  if st.dog.free_fire and next(ND) then
+    local other = false
+    for _, c in ipairs(st.candidates) do
+      -- ((range.3) while it is in its firing step an enemy farther out counts too: it only opens fire within its
+      -- fire_start, but made to choose again while firing it went on firing at the next enemy 9 times in 10, at one
+      -- beyond 20 m as readily as at one within (three recordings, 2026-11-12))
+      if not ND[c.id] and not S[c.id] and not U[c.id] and not N[c.id] and not C[c.id] and (st.node == 7 or (c.d2 and c.d2 <= st.dog.fire_start ^ 2))
+        and (c.eligible or (c.mask == '    ' and c.alive and (c.score or 0) > 0)) then other = true; break end
+    end
+    if not other then ND = {} end
+  end
   -- out of range: the Guard Dog only opens fire within ~32 m of itself (the Rover reliably within ~35 m), but both
   -- happily pick enemies farther out and then wait, "lining up", until they come closer. While anything is in
   -- range, hide what isn't.
@@ -5259,7 +5410,8 @@ function plan(st)
       -- (only enemies it could actually shoot right now count: one hidden because you are in the way or because it
       -- can't get a shot at it must not keep the farther ones hidden too, or the dog is left with nothing at all)
       local open = c.eligible or (c.mask == '    ' and c.alive and (c.score or 0) > 0)
-      if open and not N[c.id] and not C[c.id] and not U[c.id] and not S[c.id] and c.d2 and c.d2 <= range ^ 2 then any = true; break end
+      -- ((range.3) nor one the damage check has set aside (free_fire dogs): the farther ones are what it goes on to)
+      if open and not N[c.id] and not C[c.id] and not U[c.id] and not S[c.id] and not (st.dog.free_fire and ND[c.id]) and c.d2 and c.d2 <= range ^ 2 then any = true; break end
     end
     in_range_alt = any and true or false
     if any or st.dog.hard_range then
@@ -5878,8 +6030,8 @@ local sentry_tick, sentry_restore, sentry_beams, sentry_after = (function()
     need(pi < 16384, 'sentry perception index')
     need(rptr(rptr(perception + 72, 'perception owners') + pi * 8, 'perception owner') == f.ptr, 'sentry perception owner')
     local s = { def = f.def, id = f.id, unit = f.unit, row = f.row, ptr = f.ptr, ai = ai, rec_addr = rec_addr, bi = bi, pi = pi,
-      pbase = rptr(perception + 80, 'perception records') + pi * 5112,
-      tstate = rptr(targeting + 376, 'targeting states') + f.slot * 208, slot = f.slot, tstates = rptr(targeting + 376, 'targeting states'),
+      pbase = rptr(perception + 80, 'perception records') + pi * A.perception_stride,
+      tstate = rptr(targeting + 376, 'targeting states') + f.slot * A.targeting_stride, slot = f.slot, tstates = rptr(targeting + 376, 'targeting states'),
       H = {}, P = new_policy(), since = os.clock(), heat = 0,
       -- ((4.6.7 review) the two record arrays' own addresses, so records_current also catches the game moving a whole array)
       recs_base = rptr(behaviours + 96, 'behavior records'), perc_base = rptr(perception + 80, 'perception records') }
@@ -8357,9 +8509,9 @@ local sentry_tick, sentry_restore, sentry_beams, sentry_after = (function()
   -- behaviors table's), else off with one note
   local PING = { t = -1, rows = {}, pinged = {}, notes = 0, LAST = 20, ok = nil }
   local function ping_known()
-    if PING.ok == nil and A and A.gbase and A.g and A.g.behaviours then
-      PING.ok = A.ping ~= nil   -- (LuaJIT 26568081 port) the known builds carry their ping record's address
-      note('ping targeting: ' .. (PING.ok and 'ready' or 'off (unknown game build: the ping record is not known for it)'))
+    if PING.ok == nil and A and A.gbase and A.g and A.g.behaviours and A.pending.ping == false then
+      PING.ok = A.ping ~= nil   -- (LuaJIT port, checked on 26926980) set once the game code that refers to the ping record matches
+      note('ping targeting: ' .. (PING.ok and 'ready' or 'off (the game code for the ping record differs)'))
     end
     return PING.ok
   end
@@ -9654,13 +9806,24 @@ local function tick()
   else laser_clear() end
 end
 
-local ok, err = pcall(function() A = resolve_layout() end)
-if not ok then
-  SGD.status = 'off: ' .. tostring(err)
-  note('could not find the game addresses, the mod stays off: ' .. tostring(err))
-  pcall(write_log)
-  return
+local function try_layout()
+  local ok, a, waiting = pcall(resolve_layout)
+  if not ok then
+    SGD.status = 'off: ' .. tostring(a)
+    note('could not prove the game addresses, the mod stays off: ' .. tostring(a))
+    pcall(write_log)
+    return false
+  end
+  if a then A = a; SGD.layout_wait = nil; return true end
+  if SGD.layout_wait ~= waiting then
+    SGD.layout_wait = waiting
+    note('layout: waiting, the game has not run the code that proves ' .. tostring(waiting) .. ' yet')
+    pcall(write_log)
+  end
+  SGD.status = 'waiting for game code'
+  return true
 end
+if not try_layout() then return end
 
 local game_update, game_shutdown = rawget(_G, 'update'), rawget(_G, 'shutdown')
 if type(game_update) ~= 'function' then
@@ -9731,6 +9894,22 @@ do
     end
   end
   rawset(_G, 'update', function(...)
+    -- (LuaJIT port, checked on 26926980) while the layout or an optional value is not proven yet, look again once a second
+    if not A or A.unsettled then
+      SGD.layout_frames = (SGD.layout_frames or 0) + 1
+      if SGD.layout_frames >= 60 then
+        SGD.layout_frames = 0
+        if A then
+          local oks, u = pcall(A.settle)
+          A.unsettled = oks and u or false
+          if not oks then note('optional values: check failed, the unproven ones stay off: ' .. tostring(u)) end
+        elseif not SGD.layout_off then
+          if not try_layout() then SGD.layout_off = true
+          elseif A then SGD.status = 'waiting'; pcall(write_log) end
+        end
+      end
+      if not A then return game_update(...) end
+    end
     local ok2, e
     if SGD.time_tick then ok2, e = SGD.time_tick() else ok2, e = pcall(tick) end
     if not ok2 then
@@ -9752,5 +9931,5 @@ rawset(_G, 'shutdown', function(...)
   pcall(write_log)
   if type(game_shutdown) == 'function' then return game_shutdown(...) end
 end)
-SGD.status = 'waiting'
+SGD.status = A and 'waiting' or 'waiting for game code'
 pcall(write_log)

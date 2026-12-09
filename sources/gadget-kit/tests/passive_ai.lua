@@ -5,14 +5,14 @@ local flags=9
 local unit=55
 local writes=0
 local mem={}
-function mem:read(a,n) return ('4c8b15ef158302743e458b4a20'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end) end
+function mem:read(a,n) return ('4c8b15ff029f02743e458b4a20'):gsub('%x%x',function(v)return string.char(tonumber(v,16))end) end
 function mem:u32(a)
  if a==c.player+0x3A8 or a==descriptor+16 then return unit end
- if a==c.world+0xF349E8 or a==descriptor+8 then return 123 end
+ if a==c.world+0xF998E0 or a==descriptor+8 then return 123 end
  if a==records then return flags end
 end
 function mem:ptr(a)
- return ({[c.game+0x2CE15E0]=m,[m+0x30]=m+100,[m+100]=descriptor,[m+0x38]=records})[a]
+ return ({[c.game+0x2EC4860]=m,[m+0x30]=m+100,[m+100]=descriptor,[m+0x38]=records})[a]
 end
 function mem:hashmap()return 0 end
 local fail=false

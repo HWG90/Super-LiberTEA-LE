@@ -17,7 +17,7 @@ enum Error:uint32_t {OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4
     SLOT_NOT_WRITABLE=10,CAS_MISMATCH=11,CAS_FAULT=12,CLEANUP_PENDING=13,
     EXPIRED=14,TOKEN_MISMATCH=15};
 constexpr uint32_t START=0x6bd9c5e3,END=0x8bcd9161;
-constexpr uint64_t API_RVA=0x28703e0,EVENT_RVA=0x1f77c0;
+constexpr uint64_t API_RVA=0x28796f0,EVENT_RVA=0x1f7660;
 static SRWLOCK control_lock=SRWLOCK_INIT,policy_lock=SRWLOCK_INIT;
 static std::atomic<Event> original{nullptr};
 static std::atomic<uint32_t> armed{0},installed{0},last_error{0};
@@ -106,18 +106,18 @@ static void event_hook(uint32_t unit,uint32_t hash);
 static uint64_t callback(){return reinterpret_cast<uint64_t>(&event_hook);}
 static bool pin(const void* at){HMODULE m=nullptr;return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,reinterpret_cast<LPCWSTR>(at),&m)!=0;}
 static bool code(const NADSHF_Config& c) {
-    if(!image(c.game,0x6af322c1,0x3382000)||!image(c.exe,0x6af2d5e6,0x29fe000))return reject(IMAGE_MISMATCH)!=0;
-    if(!bytes(c.exe+EVENT_RVA,"48895c2408574883ec208bda8bf9e8fd8eeaff448bc38bd7488b4818488b5c24304883c4205fe90547f3ff")
-        ||!bytes(c.exe+0x12bf65,"b801000000f00fc186380017008bc0486bc858c784318800010003000000899c313800010089ac313c000100")
-        ||!bytes(c.game+0x83c37f,"4e85a433807854000f84a6000000488b0534514a02bae3c5d96b8bcf4c8b401841ff9070030000")
-        ||!bytes(c.game+0x83c782,"4a8b843380785400480fbae0260f83ac0000004380bc37d16a5400000f85d8000000480fbae0120f82cd000000bae3c5d96be9af000000")
-        ||!bytes(c.game+0x83c842,"430f108437f86a5400440f2ff8722bf3410f58c4410f2fc77620480fbae0127219ba6191cd8b488b05594c4a028bcf4c8b401841ff9070030000")
-        ||!bytes(c.game+0xa6beb1,"48b900000400400000008b50488bc341899504e95300486bd078488b8432807854004823c148b90000000040000000483bc1751b488b05dc552702bae3c5d96b418b4f0c4c8b401841ff9070030000"))return reject(CODE_MISMATCH)!=0;
+    if(!image(c.game,0x6b071448,0x356e000)||!image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!bytes(c.exe+EVENT_RVA,"48895c2408574883ec208bda8bf9e8dd8feaff448bc38bd7488b4818488b5c24304883c4205fe97549f3ff")
+        ||!bytes(c.exe+0x12c075,"b801000000f00fc186380017008bc0486bc858c784318800010003000000899c313800010089ac313c000100")
+        ||!bytes(c.game+0x87d3ff,"4e85bc33407a54000f84a3000000488b05cc726402bae3c5d96b8bcf4c8b401841ff9070030000")
+        ||!bytes(c.game+0x87d812,"4a8b8433407a5400480fbae0280f83da0000004380bc2e916c5400000f8506010000480fbae0130f82fb000000f3430f10842eb86c5400410f2fc70f86e7000000bae3c5d96be9c9000000")
+        ||!bytes(c.game+0x87d900,"430f10842eb86c5400440f2ff8722bf3410f58c4410f2fc77620480fbae0137219ba6191cd8b488b05b36d64028bcf4c8b401841ff9070030000")
+        ||!bytes(c.game+0xac2eb1,"8b50484189953ce953008bc3480538b40000486bc078488b143048b800000800000100004823d048b80000000000010000483bd0751b488b05f2174002bae3c5d96b418b4f0c4c8b401841ff9070030000"))return reject(CODE_MISMATCH)!=0;
     return true;
 }
 static bool api(const NADSHF_Config& c,uint64_t& address) {
     uint64_t root=0,table=0;
-    if(!ptr(c.game+0x2ce14c8,root)||!ptr(root+0x18,table)||table!=c.exe+API_RVA)return reject(API_MISMATCH)!=0;
+    if(!ptr(c.game+0x2ec46e0,root)||!ptr(root+0x18,table)||table!=c.exe+API_RVA)return reject(API_MISMATCH)!=0;
     address=table+0x370;return true;
 }
 static bool dispatch(const NADSHF_Config& c,bool ours) {
@@ -155,20 +155,20 @@ static bool owner(Policy& p,bool capture) {
     uint32_t capacity=0,count=0,unit=0,nodes=0,layers=0,variables=0;uint8_t generation=0,confirmed=0;
     uint64_t resource=0;uint8_t d[20]{},flags[24]{},controls[6]{};
     const uint32_t index=c.body&0x3fffff;
-    if(!ptr(c.exe+0x1ab76f8,reg)||reg!=c.registry||!value(reg+0x98,capacity)||!capacity||capacity>0x400000||index>=capacity
+    if(!ptr(c.exe+0x1ac08b8,reg)||reg!=c.registry||!value(reg+0x98,capacity)||!capacity||capacity>0x400000||index>=capacity
         ||!ptr(reg+0x88,units)||units!=c.units||!ptr(reg+0xa0,generations)||generations!=c.generations
         ||!value(generations+index,generation)||generation!=static_cast<uint8_t>(c.body>>22)
         ||!ptr(units+static_cast<uint64_t>(index)*8,object)||object!=c.body_object||!value(object+8,unit)||unit!=c.body
         ||!value(object+0x70,nodes)||nodes!=107||!value(object+0x358,resource)||resource!=0x4d1c334d294dfa97ULL
         ||!ptr(object+0x178,v)||v!=c.instance||!ptr(c.instance+0x28,v)||v!=c.graph||!ptr(object+0x18,v)||v!=c.native_world
         ||!value(c.graph+4,layers)||layers!=31||!value(c.graph+0x14,variables)||variables!=54
-        ||!ptr(c.game+0x2ce1ee0,v)||v!=c.avatar_owner||!value(v+0x6c,count)||!count||count>8||c.avatar_index>=count
+        ||!ptr(c.game+0x2ec5180,v)||v!=c.avatar_owner||!value(v+0x6c,count)||!count||count>8||c.avatar_index>=count
         ||!ptr(c.avatar_owner+0x110+static_cast<uint64_t>(c.avatar_index)*8,descriptor)||!read(descriptor,d,20))return false;
     uint32_t avatar=0,body=0;std::memcpy(&avatar,d+8,4);std::memcpy(&body,d+12,4);
     if(avatar!=c.avatar||body!=c.body)return false;
-    if(!ptr(c.game+0x2e287d0,v)||v!=c.context||!ptr(c.context,v)||v!=c.camera
-        ||!ptr(c.game+0x2e381a8,controller)||!read(controller,controls,6)
-        ||!read(c.avatar_owner+0x53e888+static_cast<uint64_t>(c.avatar_index)*0x1240,flags,24))return false;
+    if(!ptr(c.game+0x300be00,v)||v!=c.context||!ptr(c.context,v)||v!=c.camera
+        ||!ptr(c.game+0x301c108,controller)||!read(controller,controls,6)
+        ||!read(c.avatar_owner+0x53e8c0+static_cast<uint64_t>(c.avatar_index)*0x1278,flags,24))return false;
     uint32_t inhibit=0;std::memcpy(&inhibit,controls,4);
     // Unknown camera inhibit masks and either individual aim bit are refused.
     // Firing bit102 is deliberately permitted; this filter changes no flags.
@@ -187,7 +187,7 @@ static bool owner(Policy& p,bool capture) {
         ||!state_address(c,14,36,0,l14a)||!state_address(c,14,3,0,l14b)||!state_address(c,3,71,0,l3s)||current[2]==l3s)return false;
     if(current[13]!=l14a) {
         uint32_t role=0;std::memcpy(&role,flags,4);uint64_t state=0;uint32_t scene=0;
-        if(current[13]!=l14b||(role&6)!=2||!ptr(c.game+0x2ce1508,state)||!value(state+0xac29c,scene)||(scene!=3&&scene!=4))return false;
+        if(current[13]!=l14b||(role&6)!=2||!ptr(c.game+0x2ec4730,state)||!value(state+0xae30c,scene)||(scene!=3&&scene!=4))return false;
         uint64_t l3b=0,l1a=0,l1b=0;
         if(!state_address(c,3,68,0,l3b)||!state_address(c,1,75,0,l1a)||!state_address(c,1,78,0,l1b)
             ||(current[2]==l3b&&(current[0]==l1a||current[0]==l1b)))return false;
@@ -195,14 +195,14 @@ static bool owner(Policy& p,bool capture) {
     uint64_t active2=0,object2=0;uint32_t head2=0,tail2=0,request2[2]{};
     uint8_t controls2[6]{},flags2[24]{},d2[20]{};
     if(!read(controller,controls2,6)||std::memcmp(controls,controls2,6)||!read(descriptor,d2,20)||std::memcmp(d,d2,20)
-        ||!read(c.avatar_owner+0x53e888+static_cast<uint64_t>(c.avatar_index)*0x1240,flags2,24))return false;
+        ||!read(c.avatar_owner+0x53e8c0+static_cast<uint64_t>(c.avatar_index)*0x1278,flags2,24))return false;
     // Firing may rise/fall during this read-only guard. Action and role facts
     // must remain stable; no unqualified neighboring bits grant admission.
     const unsigned action_bytes[]{0,6,9,10,14,15};const uint8_t action_masks[]{6,1,4,4,4,34};
     for(unsigned i=0;i<6;++i)if((flags[action_bytes[i]]&action_masks[i])!=(flags2[action_bytes[i]]&action_masks[i]))return false;
     return value(generations+index,confirmed)&&confirmed==generation&&ptr(units+static_cast<uint64_t>(index)*8,object2)&&object2==object
-        &&ptr(c.game+0x2ce1ee0,v)&&v==c.avatar_owner&&ptr(c.game+0x2e287d0,v)&&v==c.context&&ptr(c.context,v)&&v==c.camera
-        &&ptr(c.game+0x2e381a8,v)&&v==controller&&ptr(object+0x178,v)&&v==c.instance&&ptr(c.instance+0x28,v)&&v==c.graph
+        &&ptr(c.game+0x2ec5180,v)&&v==c.avatar_owner&&ptr(c.game+0x300be00,v)&&v==c.context&&ptr(c.context,v)&&v==c.camera
+        &&ptr(c.game+0x301c108,v)&&v==controller&&ptr(object+0x178,v)&&v==c.instance&&ptr(c.instance+0x28,v)&&v==c.graph
         &&ptr(object+0x18,v)&&v==c.native_world&&value(object+0x358,resource)&&resource==0x4d1c334d294dfa97ULL
         &&ptr(c.instance+0x50,active2)&&active2==active&&read(active,again,sizeof again)&&std::memcmp(current,again,sizeof current)==0
         &&value(c.context+0x1f8,head2)&&head2==head&&value(c.context+0x1fc,tail2)&&tail2==tail
@@ -213,8 +213,8 @@ static bool effective(Policy& p,uint64_t now) {
         &&tick()<p.deadline&&armed.load(std::memory_order_acquire);
 }
 static bool candidate(uint64_t caller,uint32_t hash,const NADSHF_Config& c) {
-    if(hash==START)return caller==c.game+0x83c3a6||caller==c.game+0x83c87c||caller==c.game+0xa6bf00;
-    return hash==END&&caller==c.game+0x83c87c;
+    if(hash==START)return caller==c.game+0x87d426||caller==c.game+0x87d93a||caller==c.game+0xac2f02;
+    return hash==END&&caller==c.game+0x87d93a;
 }
 struct Flight {Flight(){in_flight.fetch_add(1,std::memory_order_acq_rel);}~Flight(){in_flight.fetch_sub(1,std::memory_order_acq_rel);}};
 static void event_call(uint64_t caller,uint32_t unit,uint32_t hash) {

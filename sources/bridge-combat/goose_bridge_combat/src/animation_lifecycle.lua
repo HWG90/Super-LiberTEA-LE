@@ -43,10 +43,10 @@ function M.new(io)
         assert(type(s)=='table' and integer(s.reference,0xFFFFFFFE) and s.reference>0
             and integer(s.unit,2^47-1) and s.unit>=65536,'Captured Unit identity is invalid')
         local exe,_,stamp=io.module('helldivers2.exe')
-        assert(exe==s.exe and stamp==0x6AF2D5E6,'Retirement executable identity changed')
+        assert(exe==s.exe and stamp==0x6B06E80F,'Retirement executable identity changed')
         local game,_,game_stamp=io.module('game.dll')
-        assert(game==s.game and game_stamp==0x6AF322C1,'Retirement game identity changed')
-        local root=read(exe+0x1ab76f8,8)
+        assert(game==s.game and game_stamp==0x6B071448,'Retirement game identity changed')
+        local root=read(exe+0x1ac08b8,8)
         local registry=pointer(root)
         assert(registry==s.registry and registry~=0,'Unit registry identity changed; retirement is unproven')
         local count_bytes=read(registry+0x98,4);local count=u32(count_bytes)
@@ -65,7 +65,7 @@ function M.new(io)
         elseif current~=s.unit then reason='slot replaced' end
         -- A two-phase read prevents a torn registry observation from becoming a
         -- retirement proof. Never dereference the captured old Unit address.
-        assert(read(exe+0x1ab76f8,8)==root and read(registry+0x98,4)==count_bytes
+        assert(read(exe+0x1ac08b8,8)==root and read(registry+0x98,4)==count_bytes
             and read(registry+0xA0,8)==generations_bytes and read(registry+0x88,8)==units_bytes
             and read(generations+index,1)==generation_byte and read(units+index*8,8)==slot,
             'Unit registry changed during retirement observation')

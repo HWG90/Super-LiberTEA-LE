@@ -16,15 +16,15 @@ local function fresh(total, chain)
     f.exe, f.registry, f.slots, f.generations, f.world, f.vtable = exe, registry, slots, generations, world, vt
     f.objects, f.units, f.boxes, f.box_calls, f.projected, f.owner_calls = {}, {}, {}, {}, {}, 0
     f.box_native_calls = {}
-    f.pointer(exe + 0x1ab76f8, registry)
+    f.pointer(exe + 0x1ac08b8, registry)
     f.put(registry + 0x88, string.rep("\0", 32))
     f.pointer(registry + 0x88, slots)
     f.uint(registry + 0x98, 0x400000)
     f.pointer(registry + 0xa0, generations)
     f.put(vt + 0xc8, string.rep("\0", 0x128))
-    f.pointer(vt + 0xc8, exe + 0x293600)
-    f.pointer(vt + 0xf8, exe + 0x28d3e0)
-    f.pointer(vt + 0x1e8, exe + 0x28e700)
+    f.pointer(vt + 0xc8, exe + 0x2937a0)
+    f.pointer(vt + 0xf8, exe + 0x28d560)
+    f.pointer(vt + 0x1e8, exe + 0x28e880)
     for i = 1, total or 2 do
         local unit, object = f.weapon_engine + i - 1, 0x66000000 + i * 0x400
         f.units[i], f.objects[i] = unit, object
@@ -257,7 +257,7 @@ do
             local f = fresh(2)
             local function replace()
                 if mutation == "registry" then
-                    f.pointer(f.exe + 0x1ab76f8, f.registry + 0x1000)
+                    f.pointer(f.exe + 0x1ac08b8, f.registry + 0x1000)
                 else
                     f.pointer(f.registry + 0x88, f.slots + 0x1000)
                 end

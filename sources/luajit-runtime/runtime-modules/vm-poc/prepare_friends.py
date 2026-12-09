@@ -8,17 +8,17 @@ from trace import Image
 
 def prepare():
     im=Image('early');digest=hashlib.sha256(im.data).hexdigest()
-    assert digest=='1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7'
-    specs=[('num_friends',0x7ef8d0,0x7ef994),('id',0x7ef9a0,0x7efa81),('name',0x7efa90,0x7efb44),
-      ('relationship',0x7efb50,0x7efc06),('status',0x7efc10,0x7efcc6),('in_category',0x7efcd0,0x7efdf1),
-      ('playing_game',0x7efe00,0x7f01e5),('invite',0x7f01f0,0x7f0716),('next_invite',0x7f0720,0x7f0896),
-      ('boot_invite',0x7f08a0,0x7f099b),('advertise_playing',0x7f09a0,0x7f0e64),
-      ('stop_advertise_playing',0x7f0e70,0x7f0e9e),('set_presence',0x7f0ea0,0x7f0f7e),('presence',0x7f0f80,0x7f10b2)]
-    helpers=[('native_name',0x7cbc50,0x7cbcc3),('native_playing',0x7cc110,0x7cc25b),
-      ('native_invite_lobby',0x7cc2c0,0x7cc5c3),('native_invite_server',0x7cc5d0,0x7cc8d3),
-      ('native_next_invite',0x7cc930,0x7cc9da),('native_advertise_lobby',0x7ce630,0x7ce923),
-      ('native_advertise_server',0x7ce930,0x7cec23)]
-    instructions=list(im.cs.disasm(im.data[0x7f10c0:0x7f23a3],0x7f10c0))
+    assert digest=='d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1'
+    specs=[('num_friends',0x7f3470,0x7ef994),('id',0x7f3540,0x7efa81),('name',0x7f3630,0x7efb44),
+      ('relationship',0x7efb50,0x7efc06),('status',0x7efc10,0x7efcc6),('in_category',0x7f3870,0x7efdf1),
+      ('playing_game',0x7f39a0,0x7f01e5),('invite',0x7f3d90,0x7f42b6),('next_invite',0x7f42c0,0x7f4436),
+      ('boot_invite',0x7f4440,0x7f453b),('advertise_playing',0x7f4540,0x7f4a04),
+      ('stop_advertise_playing',0x7f4a10,0x7f4a3e),('set_presence',0x7f4a40,0x7f4b1e),('presence',0x7f4b20,0x7f4c52)]
+    helpers=[('native_name',0x7cf760,0x7cf7d3),('native_playing',0x7cfc20,0x7cfd6b),
+      ('native_invite_lobby',0x7cfdd0,0x7d00e3),('native_invite_server',0x7d00f0,0x7d0403),
+      ('native_next_invite',0x7d0460,0x7d050a),('native_advertise_lobby',0x7d2180,0x7d2483),
+      ('native_advertise_server',0x7d2490,0x7d2793)]
+    instructions=list(im.cs.disasm(im.data[0x7f4c60:0x7f5f43],0x7f4c60))
     targets={i.address+i.size+o.mem.disp for i in instructions if i.mnemonic=='lea' for o in i.operands if o.type==X86_OP_MEM and o.mem.base==X86_REG_RIP}
     census=json.loads((ROOT.parent/'vm-trace/binding-inventory.json').read_text())['bindings']
     expected={r['name'].split('.',1)[1]:int(r['rva'],16) for r in census if r['name'].startswith(('Friends.','Presence.'))}
@@ -37,13 +37,13 @@ def prepare():
         if i.mnemonic=='lea' and len(o)==2 and o[0].type==X86_OP_REG and o[0].reg==X86_REG_RDX and o[1].type==X86_OP_MEM and o[1].mem.base==X86_REG_RIP:
             at=i.address+i.size+o[1].mem.disp;raw=im.data[at:at+80].split(b'\0')[0]
             if raw and all(32<=c<127 for c in raw):name=raw.decode()
-        if i.address>=0x7f1960 and i.mnemonic=='mov' and o[0].type==X86_OP_MEM and o[0].mem.base==X86_REG_RAX and o[0].mem.disp==0:
+        if i.address>=0x7f5500 and i.mnemonic=='mov' and o[0].type==X86_OP_MEM and o[0].mem.base==X86_REG_RAX and o[0].mem.disp==0:
             n=registers[o[1].reg] if o[1].type==X86_OP_REG else o[1].imm
             value=struct.unpack('<d',struct.pack('<Q',n&0xffffffffffffffff))[0]
             assert name and value.is_integer()
             constants.append({'name':name,'value':int(value),'store':hex(i.address)})
     assert len(constants)==28 and len({r['name'] for r in constants})==28
-    regions=[('registrar',0x7f10c0,0x7f23a3),('registry_module',0x4ecf30,0x4ed0d5),('global_module',0x4ecd60,0x4ecf21)]+specs+helpers
+    regions=[('registrar',0x7f4c60,0x7f5f43),('registry_module',0x4eeba0,0x4eed45),('global_module',0x4ee9d0,0x4eeb91)]+specs+helpers
     lines=['/* Generated from the pinned local mapped capture. */']
     for name,a,b in regions:lines.append('static const unsigned char friends_'+name+'_witness[]={'+','.join(map(str,im.data[a:b]))+'};')
     lines.append('static const struct {uintptr_t rva;const unsigned char *bytes;size_t size;} friends_regions[]={')
@@ -51,8 +51,8 @@ def prepare():
     lines.append('};')
     lines.append('static const struct {const char *name;int value;} friends_constants[]={'+','.join('{'+json.dumps(r['name'])+','+str(r['value'])+'}' for r in constants)+'};')
     (ROOT/'work/friends_witnesses.h').write_text('\n'.join(lines)+'\n')
-    evidence={'capture':str(im.path),'capture_sha256':digest,'registrar':{'entry':'0x7f10c0','end':'0x7f23a3'},
-      'context_slot':'0x28605f0','interface_getter_iat':'0x148e7b8','interface_context':'0x19b65a0',
+    evidence={'capture':str(im.path),'capture_sha256':digest,'registrar':{'entry':'0x7f4c60','end':'0x7f5f43'},
+      'context_slot':'0x28697b0','interface_getter_iat':'0x14967b8','interface_context':'0x19bf560',
       'bindings':[{'name':('Friends.' if k<10 else 'Presence.')+n,'entry':hex(a),'end':hex(b),'sha256':hashlib.sha256(im.data[a:b]).hexdigest()} for k,(n,a,b) in enumerate(specs)],
       'native_helpers':[{'name':n,'entry':hex(a),'end':hex(b),'sha256':hashlib.sha256(im.data[a:b]).hexdigest()} for n,a,b in helpers],
       'constants':constants,'null_service':'store null, leave Lua modules untouched',

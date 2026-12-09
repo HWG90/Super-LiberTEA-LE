@@ -649,3 +649,21 @@ test('a refused equipment hold never tears down combat that is already armed',fu
     yes(f.runtime:set_enabled(true));f.tick(12);eq(f.calls['base.apply'],applies,'Combat re-armed without acknowledged holds')
     e.held=true;f.tick(12);eq(f.calls['base.apply'],applies+1)
 end)
+
+-- 26568081 .2 (2026-11-12 "Bridge Combat not working"): a toggle that landed while Photo Mode was active logged only
+-- 'Animation paused: Waiting for acknowledged bridge controls', the lease wait that follows from the observation's own
+-- reason. While the observation cannot start (Photo Mode, a fixed pose, a ship menu, a private bridge test) the
+-- animation status must carry that reason; the lease wait names only a start that is under way.
+test('a toggle during Photo Mode reports the observation reason, not the lease wait (.2)',function()
+    local f=fixture();f.hold=true;f.runtime:set_enabled(true);f.tick(12)
+    eq(f.base.active,nil);eq(f.animation.active,nil)
+    eq(f.animation:status(),'Animation paused: Injected pause')
+    f.hold=false;f.tick(12);yes(f.animation.active and not f.animation.active.restoring);eq(f.animation:status(),'Bridge animation active')
+    yes(f.runtime:set_enabled(false));f.tick(20);eq(f.base.active,nil);eq(f.animation.active,nil)
+end)
+test('a toggle under an open ship menu reports the observation reason too (.2)',function()
+    local f=fixture();f.menu=false;f.runtime:set_enabled(true);f.tick(12)
+    eq(f.base.active,nil);eq(f.animation.active,nil);eq(f.animation:status(),'Animation paused: Injected pause')
+    f.menu=true;f.tick(12);yes(f.animation.active);eq(f.animation:status(),'Bridge animation active')
+    yes(f.runtime:set_enabled(false));f.tick(20);eq(f.base.active,nil)
+end)

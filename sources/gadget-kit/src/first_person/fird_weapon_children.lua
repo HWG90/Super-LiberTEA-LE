@@ -23,13 +23,45 @@ local function address(value)
     if native and PORT51.kind(native.userdata_address)=='function'then return native.userdata_address(value)end
     return PORT51.number(PORT51.ffi.cast('uintptr_t',value))
 end
+-- World.update_unit (registered with its name at exe 0x3C078A on 26926980, binding 0x3C2440) must reach the unit
+-- publication function 0x1AD220 after the registry lookup 0xA0650: inline (as 26568081 did, its old pin 0x3C10C4)
+-- or through the wrapper 0x306190 that does exactly that. The binding page was not in the offline capture, so the
+-- shape is proven here, in the running game, by its call targets.
+local PUBLISH_WRAPPER='\064\083\072\131\236\032\072\139\217\139\202\232\176\164\217\255\072\139\208\072\139\203\072\131\196\032\091\233\112\112\234\255'
+local function rel32(raw,at)local v=u32(raw,at);if v>=2147483648 then v=v-4294967296 end;return v end
+-- Returns true (proven), false (the code differs) or nil (the binding page is still encrypted: 26926980 decrypts it
+-- the first time the game runs World.update_unit, which on the ship can be never; the 2026-12-08 ship read found it
+-- unreadable, the mission read proven). nil means wait, not refuse; the caller retries later.
+local function update_unit_publishes(b,exe)
+    local binding=0x3c2440;local read,body=pcall(b._read,b,exe+binding,0x100)
+    if not read or PORT51.kind(body)~='string' or #body<0x100 then return nil end
+    local wrapper=b:_read(exe+0x306190,#PUBLISH_WRAPPER)==PUBLISH_WRAPPER
+    for i=0,#body-16 do
+        local op=body:byte(i+1)
+        if op==0xe8 or op==0xe9 then
+            local target=binding+i+5+rel32(body,i+1)
+            if wrapper and target==0x306190 then return true end
+            if target==0xa0650 and body:sub(i+6,i+11)=='\072\139\208\072\139\203' and (body:byte(i+12)==0xe8 or body:byte(i+12)==0xe9)
+                and binding+i+16+rel32(body,i+12)==0x1ad220 then return true end
+        end
+    end
+    return false
+end
 local function contract(b,context)
     local exe=b:_alignment_executable();assert(exe==context.exe,'Weapon child executable changed')
     for _,pin in ipairs({
-        {0x1a95b4,'\076\137\182\208\001\000\000\073\139\134\216\001\000\000\072\137\134\224\001\000\000\073\137\182\216\001\000\000'},
-        {0x3c10c4,'\232\007\246\205\255\072\139\208\072\139\203\232\060\191\222\255'},
-        {0x1ad2e8,'\076\139\075\040\072\141\068\036\072\076\139\067\056\072\141\075\016\072\139\083\032\072\137\068\036\032\232\009\006\064\000'},
+        {0x1a9784,'\076\137\182\208\001\000\000\073\139\134\216\001\000\000\072\137\134\224\001\000\000\073\137\182\216\001\000\000'},
+        {0x1ad4f8,'\076\139\075\040\072\141\068\036\072\076\139\067\056\072\141\075\016\072\139\083\032\072\137\068\036\032\232\249\037\064\000'},
     })do assert(b:_read(exe+pin[1],#pin[2])==pin[2],'Weapon child publication contract changed')end
+    local proven=update_unit_publishes(b,exe)
+    if proven==nil then error(M.WAIT,0)end
+    assert(proven,'Weapon child publication contract changed (update_unit binding)')
+end
+M.WAIT='Weapon child publication waits for the update_unit code page (not decrypted yet)'
+-- true, false or nil (page still encrypted); fird_person checks this before it builds a child set.
+function M.binding_state(b)
+    local ok,exe=pcall(b._alignment_executable,b);if not ok then return false end
+    return update_unit_publishes(b,exe)
 end
 function M.new(b,sr,cal,weapon,unit_list,deps)
     deps=deps or{}

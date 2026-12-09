@@ -9,11 +9,11 @@ local generation,valid=1,true
 local rows={{address=100,identity='owned',category='weapons',state=2,amount=1,max_amount=1},
  {address=200,identity='locked',category='weapons',state=1,amount=0,max_amount=1}}
 local b={writes=0,captures=0}
-function b:context()if valid then return {generation=generation}end;return nil,'Loading' end
+function b:account_context()if valid then return {generation=generation}end;return nil,'Loading' end
 function b:same_context(a,c)return a and c and a.generation==c.generation end
 function b:capture()
  self.captures=self.captures+1
- local s={context=self:context(),records={}}
+ local s={context=self:account_context(),records={}}
  for _,r in ipairs(rows)do local n={};for k,v in pairs(r)do n[k]=v end;s.records[#s.records+1]=n end
  return s
 end
@@ -24,7 +24,7 @@ function b:adapter(s)
  function io.read(row,field)local r=current(row);return r and r[field]end
  function io.write(row,field,value)
   local r=current(row);if not r then return false end
-  if value==2 and not b:same_context(s.context,b:context())then return false end
+  if value==2 and not b:same_context(s.context,b:account_context())then return false end
   b.writes=b.writes+1;r[field]=value;return true
  end
  return io

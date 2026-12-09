@@ -164,7 +164,10 @@ function Near.new(backend,log,helper,clock,options)
         if self.phase=='cleanup_pending' then return self:stop() end
         local result=controller:result()
         local hip,aim=wanted()
-        if self.closing or not controller:is_enabled() or result.mode~='pose_offset' or (hip==0 and aim==0) then
+        -- With pull_sight_distance the helper stays armed at zero distances: it then only pulls a sight's own
+        -- near distance back to the game's while the first-person request is held outside full ADS.
+        local pull=PORT51.kind(helper)=='table'and PORT51.kind(helper.profile)=='table'and helper.profile.pull_sight_distance==true
+        if self.closing or not controller:is_enabled() or result.mode~='pose_offset' or (hip==0 and aim==0 and not pull) then
             self.retry_at=nil;return self:stop()
         end
         local lease=controller.lease

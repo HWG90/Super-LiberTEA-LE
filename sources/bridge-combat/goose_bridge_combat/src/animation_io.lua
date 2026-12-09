@@ -1,12 +1,12 @@
 -- Standalone protected IO for the maintained animation/resource leases.
 -- Import/new perform no game access, FFI declarations, or DLL helper loads.
 local M = {}
-local STAMPS = {['game.dll']=0x6AF322C1,['helldivers2.exe']=0x6AF2D5E6}
-local MIN_IMAGE = {['game.dll']=0x3382000,['helldivers2.exe']=0x1AB7700}
-local RVAS = {GAME_STATE=0x2ce1508,STATE_VALUE=0xac29c,WORLD=0x2ce41b8,
-    PLAYER=0x2ce1618,INVENTORY=0x2ce18e8,WORLD_UNITS=0xf24990,
-    WORLD_ENTITIES=0xf1c978,WORLD_RECORDS=0xf349e0,ENGINE=0x2ce14c8,
-    PACKAGES=0x2e381e8,PACKAGE_REQUEST=0x1191450,PACKAGE_RELEASE=0x11915e0}
+local STAMPS = {['game.dll']=0x6B071448,['helldivers2.exe']=0x6B06E80F}
+local MIN_IMAGE = {['game.dll']=0x356e000,['helldivers2.exe']=0x1AC08C0}
+local RVAS = {GAME_STATE=0x2ec4730,STATE_VALUE=0xae30c,WORLD=0x2ec7478,
+    PLAYER=0x2ec4898,INVENTORY=0x2ec4b68,WORLD_UNITS=0xf89888,
+    WORLD_ENTITIES=0xf81870,WORLD_RECORDS=0xf998d8,ENGINE=0x2ec46e0,
+    PACKAGES=0x301c148,PACKAGE_REQUEST=0x1316d80,PACKAGE_RELEASE=0x1316f10}
 local HAS_LOADED_SHAPE = '48895c2408574883ec20488b05????????488bd1488bf9488b9800040000488b8b08020000e8'
 local function integer(value,maximum)
     return type(value)=='number' and value==math.floor(value) and value>=0 and value<=maximum
@@ -33,13 +33,13 @@ local PackageResolver=(function()
 local M = {}
 local ZERO8 = string.rep('\0', 8)
 local FP = {
-    base = {0x4fd9e0, '4885c97471488b05cc677e02448bc14c8b900840f10048b8'},
-    instance = {0x4fdea0, '4883ec284c8bd14885c9750733c04883c428c38b41083b05'},
-    materialize = {0x9d7c40, '48895c240848896c2410488974241848897c242041564883'},
-    single = {0x4fda70, '48896c2410488974241848897c242041564883ec20498bf0'},
-    list = {0x4fdb20, '40564881ec00010000488b05e074fb014833c448898424e0'},
-    modifier = {0x51dc20, '48895c2408488b058c657c0233d24533c04c8bd9488b9860'},
-    overlay = {0x51dca0, '48895c240848896c24104889742418574883ec208b5a0449'},
+    base = {0x522910, '4885c97471488b055c4b9a02448bc14c8b90f88ef70048b8'},
+    instance = {0x522dd0, '4883ec284c8bd14885c9750733c04883c428c38b41083b05'},
+    materialize = {0xa2bc40, '48895c240848896c2410488974241848897c242041564883'},
+    single = {0x5229a0, '48896c2410488974241848897c242041564883ec20498bf0'},
+    list = {0x522a50, '40564881ec00010000488b05b01515024833c448898424e0'},
+    modifier = {0x5439f0, '48895c2408488b057c3a980233d24533c04c8bd9488b9858'},
+    overlay = {0x543a70, '48895c240848896c24104889742418574883ec208b5a0449'},
 }
 local function hex(s)
     return (s:gsub('.', function(c) return string.format('%02X', c:byte()) end))
@@ -105,22 +105,22 @@ local function session(read, game, world, names)
     assert(r(game,2)=='MZ', 'game PE signature differs')
     local pe=u32(game+0x3C)
     assert(pe>=64 and pe<=4096 and r(game+pe,4)=='PE\0\0', 'game PE header differs')
-    assert(u32(game+pe+8)==0x6AF322C1, 'game build differs')
+    assert(u32(game+pe+8)==0x6B071448, 'game build differs')
     for _,name in ipairs(names) do
         local f=assert(FP[name]); assert(r(game+f[1],24)==unhex(f[2]), name..' fingerprint differs')
     end
-    assert(ptr(game+0x2ce41b8)==world, 'current ECS world differs')
+    assert(ptr(game+0x2ec7478)==world, 'current ECS world differs')
     local function base(type_bytes)
         assert(type(type_bytes)=='string' and #type_bytes==8 and type_bytes~=ZERO8, 'invalid type hash')
-        local table_at=ptr(world+0xF14008); local bucket=remainder64(type_bytes,0x44C)
-        for probe=0,0x44C-1 do
-            local slot=r(table_at+((bucket+probe)%0x44C)*16,16)
+        local table_at=ptr(world+0xF78EF8); local bucket=remainder64(type_bytes,0x474)
+        for probe=0,0x474-1 do
+            local slot=r(table_at+((bucket+probe)%0x474)*16,16)
             local key=slot:sub(1,8)
             if key==type_bytes then
                 local index=number32(slot,9)
                 -- 4F5B20 / 9C5E0B place the default record at +8700.
-                assert(index<0x226, 'base definition index exceeds the pre-default region')
-                local component=table_at+0x44C0+index*32
+                assert(index<0x23A, 'base definition index exceeds the pre-default region')
+                local component=table_at+0x4740+index*32
                 return component,r(component,32)
             end
             if key==ZERO8 then return nil end
@@ -144,11 +144,11 @@ function M.resolve(read, game, world, entity)
     return protected(function()
         assert(type(entity)=='number' and entity>0 and entity<4294967295 and entity==math.floor(entity), 'invalid entity')
         local r,u32,ptr,map,base,finish=session(read,game,world,{'base','instance','materialize'})
-        local wi=map(world+0xf1c978,entity); assert(wi~=false and wi<1048576, 'entity is absent')
-        local descriptor=world+0xf349e0+wi*24; local identity=r(descriptor,24)
+        local wi=map(world+0xf81870,entity); assert(wi~=false and wi<1048576, 'entity is absent')
+        local descriptor=world+0xf998d8+wi*24; local identity=r(descriptor,24)
         assert(number32(identity,9)==entity and identity:byte(21)%2==1, 'entity descriptor is not live')
         local type_bytes=identity:sub(1,8); assert(type_bytes~=ZERO8, 'entity type is empty')
-        local manager=ptr(game+0x2ce1e00)
+        local manager=ptr(game+0x2ec50a0)
         local index=map(manager+0xD0,entity)
         local component,bytes,source
         if index~=false then
@@ -285,7 +285,7 @@ function M.new(backend,injected)
             assert(type(A)=='table' and A.base==current.base and A.stamp==current.stamp,'Package game identity changed')
             assert(type(pkg)=='string' and #pkg==8 and pkg~=string.rep('\0',8),'Package key is invalid')
             local root=ptr(current.base+current.ENGINE);local app=ptr(root+0x10)
-            local target=ptr(app+0x328);local bytes=read(target,#HAS_LOADED_SHAPE/2)
+            local target=ptr(app+0x318);local bytes=read(target,#HAS_LOADED_SHAPE/2)
             local have=hex(bytes)
             for at=1,#HAS_LOADED_SHAPE,2 do
                 local wanted=HAS_LOADED_SHAPE:sub(at,at+1)
@@ -296,7 +296,7 @@ function M.new(backend,injected)
             local fn,reason=io.native(target,'int (*)(uint64_t)',have,'BRIDGE_PACKAGE_RESIDENT')
             assert(fn,reason)
             assert(ptr(current.base+current.ENGINE)==root and ptr(root+0x10)==app
-                and ptr(app+0x328)==target,'Package resident API identity changed')
+                and ptr(app+0x318)==target,'Package resident API identity changed')
             local value=ffi().new('uint64_t[1]');ffi().copy(value,pkg,8)
             return fn(value[0])~=0
         end)

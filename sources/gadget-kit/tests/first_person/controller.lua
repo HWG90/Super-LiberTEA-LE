@@ -707,6 +707,23 @@ test('manual entry churn is rate limited without disabling persistent intent', f
     assert(b.entries<=5,'Unexpected rapid entry count '..b.entries);assert(c:stop())
 end)
 
+test('a guard event holds native re-entry for three quarters of a second', function()
+    local c,b,clock=mock();assert(c:start(0,'pose_offset'));equal(b.entries,1)
+    -- The launcher fires: guard set, state unsafe. The lease is released.
+    b.current.safe=false;b.current.controller_bytes='\0\0\0\0\0\1';clock.value=101
+    c:update();assert(c:is_enabled());equal(c.phase,'waiting');equal(b.exits,1)
+    -- Guard clears a frame later: no re-entry yet, however often it is polled.
+    b.current.safe=true;b.current.controller_bytes='\0\0\0\0\0\0';b.current.camera_kind=4
+    for step=1,60 do clock.value=101+step*0.012;assert(c:update()) end
+    equal(b.entries,1);equal(c.phase,'waiting')
+    -- After the hold it enters as usual.
+    clock.value=101.80;assert(c:update());equal(b.entries,2);equal(c.phase,'running')
+    -- No guard: an ordinary wait re-enters on the next allowed poll.
+    b.current.safe=false;clock.value=103;c:update();equal(c.phase,'waiting')
+    b.current.safe=true;b.current.camera_kind=4;clock.value=103.3;assert(c:update());equal(b.entries,3)
+    assert(c:stop())
+end)
+
 test('observed swap inhibit retires the original weapon before accepting a new one', function()
     for _,failures in ipairs({0,2}) do
         local c,b,clock=mock();assert(c:start(0,'pose_offset'));local old=c.lease

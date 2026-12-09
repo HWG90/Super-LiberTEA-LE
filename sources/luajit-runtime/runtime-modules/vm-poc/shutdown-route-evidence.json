@@ -1,50 +1,50 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
-  "newer_capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "newer_capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
+  "newer_capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "newer_capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "function": {
-    "entry": "0x6cd4a0",
-    "end": "0x6cd89b",
-    "size": 1019,
-    "sha256": "5473bdea112a4850a02c08d208abc427a25df51d8a87d0faaa4bc9506f949a84",
+    "entry": "0x6d0340",
+    "end": "0x6d074e",
+    "size": 1038,
+    "sha256": "f546263b1fa84d559228dc21fd0bcdbdf4ab7228c59f3773976a6a15cbb40f45",
     "same_in_both_captures": true
   },
   "patches": [
     {
       "name": "named_shutdown",
-      "start": "0x6cd4dd",
-      "end": "0x6cd4f9",
+      "start": "0x6d037d",
+      "end": "0x6d0399",
       "size": 28
     },
     {
       "name": "full_collection",
-      "start": "0x6cd4f9",
-      "end": "0x6cd58a",
+      "start": "0x6d0399",
+      "end": "0x6d042a",
       "size": 145
     },
     {
       "name": "threshold_store",
-      "start": "0x6cd591",
-      "end": "0x6cd595",
+      "start": "0x6d0431",
+      "end": "0x6d0435",
       "size": 4
     }
   ],
   "calls": {
-    "0x6cd4f4": "0x4f0470",
-    "0x6cd533": "0x7a0f80",
-    "0x6cd541": "0x7a0c10",
-    "0x6cd553": "0x7a0f80",
-    "0x6cd6ca": "0x1c4ce0",
-    "0x6cd6e5": "0x7d47d0",
-    "0x6cd70f": "0x7cba30",
-    "0x6cd791": "0x7d0c50",
-    "0x6cd830": "0x12af030",
-    "0x6cd845": "0x6cf0d0",
-    "0x6cd85e": "0x4ed590",
-    "0x6cd86a": "0x602110",
-    "0x6cd876": "0x602110",
-    "0x6cd87f": "0x602110"
+    "0x6d0394": "0x4f2110",
+    "0x6d03d3": "0x7a4ab0",
+    "0x6d03e1": "0x7a4740",
+    "0x6d03f3": "0x7a4ab0",
+    "0x6d055a": "0x1c4fb0",
+    "0x6d0575": "0x7d8340",
+    "0x6d059f": "0x7cf540",
+    "0x6d0621": "0x7d47c0",
+    "0x6d06e3": "0x12b6bc0",
+    "0x6d06f8": "0x6d2160",
+    "0x6d0711": "0x4ef200",
+    "0x6d071d": "0x604500",
+    "0x6d0729": "0x604500",
+    "0x6d0732": "0x604500"
   },
   "branch_edges": "no original branch enters the interior of a replacement from outside it",
   "preserved": "game vtable, native hook condition flags, plugin/handle/service cleanup, zeroed globals, mutex/buffer/allocator cleanup and native environment destruction",

@@ -1,4 +1,4 @@
-local text = (function(...)
+local PROOF = assert(loadstring("\045\045\032\066\121\116\101\032\112\114\111\111\102\058\032\099\111\109\112\097\114\101\032\114\101\099\111\114\100\101\100\032\103\097\109\101\032\098\121\116\101\115\032\119\105\116\104\032\116\104\101\032\114\117\110\110\105\110\103\032\103\097\109\101\046\032\076\117\097\032\053\046\049\032\097\110\100\032\076\117\097\074\073\084\059\032\110\111\032\070\070\073\044\032\110\111\032\103\108\111\098\097\108\115\046\010\045\045\032\114\101\097\100\040\097\100\100\114\101\115\115\044\032\099\111\117\110\116\041\032\114\101\116\117\114\110\115\032\097\032\115\116\114\105\110\103\032\111\102\032\101\120\097\099\116\108\121\032\099\111\117\110\116\032\098\121\116\101\115\044\032\111\114\032\110\105\108\032\119\104\101\110\032\097\110\121\032\111\102\032\116\104\101\109\032\105\115\032\117\110\114\101\097\100\097\098\108\101\046\010\045\045\032\114\111\119\115\032\061\032\123\032\123\032\114\118\097\044\032\098\121\116\101\115\032\125\044\032\046\046\046\032\125\046\032\065\110\032\117\110\114\101\097\100\032\114\111\119\032\105\115\032\110\101\118\101\114\032\097\032\112\097\115\115\046\010\108\111\099\097\108\032\080\032\061\032\123\125\010\010\045\045\032\039\112\114\111\118\101\110\039\032\119\104\101\110\032\111\110\101\032\114\111\119\032\109\097\116\099\104\101\115\059\032\039\100\105\102\102\101\114\115\039\044\032\114\118\097\032\119\104\101\110\032\101\118\101\114\121\032\114\111\119\032\119\097\115\032\114\101\097\100\032\097\110\100\032\110\111\110\101\032\109\097\116\099\104\101\115\059\032\101\108\115\101\032\039\119\097\105\116\105\110\103\039\046\010\102\117\110\099\116\105\111\110\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\098\097\115\101\044\032\114\111\119\115\041\010\032\032\032\032\108\111\099\097\108\032\117\110\114\101\097\100\032\061\032\035\114\111\119\115\032\061\061\032\048\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\114\111\119\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\103\111\116\032\061\032\114\101\097\100\040\098\097\115\101\032\043\032\114\111\119\115\091\105\093\091\049\093\044\032\035\114\111\119\115\091\105\093\091\050\093\041\010\032\032\032\032\032\032\032\032\105\102\032\116\121\112\101\040\103\111\116\041\032\126\061\032\039\115\116\114\105\110\103\039\032\111\114\032\035\103\111\116\032\126\061\032\035\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\117\110\114\101\097\100\032\061\032\116\114\117\101\010\032\032\032\032\032\032\032\032\101\108\115\101\105\102\032\103\111\116\032\061\061\032\114\111\119\115\091\105\093\091\050\093\032\116\104\101\110\032\114\101\116\117\114\110\032\039\112\114\111\118\101\110\039\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\117\110\114\101\097\100\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\100\105\102\102\101\114\115\039\044\032\114\111\119\115\091\049\093\091\049\093\010\101\110\100\010\010\045\045\032\118\097\108\117\101\115\032\061\032\123\032\123\032\110\097\109\101\044\032\098\097\115\101\044\032\114\111\119\115\032\125\044\032\046\046\046\032\125\046\010\045\045\032\039\114\101\097\100\121\039\032\124\032\039\111\102\102\039\044\032\110\097\109\101\044\032\114\118\097\032\040\097\032\118\097\108\117\101\032\100\105\102\102\101\114\115\041\032\124\032\039\119\097\105\116\105\110\103\039\044\032\110\097\109\101\032\040\102\105\114\115\116\032\118\097\108\117\101\032\115\116\105\108\108\032\117\110\114\101\097\100\041\046\010\102\117\110\099\116\105\111\110\032\080\046\102\101\097\116\117\114\101\040\114\101\097\100\044\032\118\097\108\117\101\115\041\010\032\032\032\032\108\111\099\097\108\032\119\097\105\116\105\110\103\010\032\032\032\032\102\111\114\032\105\032\061\032\049\044\032\035\118\097\108\117\101\115\032\100\111\010\032\032\032\032\032\032\032\032\108\111\099\097\108\032\115\116\097\116\101\044\032\114\118\097\032\061\032\080\046\118\097\108\117\101\040\114\101\097\100\044\032\118\097\108\117\101\115\091\105\093\091\050\093\044\032\118\097\108\117\101\115\091\105\093\091\051\093\041\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\100\105\102\102\101\114\115\039\032\116\104\101\110\032\114\101\116\117\114\110\032\039\111\102\102\039\044\032\118\097\108\117\101\115\091\105\093\091\049\093\044\032\114\118\097\032\101\110\100\010\032\032\032\032\032\032\032\032\105\102\032\115\116\097\116\101\032\061\061\032\039\119\097\105\116\105\110\103\039\032\116\104\101\110\032\119\097\105\116\105\110\103\032\061\032\119\097\105\116\105\110\103\032\111\114\032\118\097\108\117\101\115\091\105\093\091\049\093\032\101\110\100\010\032\032\032\032\101\110\100\010\032\032\032\032\105\102\032\119\097\105\116\105\110\103\032\116\104\101\110\032\114\101\116\117\114\110\032\039\119\097\105\116\105\110\103\039\044\032\119\097\105\116\105\110\103\032\101\110\100\010\032\032\032\032\114\101\116\117\114\110\032\039\114\101\097\100\121\039\010\101\110\100\010\010\114\101\116\117\114\110\032\080\010", '=byte_proof.lua'))(); local PROOF_VALUES = {{'extra_2069d70', 'game', {{0x11B6A56, "\076\141\045\163\083\006\001\133\192\116\102\076\141\076\036\048"}, {0x17782E5, "\076\141\021\020\059\170\000\133\255\015\132\234\002\000\000\065\139\199"}, {0x179E256, "\072\141\053\163\219\167\000\073\141\186\216\203\125\000\069\051\201"}}}; {'extra_3180de0', 'game', {{0xB4CBC1, "\072\141\013\248\071\129\002\065\139\130\240\171\001\000\072\139\004\193"}, {0xBD956D, "\076\141\045\076\126\120\002\072\137\112\008\072\137\120\016\076\137\120\216"}, {0x11C001E, "\072\141\013\155\019\026\002\065\184\000\001\000\000\232\176\057\241\000"}}}; {'mission_board', 'game', {{0x5EF1D0, "\076\139\013\177\207\162\002\065\139\129\156\140\024\000\133\192"}, {0x665058, "\072\139\029\041\113\155\002\077\139\232\072\099\131\152\140\024\000"}, {0x69DA31, "\076\139\013\080\231\151\002\069\051\237\076\139\029\238\108\130\002"}}}; {'mission_briefing_manager', 'game', {{0x51BBA5, "\076\139\013\244\150\154\002\069\051\192\136\081\041\069\057\129\008\059\000\000"}, {0x5827AD, "\072\139\013\236\042\148\002\073\139\214\072\137\093\240\199\069\248\148\000\000\000"}, {0x5830B4, "\072\139\013\229\033\148\002\073\139\214\072\137\093\240\072\141\158\160\077\000\000"}}}; {'mission_categories', 'game', {{0x77639D, "\072\141\029\188\189\112\002\243\015\016\053\036\115\199\001\015\041\124\036\080"}, {0x779380, "\072\141\061\217\141\112\002\102\015\031\132\000\000\000\000\000"}, {0xF8CC1A, "\076\141\029\063\085\239\001\068\141\104\001\102\102\102\015\031\132\000\000\000\000\000"}}}; {'mission_definitions', 'game', {{0x74177C, "\072\139\013\181\168\141\002\076\139\199\199\068\036\040\024\000\000\000"}, {0x79C88C, "\072\139\013\165\247\135\002\076\139\195\199\068\036\040\056\000\000\000"}, {0x8A67FF, "\072\139\013\050\088\119\002\076\139\195\199\068\036\040\083\000\000\000"}}}; {'mission_matchmaking', 'game', {{0x69D0D4, "\072\139\005\061\240\151\002\065\139\220\128\184\092\189\016\000\000"}, {0x76B3A1, "\072\139\013\112\013\139\002\073\141\028\054\065\139\213\232\156\006\191\000"}, {0x76E986, "\072\139\005\139\215\138\002\186\004\128\044\195\128\184\072\189\016\000\000"}}}; {'mission_mission_configs', 'game', {{0x7388B, "\072\141\013\238\249\041\003\232\217\104\004\000\198\005\230\249\041\003\001"}, {0xB44F70, "\076\141\013\009\227\124\002\072\137\156\036\120\020\000\000\076\139\249"}, {0xB452FB, "\076\141\013\126\223\124\002\073\139\071\064\072\139\136\120\003\011\000"}}}; {'mission_override_config', 'game', {{0x673AC3, "\072\139\013\190\133\154\002\068\139\192\186\001\000\000\000\232\233\202\200\000"}, {0x69E077, "\072\139\061\010\224\151\002\065\191\001\000\000\000\065\139\215"}, {0x69FE98, "\072\139\013\233\193\151\002\186\001\000\000\000\232\023\007\198\000"}}}; {'mission_root', 'game', {{0x14EB21, "\072\139\013\008\092\215\002\015\087\246\243\015\017\116\036\040"}, {0x283FCE, "\072\139\005\091\007\196\002\242\015\017\068\036\048\072\139\136\120\003\011\000"}, {0x3C5AD9, "\072\139\013\080\236\175\002\186\046\000\000\000\072\129\193\000\199\209\003"}}}; {'mission_session', 'game', {{0x4EF1DB, "\072\139\005\174\207\178\002\068\139\065\008\072\139\152\168\179\000\000"}, {0x54B71B, "\072\139\013\110\010\173\002\072\139\137\152\179\000\000\072\131\196\040"}, {0x5A2B1E, "\072\139\005\107\150\167\002\131\184\160\100\001\000\000\015\133\067\001\000\000"}}}; {'mission_session_fallback_global', 'game', {{0x54CF07, "\076\139\013\234\127\151\002\139\195\072\107\200\120\072\137\116\036\032"}, {0x54D437, "\076\139\013\186\122\151\002\139\195\072\107\200\120\141\067\254"}, {0x54EB9A, "\076\139\013\087\099\151\002\072\129\193\216\005\001\000\073\139\018"}}}; {'mission_ui_state', 'game', {{0x5F52DB, "\072\139\021\222\109\162\002\139\130\032\008\001\000\131\232\001"}, {0x69EBE6, "\076\139\013\211\212\151\002\072\139\218\077\141\129\000\008\001\000"}, {0x774532, "\072\139\013\135\123\138\002\186\072\059\208\115\072\129\193\080\007\001\000"}}}; {'mission_war_effects', 'game', {{0x788EBE, "\072\139\005\035\047\136\002\139\144\000\049\000\000\133\210\015\132\141\000\000\000"}, {0x949427, "\072\139\061\186\041\108\002\076\137\116\036\040\068\139\176\152\140\024\000"}, {0xA0BBFF, "\076\139\053\226\001\096\002\015\040\180\036\144\010\000\000\139\136\152\140\024\000"}}}; {'off_0x12e04c', 'game', {{0x69E55C, "\065\139\144\076\224\018\000\133\210\015\132\081\003\000\000\073\141\136\096\176\016\000"}, {0x6B2AAB, "\068\139\131\076\224\018\000\051\210\069\133\192\116\025\072\141\131\096\176\016\000"}, {0x6B326C, "\139\131\076\224\018\000\133\192\116\028\072\129\195\096\176\016\000"}}}; {'off_0x188c9c', 'game', {{0x5EF1D7, "\065\139\129\156\140\024\000\133\192\121\007\065\139\129\152\140\024\000"}}}; {'off_0x188ca4', 'game', {{0x5F5323, "\139\145\164\140\024\000\133\210\120\021\068\139\129\168\140\024\000"}, {0x6650A5, "\139\147\164\140\024\000\133\210\015\136\208\001\000\000\068\139\131\168\140\024\000"}, {0x66620A, "\139\129\164\140\024\000\065\137\070\008\072\139\005\021\229\133\002"}}}; {'off_0x206a08', 'game', {{0x77056A, "\076\141\166\008\106\032\000\069\051\255\069\057\188\036\096\034\000\000"}, {0x77CCD8, "\072\129\194\008\106\032\000\072\137\084\036\032\139\170\096\034\000\000"}, {0x12E73D4, "\072\141\147\008\106\032\000\072\139\203\232\173\061\000\000\076\141\092\036\112"}}}; {'off_0x208c68', 'game', {{0x2F7F23, "\232\104\140\032\000\065\015\040\201\072\139\207\232\204\058\031\000"}, {0x12EC0D0, "\068\139\144\104\140\032\000\069\133\210\116\032\072\005\016\106\032\000"}, {0x12EF922, "\068\139\128\104\140\032\000\069\133\192\116\028\072\005\016\106\032\000"}}}; {'off_0x20c0f8', 'game', {{0x77654A, "\072\139\178\248\192\032\000\072\133\246\015\132\127\000\000\000"}}}; {'off_0x42a0bc', 'game', {{0xBE0B40, "\068\057\137\188\160\066\000\117\010\199\129\188\160\066\000\255\255\255\255"}, {0xF5627A, "\057\176\188\160\066\000\117\010\199\128\188\160\066\000\255\255\255\255"}, {0x12EFB65, "\139\151\188\160\066\000\131\250\255\116\074\076\139\029\185\075\189\001"}}}; {'off_0x42a0c0', 'game', {{0x12EFBCA, "\072\141\143\192\160\066\000\232\010\062\222\000\069\139\198\072\141\143\192\160\066\000"}}}; {'off_0x5d7a10', 'game', {{0x76C17F, "\065\139\132\055\016\122\093\000\065\059\070\020\116\017\133\192"}, {0x76DE3E, "\065\139\132\055\016\122\093\000\137\068\036\032\232\017\082\205\000"}, {0x77521E, "\067\137\140\024\016\122\093\000\139\012\042\131\194\004\067\137\140\024\020\122\093\000"}}}; {'off_0x7b9d18', 'game', {{0x179E31F, "\073\139\130\024\157\123\000\077\105\192\200\001\000\000\072\139\072\040"}}}; {'off_0x7c858', 'game', {{0x12E7F3E, "\068\057\187\088\200\007\000\117\030\065\184\000\156\000\000\072\141\151\056\204\002\000"}}}; {'off_0x7da68', 'game', {{0x127B718, "\073\141\133\104\218\007\000\144\068\057\048\116\012\255\193\072\131\192\044"}, {0x12EEECD, "\065\139\128\104\218\007\000\072\141\141\096\003\000\000\015\016\133\216\004\000\000"}, {0x12F6D49, "\057\175\104\218\007\000\117\059\051\219\057\159\140\218\007\000"}}}; {'off_0x7db14', 'game', {{0x127B707, "\065\139\149\020\219\007\000\069\051\255\065\139\207\133\210\116\041"}, {0x12E7F99, "\057\171\020\219\007\000\117\034\072\141\151\068\122\003\000\065\184\176\000\000\000"}, {0x12EC93B, "\057\177\020\219\007\000\117\029\072\129\194\068\122\003\000\072\129\193\100\218\007\000"}}}; {'off_0xae4cc', 'game', {{0xB2579A, "\072\141\142\204\228\010\000\072\141\133\144\002\000\000\015\031\132\000\000\000\000\000"}, {0xB2DE6B, "\076\141\161\204\228\010\000\072\139\145\168\049\000\000\076\141\185\160\139\158\003"}, {0xB54CBD, "\072\129\195\204\228\010\000\072\139\072\088\072\133\201\015\132\234\000\000\000"}}}; {'off_0xb03a8', 'game', {{0x12EFB81, "\073\141\131\168\003\011\000\072\003\193\076\043\208\102\144\068\015\182\008"}}}; {'presentation_atlas', 'game', {{0x13A7904, "\072\139\053\093\181\246\001\065\015\040\204\069\015\040\220\243\015\089\013\245\097\004\001"}}}; {'presentation_font', 'game', {{0x13A78F4, "\072\139\061\237\168\246\001\243\069\015\016\142\196\000\000\000"}, {0x1443758, "\072\139\005\137\234\236\001\072\137\135\040\142\000\000\072\139\129\224\049\093\000"}, {0x14451BB, "\072\139\029\038\208\236\001\076\139\191\224\049\093\000\068\015\040\199"}}}; {'presentation_material', 'game', {{0x13A78E0, "\072\139\029\001\153\251\001\068\015\040\230\243\068\015\089\037\152\078\004\001"}, {0x1809091, "\072\139\021\080\129\181\001\069\051\192\072\139\203\072\139\082\040"}, {0x180A829, "\072\139\021\184\105\181\001\069\051\192\072\139\203\072\139\082\040"}}}}; local PROOF_CODE_VALUES = {{'mission_difficulty_settings', 'game', {{0x9A4289, "\072\141\013\208\243\071\002\072\003\200\072\141\068\036\064\015\031\132\000\000\000\000\000"}, {0xEABEE7, "\072\141\021\114\119\247\001\072\139\205\072\003\208\184\006\000\000\000"}, {0xEC6765, "\072\141\013\244\206\245\001\072\003\200\072\141\069\016\015\031\064\000"}}}; {'off_0x10c97b4', 'game', {{0xCA51DC, "\073\141\133\180\151\012\001\199\065\072\001\000\000\000\072\137\065\064"}, {0xCAF445, "\073\141\132\036\180\151\012\001\199\065\072\001\000\000\000\072\137\065\064"}, {0xCB8AB7, "\072\141\130\180\151\012\001\073\137\064\064\072\141\005\023\021\093\001"}}}; {'off_0x7dccbc', 'game', {{0xB49CAF, "\065\139\132\128\188\204\125\000\072\139\132\195\064\187\024\002"}, {0xEBA274, "\065\184\188\204\125\000\069\139\202\015\031\000\015\182\010\077\141\064\004"}}}}; local PROOF_KNOWN; local function PROOF_CHECK(read, bases) if PROOF_KNOWN then return unpack(PROOF_KNOWN, 1, 4) end; local values = {}; for i = 1, #PROOF_VALUES do local v = PROOF_VALUES[i]; values[i] = {v[1], bases[v[2]], v[3]} end; local verdict, name, rva = PROOF.feature(read, values); local module = 'game.dll'; for i = 1, #PROOF_VALUES do if PROOF_VALUES[i][1] == name and PROOF_VALUES[i][2] == 'exe' then module = 'helldivers2.exe' end end; local result = {verdict, name, rva, module}; if verdict ~= 'waiting' then PROOF_KNOWN = result end; return verdict, name, rva, module end; local PROOF_RETRY = 60; local function PROOF_WAIT(env, again) local previous = rawget(env, 'update'); if type(previous) ~= 'function' then return false end; local left, hook = PROOF_RETRY; hook = function(...) if left > 0 then left = left - 1; if left == 0 then if rawget(env, 'update') == hook then rawset(env, 'update', previous) end; again() end end; return previous(...) end; rawset(env, 'update', hook); return true end; local PROOF_CODE_KNOWN = {}; local function PROOF_CODE(read, bases, name) local known = PROOF_CODE_KNOWN[name]; if known then return known[1], known[2], known[3] end; for i = 1, #PROOF_CODE_VALUES do local v = PROOF_CODE_VALUES[i]; if v[1] == name then local state, rva = PROOF.value(read, bases[v[2]], v[3]); local module = v[2] == 'exe' and 'helldivers2.exe' or 'game.dll'; if state ~= 'waiting' then PROOF_CODE_KNOWN[name] = {state, rva or v[3][1][1], module} end; return state, rva or v[3][1][1], module end end; error('PROOF_CODE: no code value ' .. tostring(name), 2) end; local text = (function(...)
 -- Bingus Text v1: translations and UTF-8 text layout for CowboyBingus mods.
 --
 -- Canonical copy: Translations/bingus_text.lua in the workspace. Every mod
@@ -355,7 +355,7 @@ end
 -- settings save 0x102f7a0 writes) holds at +212 an index into the table of
 -- 15 language records at game.dll+0x37C5650; each record has its code string
 -- at +8. Unreadable or implausible values mean "unknown", never a guess.
-M.GAME = {settings = 0x2CE1508, index = 705628 + 212, table = 0x3180DE0, count = 15}
+M.GAME = {settings = 0x2EC4730, index = 713932 + 212, table = 0x33613C0, count = 15}
 -- Record codes to BCP 47 tags. Only 'us' is confirmed (English); the others
 -- are the spellings the game's code tables use. An unlisted code is kept
 -- as its own tag, so no translation matches it and English shows.
@@ -1184,14 +1184,21 @@ function memory.new(runtime)
         return module_hash(runtime, windows, module)
     end
 
-    -- build: {exe_sha256, game_sha256}. true, or false and why.
-    function api.verify_build(build)
+    -- Byte proof (PROOF_CHECK, the option's prelude; no file hash): true; false, why (a value differs, or no
+    function api.verify_build()  -- game modules); nil, why while a row is unreadable: ask again later.
         local exe, game = api.module(nil), api.module('game.dll')
         if not exe or not game then return false, 'game modules unavailable' end
-        if api.module_hash(exe) ~= build.exe_sha256 or api.module_hash(game) ~= build.game_sha256 then
-            return false, 'unsupported game build'
-        end
-        return true
+        local verdict, name, rva, module = PROOF_CHECK(api.read, {exe = exe, game = game})
+        if verdict == 'ready' then return true end
+        if verdict == 'off' then return false, format('game code differs: %s (%s+0x%X)', name, module, rva) end
+        return nil, 'game code not readable yet: ' .. tostring(name)
+    end
+    -- One code value of PROOF_CODE_VALUES, right before a read through it: 'proven' | 'differs', rva, module |
+    -- 'waiting' (its page is not readable yet, or no game modules: ask again later).
+    function api.verify_code(name)
+        local exe, game = api.module(nil), api.module('game.dll')
+        if not exe or not game then return 'waiting' end
+        return PROOF_CODE(api.read, {exe = exe, game = game}, name)
     end
 
     return api
@@ -1224,7 +1231,7 @@ end
 
 function M.add(tags, tag)
     if not tag or tag == 0 then return end
-    assert(tag >= 1 and tag <= 32, 'Unknown enemy tag')
+    assert(tag >= 1 and tag <= 33, 'Unknown enemy tag')
     for _, value in ipairs(tags) do if value == tag then return end end
     assert(#tags < 16, 'Too many enemy tags')
     tags[#tags + 1] = tag
@@ -1342,10 +1349,10 @@ end
 
 -- Keep authored catalogue IDs stable after native tag 1 was inserted in build 25480438.
 function M.from_native(tag)
-    assert(tag >= 0 and tag <= 32, 'Unknown native enemy tag')
+    assert(tag >= 0 and tag <= 33, 'Unknown native enemy tag')
     if tag == 1 then return 31 end
-    if tag == 12 then return 32 end
-    return tag > 12 and tag - 2 or tag > 1 and tag - 1 or 0
+    if tag == 12 then return 32 elseif tag == 25 then return 33 end
+    return tag > 25 and tag - 3 or tag > 12 and tag - 2 or tag > 1 and tag - 1 or 0
 end
 
 -- The tags neither excluded (one tag, or a set) nor disabled, in order. Fills
@@ -1427,8 +1434,8 @@ end
 -- faction, difficulty, planet, mission type).
 local IDENTITY = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 26, 27}
 local LAYOUTS = {[1] = {1097440, 1253440, 100}, [2] = {1253448, 1409448, 100}, [3] = {1409456, 1487456, 50}}
-local CANDIDATES = {[2] = 276, [3] = 372, [4] = 468}
-local FALLBACKS = {[2] = 564, [3] = 600, [4] = 636}
+local CANDIDATES = {[2] = 280, [3] = 376, [4] = 472}
+local FALLBACKS = {[2] = 568, [3] = 604, [4] = 640}
 local CONFIG_MAPS = {73848, 49232}
 -- The additional HordeOnly tag's marker in a mission record (+0x360).
 local HORDE_MARKER = {73, 120, 130, 127, 209, 44, 124, 133}
@@ -1472,13 +1479,47 @@ local function float_decoder()
     end
 end
 
-function M.new(api, game, resolve)
+-- code(name): the memory api's verify_code (byte proof of one code value);
+-- note(line): the installer's log note.
+function M.new(api, game, resolve, code, note)
+    assert(type(code) == 'function', 'Code proof unavailable')
     local self = {api=api, game=game, resolve=resolve}
+    -- Byte proof of the game code the sample reads through: the difficulty
+    -- table (settings) and the level's explicit tags and stamp count (stamp).
+    -- Their rows are on pages the game runs at mission load, so they are
+    -- checked right before the first read, not at start: true once all three
+    -- are proven (kept); false while one is not readable yet (one note line
+    -- per value) or differs (self.off names it and its RVA).
+    local CODE_VALUES = {'mission_difficulty_settings', 'off_0x7dccbc', 'off_0x10c97b4'}
+    local code_proven, code_noted = {}, {}
+    local function code_ready()
+        for i = 1, #CODE_VALUES do
+            local name = CODE_VALUES[i]
+            if not code_proven[name] then
+                local state, rva, module = code(name)
+                if state == 'proven' then
+                    code_proven[name] = true
+                elseif state == 'differs' then
+                    self.off = string.format('game code differs: %s (%s+0x%X)', name, module, rva)
+                    return false
+                else
+                    if not code_noted[name] then
+                        code_noted[name] = true
+                        if note then
+                            note('waiting: game code not readable yet: ' .. name .. '; the forecast starts once the game has run it')
+                        end
+                    end
+                    return false
+                end
+            end
+        end
+        return true
+    end
     local f32 = float_decoder()
-    local scratch, bulk = buffer(128), buffer(53248)
+    local scratch, bulk = buffer(128), buffer(65536)
     local descriptor_bytes, loaded_bytes, recheck_bytes = buffer(200), buffer(200), buffer(200)
     local advertised_bytes, packet_bytes = buffer(512), buffer(512)
-    local settings_bytes, config_bytes, hash_bytes = buffer(816), buffer(896), buffer(132)
+    local settings_bytes, config_bytes, hash_bytes = buffer(816), buffer(896), buffer(136)
     local static_bytes, dynamic_bytes, operation_bytes = buffer(280), buffer(304), buffer(92)
     local header_bytes, mods_bytes, selection_bytes, map_bytes = buffer(24), buffer(1024), buffer(168), buffer(24)
     -- Tables each refresh fills again (never returned).
@@ -1511,27 +1552,27 @@ function M.new(api, game, resolve)
     -- No UI state yet (while the game starts) is no forecast screen, not an
     -- error: errors now count toward stopping the mod.
     local function top_screen(state)
-        local n = u32(state, 20)
-        if n < 1 or n > 5 then return nil end
+        local n = u32(state, 12)
+        if n < 1 or n > 3 then return nil end
         local top = u32(state, 4 * (n - 1))
-        if top == 15 then return 'map' end
-        if top == 14 then return 'briefing' end
+        if top == 16 then return 'map' end
+        if top == 15 then return 'briefing' end
         return nil
     end
     -- The UI manager the last screen() found: the idle gate reads its stack
     -- alone until the installer's next full check.
     local kept_manager
     function self:screen()
-        local manager = pointer_at(read(game + 0x2E38160, 8), 0)
+        local manager = pointer_at(read(game + 0x301C0C0, 8), 0)
         kept_manager = manager
         if not manager then return nil end
-        return top_screen(read(manager + 0x429c, 24))
+        return top_screen(read(manager + 0x10814, 16))
     end
     -- The idle gate's one read: true when the kept manager's stack shows
     -- neither screen. False (the caller runs the full frame) when no manager
     -- is kept, the read fails or a forecast screen is on top. Never raises.
     function self:quiet()
-        if not kept_manager or not api.read(kept_manager + 0x429c, 24, scratch, 0) then return false end
+        if not kept_manager or not api.read(kept_manager + 0x10814, 16, scratch, 0) then return false end
         return top_screen(scratch.data) == nil
     end
     -- Interpreted: the gate that calls quiet is (install.lua), and a side
@@ -1575,18 +1616,18 @@ function M.new(api, game, resolve)
     -- data. The second result distinguishes an ended hover from a selected
     -- mission whose advertised packet or preview is still loading.
     local function joinable_selection(board)
-        local selection = read(board + 1548964, 8)
+        local selection = read(board + 1608868, 8)
         local id, group = u32(selection, 0), u32(selection, 4)
         if id >= 0x80000000 or group == 0 then
-            local session = ptr(game + 0x2CE1C68)
-            local fallback = read(session + 5630328, 12)
+            local session = ptr(game + 0x2EC4EF8)
+            local fallback = read(session + 6126096, 12)
             if id >= 0x80000000 then id = u32(fallback, 0) end
             if group == 0 then group = u32(fallback, 8) end
         end
         return id, group
     end
     local function joinable_row(board, total, id, group)
-        local rows = read(board + 2044424, total * 20, bulk)
+        local rows = read(board + 2124296, total * 20, bulk)
         local kind, index
         for i = 0, total - 1 do
             local at = i * 20
@@ -1598,24 +1639,24 @@ function M.new(api, game, resolve)
         return kind, index
     end
     local function joinable_preview(board, root)
-        local planet = u32(read(board + 1548956, 4), 0)
-        if planet >= 0x80000000 or read(board + 2064401, 1)[0] == 0 then return nil, false end
+        local planet = u32(read(board + 1608860, 4), 0)
+        if planet >= 0x80000000 or read(board + 2144273, 1)[0] == 0 then return nil, false end
         local id, group = joinable_selection(board)
         if id >= 0x80000000 or group == 0 then return nil, false end
-        local total = count(board + 2053224, 440)
+        local total = count(board + 2133096, 440)
         if total == 0 then return nil, true end
         local kind, index = joinable_row(board, total, id, group)
         local layout = LAYOUTS[kind]
         if not layout then return nil, true end
-        local manager = ptr(game + 0x2E381B8)
+        local manager = ptr(game + 0x301C118)
         if index >= count(manager + layout[2], layout[3]) then return nil, true end
         local record = manager + layout[1] + index * 1560
         if read(record + 1456, 1)[0] == 0 then return nil, true end
         local advertised = read(record + 944, 512, advertised_bytes)
         -- The native preview builder decodes this advertisement into the board
         -- descriptor and loads its canonical packet into the single preview slot.
-        if u32(read(board + 4286668, 4), 0) ~= 0 then return nil, true end
-        local loaded = read(root + 713528, 512, packet_bytes)
+        if u32(read(board + 4366524, 4), 0) ~= 0 then return nil, true end
+        local loaded = read(root + 721832, 512, packet_bytes)
         if not same_text(advertised, loaded, 512) then return nil, true end
         return planet, true
     end
@@ -1623,22 +1664,22 @@ function M.new(api, game, resolve)
     -- Map: the highlighted local operation, or the hovered joinable mission.
     -- Returns preview_planet, hovered, operation_planet, operation_index.
     local function map_selection(board, root)
-        local index = u32(read(board + 1548960, 4), 0)
+        local index = u32(read(board + 1608864, 4), 0)
         if index == 0xffffffff then return joinable_preview(board, root) end
         if index >= 110 then error(NO_MISSION) end
-        local selected = read(board + 1012352 + index * 92, 92)
+        local selected = read(board + 1052288 + index * 92, 92)
         if selected[52] == 0 then error(NO_MISSION) end
         return nil, nil, u16(selected, 16), index
     end
     -- Briefing: the owner record of the loaded mission.
     local function briefing_address()
-        local manager = ptr(game + 0x2CE2040)
-        local n = count(manager + 26424, 1024)
+        local manager = ptr(game + 0x2EC52A0)
+        local n = count(manager + 27024, 1024)
         if n == 0 then error(NO_BRIEFING) end
-        local rows = read(manager + 26432, n * 16, bulk)
+        local rows = read(manager + 27032, n * 16, bulk)
         local selected
         for i = 0, n - 1 do
-            if u32(rows, 16 * i + 8) == 237 then
+            if u32(rows, 16 * i + 8) == 238 then
                 assert(not selected, 'Ambiguous briefing owner')
                 selected = pointer_at(rows, 16 * i)
                 if not selected then error(NO_OWNER) end
@@ -1651,10 +1692,10 @@ function M.new(api, game, resolve)
     -- Fills `result` (a new table when none is given) with the selected
     -- mission's identity and the records a sample reads.
     function self:descriptor(screen, result)
-        local root = ptr(game + 0x2CE1508)
-        local controller = ptr(root + 0xae308)
-        local board = ptr(game + 0x2E38220)
-        local address = board + 0x4168d0
+        local root = ptr(game + 0x2EC4730)
+        local controller = ptr(root + 0xb0378)
+        local board = ptr(game + 0x301C188)
+        local address = board + 0x42a0c0
         local preview_planet, hovered, operation_planet, operation_index
         if screen == 'briefing' then
             address = briefing_address()
@@ -1676,10 +1717,10 @@ function M.new(api, game, resolve)
     end
 
     local function settings(snapshot)
-        local b = read(game + 0x2C44280 + (snapshot.difficulty - 1) * 816, 816, settings_bytes)
+        local b = read(game + 0x2E23660 + (snapshot.difficulty - 1) * 816, 816, settings_bytes)
         local start, fallback = CANDIDATES[snapshot.faction], FALLBACKS[snapshot.faction]
         local result = settings_table
-        result.draws = u32(b, 272)
+        result.draws = u32(b, 276)
         result.fallback = resolve.from_native(u32(b, fallback + 32))
         for i = 0, 7 do
             local at, row = start + i * 12, result.candidates[i + 1]
@@ -1694,18 +1735,18 @@ function M.new(api, game, resolve)
     -- weight 0x94a0a0) and the first ID of each hash.
     local function definitions(hashes_now)
         clear(by_id) clear(by_hash) clear(weight_family) clear(weight_factor)
-        local defs = ptr(game + 0x2E380D0)
-        local dn = count(defs + 53248, 1024)
+        local defs = ptr(game + 0x301C038)
+        local dn = count(defs + 65544, 1024)
         if dn == 0 then return end
-        local rows = read(defs, dn * 52, bulk)
+        local rows = read(defs + 8, dn * 64, bulk)
         for i = 0, dn - 1 do
-            local at = i * 52
+            local at = i * 64
             local id, category, kind = u32(rows, at), u32(rows, at + 4), u32(rows, at + 24)
             if category == 40 and kind == 13 then
-                by_id[id] = assert(hashes_now[u32(rows, at + 28)], 'Unknown campaign enemy tag')
+                by_id[id] = assert(hashes_now[u32(rows, at + 32)], 'Unknown campaign enemy tag')
             end
-            if category == 72 and kind == 13 and u32(rows, at + 36) == 2 then
-                weight_family[id], weight_factor[id] = u32(rows, at + 28), f32(rows, at + 44)
+            if category == 72 and kind == 13 and u32(rows, at + 40) == 2 then
+                weight_family[id], weight_factor[id] = u32(rows, at + 32), f32(rows, at + 52)
             end
             local hash = u32(rows, at + 8)
             if by_hash[hash] == nil then by_hash[hash] = id end
@@ -1743,11 +1784,11 @@ function M.new(api, game, resolve)
         local selected = read(data + 304 * planet + 286952, 132, bulk)
         add_ids(selected, 0, u32(selected, 128), 32)
         add_ids(static, 184, u32(static, 200), 4)
-        for i = 0, count(data + 494868, 4) - 1 do
-            local env = read(data + 494696 + i * 44, 44)
+        for i = 0, count(data + 514836, 4) - 1 do
+            local env = read(data + 514664 + i * 44, 44)
             if u32(env, 0) == planet then add_ids(env, 4, u32(env, 36), 8) end
         end
-        for i = 0, count(data + 490072, 8) - 1 do event_modifiers(data, planet, i) end
+        for i = 0, count(data + 510040, 16) - 1 do event_modifiers(data, planet, i) end
     end
 
     -- Operation templates: the highlighted local operation's modifier hashes.
@@ -1766,7 +1807,7 @@ function M.new(api, game, resolve)
         for j = 0, total_mods - 1 do apply(by_hash[u32(list, 4 * j)]) end
     end
     local function template_modifiers(board, template_id)
-        local header = read(board + 0x1f8908, 24, header_bytes)
+        local header = read(board + 0x20c0f8, 24, header_bytes)
         local values, total = pointer_at(header, 0), u32(header, 16)
         assert(total <= 4096, 'Too many operation templates')
         if not values or total == 0 then return end
@@ -1776,10 +1817,10 @@ function M.new(api, game, resolve)
         end
     end
     local function operation_modifiers(board, data, planet, index)
-        local selected = read(board + 1012352 + 92 * index, 92, operation_bytes)
+        local selected = read(board + 1052288 + 92 * index, 92, operation_bytes)
         assert(u16(selected, 16) == planet, 'Operation planet does not match this mission')
         local category = u32(selected, 28)
-        if selected[52] == 0 or category >= 14 or read(game + 0x2CA1F40 + 168 * category + 9, 1)[0] == 0 then
+        if selected[52] == 0 or category >= 14 or read(game + 0x2E82160 + 168 * category + 9, 1)[0] == 0 then
             return
         end
         local operation = find_operation(data, u16(selected, 16), selected[24])
@@ -1788,7 +1829,7 @@ function M.new(api, game, resolve)
         if operation then template_modifiers(board, u32(operation, 8)) end
     end
     local function local_operation(snapshot, board, data, planet)
-        local selected_index = u32(read(board + 1548960, 4), 0)
+        local selected_index = u32(read(board + 1608864, 4), 0)
         assert(selected_index <= 110 or selected_index == 0xffffffff, 'Invalid operation selection')
         assert(not snapshot.operation_index or selected_index == snapshot.operation_index,
             'Operation changed during read')
@@ -1815,9 +1856,9 @@ function M.new(api, game, resolve)
     local function war_effects(planet, dynamic, war)
         clear(war)
         local faction, region = u32(dynamic, 36), u32(dynamic, 64)
-        local globals = read(ptr(game + 0x2E38278), 32 * 356, bulk)
+        local globals = read(ptr(game + 0x300BDE8), 32 * 392, bulk)
         for i = 0, 31 do
-            local at = i * 356
+            local at = i * 392
             local scope, value, filter = globals[at + 84], u32(globals, at + 88), u32(globals, at + 92)
             local applies = scope == 3 or scope == 0 and value == planet
                 or scope == 1 and value == region or scope == 2 and value == faction
@@ -1830,11 +1871,11 @@ function M.new(api, game, resolve)
     -- Use the advertised planet for remote hovers or the highlighted local
     -- operation's planet. Check its hash before applying campaign inputs.
     local function campaign_planet(snapshot, board, data)
-        local planet = snapshot.preview_planet or snapshot.operation_planet or count(board + 1548952, 511)
-        local n = count(board + 1197132, 512)
+        local planet = snapshot.preview_planet or snapshot.operation_planet or count(board + 1608856, 511)
+        local n = count(board + 1237068, 512)
         assert(planet < n, 'Planet data changed')
         if not snapshot.preview_planet and not snapshot.operation_planet then
-            assert(u32(read(data + 495200, 4), 0) == planet, 'Planet data changed')
+            assert(u32(read(data + 515168, 4), 0) == planet, 'Planet data changed')
         end
         return planet
     end
@@ -1842,17 +1883,17 @@ function M.new(api, game, resolve)
     -- refills them on every read; zone and war name them while not empty.
     local function campaign(snapshot, hashes_now)
         local board, root = snapshot.board, snapshot.root
-        local data = board + 1053752
+        local data = board + 1093688
         local planet = campaign_planet(snapshot, board, data)
         local static = read(data + 280 * planet, 280, static_bytes)
         assert(u32(static, 24) == snapshot.planet, 'Selected planet does not match this mission')
         local dynamic = read(data + 304 * planet + 286752, 304, dynamic_bytes)
-        local session = ptr(game + 0x2E38228)
+        local session = ptr(game + 0x301C190)
         -- session+92134 (0x167e6): the game reads it as a flag in six places on build 25480438. The old
         -- 92102 was an older build's offset; on 25480438 it held unrelated data (0xa4 in play), which gated
         -- every campaign modifier off, so Hive Worlds never listed Hive Lords.
-        local gated = read(session + 92142, 1)[0] ~= 0 or read(root + 4333, 1)[0] ~= 0
-            or read(root + 4345, 1)[0] ~= 0
+        local gated = read(session + 92142, 1)[0] ~= 0 or read(root + 12584, 1)[0] ~= 0
+            or read(root + 12596, 1)[0] ~= 0
         definitions(hashes_now)
         zone = snapshot.zone_weights or {}
         snapshot.zone_weights, snapshot.war_weights = zone, snapshot.war_weights or {}
@@ -1876,13 +1917,13 @@ function M.new(api, game, resolve)
     end
     local function stamp(snapshot)
         local controller = snapshot.controller
-        local level = ptr(controller + 664)
-        local explicit = read(level + 9160276, 16)
+        local level = ptr(controller + 45928)
+        local explicit = read(level + 8244412, 16)
         local n = u32(explicit, 12)
         assert(n <= 3, 'Too many explicit tags')
         for i = 0, n - 1 do resolve.add(initial, resolve.from_native(u32(explicit, 4 * i))) end
-        if not pointer_at(read(controller, 8), 0) or count(level + 18510124, 100000) == 0 then return end
-        local address = stamp_address(read(level + 9017008, 168, selection_bytes))
+        if not pointer_at(read(controller, 8), 0) or count(level + 17602484, 100000) == 0 then return end
+        local address = stamp_address(read(level + 8101144, 168, selection_bytes))
         if address then resolve.add(initial, resolve.from_native(u32(read(address + 208, 4), 0))) end
     end
 
@@ -1904,7 +1945,7 @@ function M.new(api, game, resolve)
         return false
     end
     local function excluded_by_config(tag_hash)
-        local manager = ptr(game + 0x2E38128)
+        local manager = ptr(game + 0x301C088)
         local key = resolve.exclusion_key(tag_hash)
         for i = 1, #CONFIG_MAPS do
             if excluded_in(manager + CONFIG_MAPS[i], key) then return true end
@@ -1913,9 +1954,9 @@ function M.new(api, game, resolve)
     end
 
     local function tag_hashes()
-        local b = read(game + 0x2069D70, 33 * 4, hash_bytes)
+        local b = read(game + 0x221BE00, 34 * 4, hash_bytes)
         clear(hashes)
-        for i = 0, 32 do
+        for i = 0, 33 do
             local hash = u32(b, i * 4)
             local tag = resolve.from_native(i)
             hashes[hash], hash_by_id[tag] = tag, hash
@@ -1975,11 +2016,11 @@ function M.new(api, game, resolve)
             return false
         end
         local board = snapshot.board
-        if snapshot.preview_planet and u32(read(board + 1548956, 4), 0) ~= snapshot.preview_planet then
+        if snapshot.preview_planet and u32(read(board + 1608860, 4), 0) ~= snapshot.preview_planet then
             return false
         end
-        if snapshot.operation_index and (u32(read(board + 1548960, 4), 0) ~= snapshot.operation_index
-            or u16(read(board + 1012352 + 92 * snapshot.operation_index + 16, 2), 0) ~= snapshot.operation_planet)
+        if snapshot.operation_index and (u32(read(board + 1608864, 4), 0) ~= snapshot.operation_index
+            or u16(read(board + 1052288 + 92 * snapshot.operation_index + 16, 2), 0) ~= snapshot.operation_planet)
             then
             return false
         end
@@ -1989,6 +2030,7 @@ function M.new(api, game, resolve)
     -- The full forecast inputs, in `result` (a new table when none is given;
     -- a table passed again is refilled, its lists reused).
     function self:sample(screen, result)
+        if self.off or not code_ready() then return nil end
         local snapshot = self:descriptor(screen, result)
         if not snapshot then return nil end
         tag_hashes()
@@ -1997,7 +2039,7 @@ function M.new(api, game, resolve)
         snapshot.unresolved, snapshot.zone, snapshot.war = unresolved, nil, nil
         local complete = initial_tags(snapshot, unresolved)
         local tags = resolve.base(snapshot.seed, settings(snapshot), initial, drawn)
-        local config = read(game + 0x312EB50 + 896 * snapshot.mission, 896, config_bytes)
+        local config = read(game + 0x3313280 + 896 * snapshot.mission, 896, config_bytes)
         if horde_mode(config) then resolve.add(tags, 31) end
         complete = disabled_tags(tags, unresolved) and complete
         mission_exclusions(config)
@@ -2160,7 +2202,7 @@ end
 -- travelers at the same rate and Illuminate air support at a quarter.
 local function patrols(context)
     local counts = {}
-    for category = 1, 4 do
+    for category = 1, 5 do
         local groups = eligible(context, PATROL, category)
         if #groups > 0 then draws(context, groups, counts, 1) end
     end
@@ -2300,7 +2342,7 @@ local roster_data = (function(...)
 -- Generated by gen_roster_data.py from Steam build 26088801 (game.dll 6D1D4D3BC6FC84801D9F8F1B310E13A603D07409F3D9495D74B42E1D0BB1C08F).
 -- Unit names follow the Helldivers wiki. Do not edit by hand.
 return {
-build='26568081',
+build='26926980',
 -- names[i] = {plural display name, wiki size class: 1 small, 2 medium, 3 large, 4 massive}
 names={{'Scavengers',1},{'Bile Spitters',1},{'Pouncers',1},{'Warriors',2},{'Hive Guards',2},{'Bile Warriors',2},{'Hunters',1},{'Brood Commanders',3},{'Chargers',3},{'Charger Behemoths',3},{'Bile Spewers',2},{'Bile Titans',4},{'Stalkers',3},{'Nursing Spewers',2},{'Shriekers',1},{'Impalers',3},{'Alpha Commanders',3},{'Alpha Warriors',2},{'Spore Chargers',3},{'Predator Stalkers',3},{'Hive Lords',4},{'Dragonroaches',4},{'Rupture Spewers',2},{'Rupture Warriors',2},{'Rupture Chargers',3},{'Spore Burst Bile Titans',4},{'Spore Burst Warriors',2},{'Spore Burst Hunters',1},{'Spore Burst Scavengers',1},{'Predator Hunters',1},{'Troopers',1},{'Marauders',1},{'Brawlers',1},{'Assault Raiders',1},{'MG Raiders',1},{'Rocket Raiders',1},{'Commissars',1},{'Berserkers',2},{'Devastators',2},{'Heavy Devastators',2},{'Rocket Devastators',2},{'Scout Striders',3},{'Hulk Scorchers',3},{'Hulk Bruisers',3},{'Annihilator Tanks',3},{'Shredder Tanks',3},{'Barrager Tanks',3},{'Factory Striders',4},{'Hulk Obliterators',3},{'Gunships',3},{'Reinforced Scout Striders',3},{'Conflagration Devastators',2},{'Pyro Troopers',1},{'Jet Brigade Devastators',2},{'War Striders',3},{'Vox Engines',4},{'Agitators',2},{'Radicals',2},{'Jet Brigade Troopers',1},{'Jet Brigade MG Raiders',1},{'Jet Brigade Commissars',1},{'Incendiary Rocket Raiders',1},{'Hulk Firebombers',3},{'Incendiary MG Devastators',2},{'Jet Brigade Hulk Scorchers',3},{'Jet Brigade Hulk Bruisers',3},{'Elevated Overseers',2},{'Harvesters',3},{'Watchers',2},{'Overseers',2},{'Voteless',1},{'Stingrays',3},{'Fleshmobs',3},{'Leviathans',4},{'Crescent Overseers',2},{'Veracitors',3},{'Gatekeepers',3},{'Obtruders',2},{'Crushers',3},{'Wretches',2}},
 commanders={[8]=true,[17]=true},
@@ -2322,16 +2364,16 @@ travel={11,12},
 summoned=16,
 },
 [3]={
-families={1678159601,3192111246,1625228342,2521687525,874245638,4141283163,4155034467,1867408488,1264796786,565587391,498789095,2194729737,1708780433,819295132,2976047544,3857136067,1925535306,1054068826,854147169,1816450187,1671042384,2176809320,437176070,4054604406,3744054757,3132503137,3557177074,3213088485,3216070267},
+families={1678159601,3192111246,1625228342,2521687525,874245638,4141283163,4155034467,1867408488,1264796786,565587391,498789095,2194729737,1708780433,819295132,2976047544,3857136067,1925535306,1054068826,854147169,1816450187,1671042384,2176809320,437176070,4054604406,3744054757,3132503137,3557177074,3213088485,3216070267,4031171659,2041167030},
 -- resources[i] = names index, 0 when not displayed
-resources={31,31,32,33,34,35,36,37,31,38,39,40,41,42,43,44,45,46,47,48,49,0,0,50,51,48,52,53,54,55,56,57,58,57,58,59,60,61,31,32,35,62,37,43,63,39,41,35,36,64,31,65,66},
+resources={31,31,32,33,34,35,36,37,31,38,39,40,41,42,43,44,45,46,47,48,49,0,0,50,51,48,52,53,54,55,56,57,58,57,58,0,0,59,60,61,31,32,35,62,37,43,63,39,41,35,36,64,31,65,66},
 -- units: {family, resource, weights by difficulty, required tags, excluded tags}
-units={{1,1,{1,1,0.4,0,0,0,0,0,0,0},{},{}},{1,2,{0,0,0.6,1,1,0,0,0,0,0},{},{}},{1,3,{0,0,0,0,0.5,1,1,1,1,1},{},{}},{1,4,{0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25},{},{}},{1,4,{0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5},{13},{}},{1,5,{0,0.5,0.8,0.9,1,1,1,1,1,1},{19},{}},{1,6,{0,0.1,0.2,0.25,0.3,0.35,0.5,0.7,1,1},{},{}},{1,6,{0,0.2,0.3,0.4,0.4,0.4,0.5,0.7,1,1},{14},{}},{1,7,{0,0.1,0.2,0.25,0.3,0.35,0.5,0.7,1,1},{},{}},{1,7,{0,0.2,0.3,0.4,0.4,0.4,0.5,0.7,1,1},{15},{}},{2,1,{1,1,0.5,0,0,0,0,0,0,0},{},{}},{2,2,{0,0,0.5,1,1,0,0,0,0,0},{},{}},{2,3,{0,0,0,0,0.5,1,1,1,1,1},{},{}},{3,4,{1,1,1,1,1,1,1,1,1,1},{},{}},{4,8,{1,1,1,1,1,1,1,1,1,1},{},{}},{5,9,{1,1,1,1,1,1,1,1,1,1},{},{}},{6,6,{1,1,1,1,1,1,1,1,1,1},{},{}},{7,5,{1,1,1,1,1,1,1,1,1,1},{13},{}},{8,7,{1,1,1,1,1,1,1,1,1,1},{},{}},{9,10,{1,1,1,1,1,1,1,1,1,1},{},{}},{10,11,{1,1,1,1,1,1,1,1,1,1},{},{}},{11,12,{1,1,1,1,1,1,1,1,1,1},{},{}},{12,13,{1,1,1,1,1,1,1,1,1,1},{},{}},{13,14,{1,1,1,1,1,1,1,0,0,0},{},{}},{14,15,{1,1,1,1,1,1,1,1,1,1},{},{}},{14,16,{1,1,1,1,1,1,1,1,1,1},{},{}},{14,15,{1,1,1,1,1,1,1,1,1,1},{13},{}},{14,16,{1,1,1,1,1,1,1,1,1,1},{14},{}},{15,15,{1,1,1,1,1,1,1,1,1,1},{},{}},{16,16,{1,1,1,1,1,1,1,1,1,1},{},{}},{17,17,{1,1,1,1,1,1,1,1,1,1},{},{}},{17,18,{1,1,1,1,1,1,1,1,1,1},{},{}},{17,19,{0,0,0,0,0,0,0.3,0.5,0.8,0.8},{},{}},{18,20,{1,1,1,1,1,1,1,1,1,1},{},{}},{19,21,{1,1,1,1,1,1,1,1,1,1},{},{}},{20,22,{1,1,1,1,1,1,1,1,1,1},{},{}},{21,23,{1,1,1,1,1,1,1,1,1,1},{},{}},{22,11,{1,1,1,1,1,1,0.6,0.3,0,0},{},{}},{22,12,{0,0,0.1,0.3,0.4,0.5,0.6,0.8,1,1},{},{}},{22,13,{0,0,0.1,0.3,0.4,0.5,0.6,0.8,1,1},{},{}},{22,12,{0,0,0.3,0.5,0.6,0.7,0.8,0.9,1,1},{14},{}},{22,13,{0,0,0.3,0.5,0.6,0.7,0.8,0.9,1,1},{15},{}},{23,24,{0,0,0,0,1,1,1,1,1,1},{},{}},{13,25,{0,0,0,0,0,0,0,1,1,1},{},{}},{24,26,{1,1,1,1,1,1,1,1,1,1},{},{}},{25,17,{0,0,0,0,1,1,1,1,1,1},{},{}},{25,15,{0,0,0,1,1,1,1,1,1,1},{},{}},{25,10,{0,1,1,1,1,1,1,1,1,1},{},{}},{26,27,{1,1,1,1,1,1,1,1,1,1},{22},{}},{27,28,{1,1,1,1,1,1,1,1,1,1},{22},{}},{28,28,{1,1,1,1,1,1,1,1,1,1},{22},{}},{28,28,{1,1,1,1,1,1,1,1,1,1},{22},{}},{22,29,{0,0,0,0.2,0.2,0.3,0.4,0.5,1,1},{19},{}},{22,29,{0,0,0,0.2,0.2,0.3,0.4,0.5,1,1},{19},{}},{29,30,{0,0,0,0,0,1,1,1,1,1},{},{}},{18,31,{0,0,0,0,0,0,1,1,1,1},{20},{}},{13,32,{1,1,1,1,1,1,1,1,1,1},{20},{}},{13,33,{1,1,1,1,1,1,1,1,1,1},{20},{}},{13,34,{1,1,1,1,1,1,1,1,1,1},{20},{}},{13,35,{1,1,1,1,1,1,1,1,1,1},{20},{}}},
+units={{1,1,{1,1,0.4,0,0,0,0,0,0,0},{},{}},{1,2,{0,0,0.6,1,1,0,0,0,0,0},{},{}},{1,3,{0,0,0,0,0.5,1,1,1,1,1},{},{}},{1,4,{0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25},{},{}},{1,4,{0.4,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5},{13},{}},{1,5,{0,0.5,0.8,0.9,1,1,1,1,1,1},{19},{}},{1,6,{0,0.1,0.2,0.25,0.3,0.35,0.5,0.7,1,1},{},{}},{1,6,{0,0.2,0.3,0.4,0.4,0.4,0.5,0.7,1,1},{14},{}},{1,7,{0,0.1,0.2,0.25,0.3,0.35,0.5,0.7,1,1},{},{}},{1,7,{0,0.2,0.3,0.4,0.4,0.4,0.5,0.7,1,1},{15},{}},{2,1,{1,1,0.5,0,0,0,0,0,0,0},{},{}},{2,2,{0,0,0.5,1,1,0,0,0,0,0},{},{}},{2,3,{0,0,0,0,0.5,1,1,1,1,1},{},{}},{3,4,{1,1,1,1,1,1,1,1,1,1},{},{}},{4,8,{1,1,1,1,1,1,1,1,1,1},{},{}},{5,9,{1,1,1,1,1,1,1,1,1,1},{},{}},{6,6,{1,1,1,1,1,1,1,1,1,1},{},{}},{7,5,{1,1,1,1,1,1,1,1,1,1},{13},{}},{8,7,{1,1,1,1,1,1,1,1,1,1},{},{}},{9,10,{1,1,1,1,1,1,1,1,1,1},{},{}},{10,11,{1,1,1,1,1,1,1,1,1,1},{},{}},{11,12,{1,1,1,1,1,1,1,1,1,1},{},{}},{12,13,{1,1,1,1,1,1,1,1,1,1},{},{}},{13,14,{1,1,1,1,1,1,1,0,0,0},{},{}},{14,15,{1,1,1,1,1,1,1,1,1,1},{},{}},{14,16,{1,1,1,1,1,1,1,1,1,1},{},{}},{14,15,{1,1,1,1,1,1,1,1,1,1},{13},{}},{14,16,{1,1,1,1,1,1,1,1,1,1},{14},{}},{15,15,{1,1,1,1,1,1,1,1,1,1},{},{}},{16,16,{1,1,1,1,1,1,1,1,1,1},{},{}},{17,17,{1,1,1,1,1,1,1,1,1,1},{},{}},{17,18,{1,1,1,1,1,1,1,1,1,1},{},{}},{17,19,{0,0,0,0,0,0,0.3,0.5,0.8,0.8},{},{}},{18,20,{1,1,1,1,1,1,1,1,1,1},{},{}},{19,21,{1,1,1,1,1,1,1,1,1,1},{},{}},{20,22,{1,1,1,1,1,1,1,1,1,1},{},{}},{21,23,{1,1,1,1,1,1,1,1,1,1},{},{}},{22,11,{1,1,1,1,1,1,0.6,0.3,0,0},{},{}},{22,12,{0,0,0.1,0.3,0.4,0.5,0.6,0.8,1,1},{},{}},{22,13,{0,0,0.1,0.3,0.4,0.5,0.6,0.8,1,1},{},{}},{22,12,{0,0,0.3,0.5,0.6,0.7,0.8,0.9,1,1},{14},{}},{22,13,{0,0,0.3,0.5,0.6,0.7,0.8,0.9,1,1},{15},{}},{23,24,{0,0,0,0,1,1,1,1,1,1},{},{}},{13,25,{0,0,0,0,0,0,0,1,1,1},{},{}},{24,26,{1,1,1,1,1,1,1,1,1,1},{},{}},{25,17,{0,0,0,0,1,1,1,1,1,1},{},{}},{25,15,{0,0,0,1,1,1,1,1,1,1},{},{}},{25,10,{0,1,1,1,1,1,1,1,1,1},{},{}},{26,27,{1,1,1,1,1,1,1,1,1,1},{22},{}},{27,28,{1,1,1,1,1,1,1,1,1,1},{22},{}},{28,28,{1,1,1,1,1,1,1,1,1,1},{22},{}},{28,28,{1,1,1,1,1,1,1,1,1,1},{22},{}},{22,29,{0,0,0,0.2,0.2,0.3,0.4,0.5,1,1},{19},{}},{22,29,{0,0,0,0.2,0.2,0.3,0.4,0.5,1,1},{19},{}},{29,30,{0,0,0,0,0,1,1,1,1,1},{},{}},{18,31,{0,0,0,0,0,0,1,1,1,1},{20},{}},{13,32,{1,1,1,1,1,1,1,1,1,1},{20},{}},{13,33,{1,1,1,1,1,1,1,1,1,1},{20},{}},{13,34,{1,1,1,1,1,1,1,1,1,1},{20},{}},{13,35,{1,1,1,1,1,1,1,1,1,1},{20},{}},{30,36,{1,1,1,1,1,1,1,1,1,1},{20},{}},{31,37,{1,1,1,1,1,1,1,1,1,1},{33},{}}},
 -- swaps: {tag, source resource, target resource, min difficulty, max difficulty, priority}
-swaps={{19,2,36,1,100,7},{19,3,36,1,100,7},{19,6,37,1,100,7},{19,4,5,1,100,7},{19,8,38,1,100,7},{19,9,36,1,100,7},{22,1,39,1,100,1},{22,2,40,1,100,1},{22,3,40,1,100,1},{22,6,41,1,100,2},{22,7,42,1,100,2},{22,8,43,1,100,1},{22,4,28,1,100,7},{22,15,44,1,100,5},{22,16,45,1,100,7},{22,11,46,1,100,1},{22,13,47,1,100,1},{22,2,40,1,100,1},{22,48,41,1,100,1},{22,49,42,1,100,1},{22,12,50,1,100,6},{22,51,39,1,100,0},{22,10,27,1,100,7},{19,11,29,1,100,1},{19,15,52,1,100,7},{19,16,53,1,100,5},{15,17,30,6,100,0},{15,18,30,6,100,0},{15,19,30,6,100,0},{13,17,30,6,100,0},{13,18,30,6,101,0},{13,19,30,6,100,0},{19,17,30,6,100,4},{19,18,30,6,100,4},{19,19,30,6,100,3},{20,20,31,7,100,9},{20,26,31,7,100,9},{20,14,32,1,100,9},{20,25,33,1,100,9}},
+swaps={{19,2,38,1,100,7},{19,3,38,1,100,7},{19,6,39,1,100,7},{19,4,5,1,100,7},{19,8,40,1,100,7},{19,9,38,1,100,7},{22,1,41,1,100,1},{22,2,42,1,100,1},{22,3,42,1,100,1},{22,6,43,1,100,2},{22,7,44,1,100,2},{22,8,45,1,100,1},{22,4,28,1,100,7},{22,15,46,1,100,5},{22,16,47,1,100,7},{22,11,48,1,100,1},{22,13,49,1,100,1},{22,2,42,1,100,1},{22,50,43,1,100,1},{22,51,44,1,100,1},{22,12,52,1,100,6},{22,53,41,1,100,0},{22,10,27,1,100,7},{19,11,29,1,100,1},{19,15,54,1,100,7},{19,16,55,1,100,5},{15,17,30,6,100,0},{15,18,30,6,100,0},{15,19,30,6,100,0},{13,17,30,6,100,0},{13,18,30,6,101,0},{13,19,30,6,100,0},{19,17,30,6,100,4},{19,18,30,6,100,4},{19,19,30,6,100,3},{20,20,31,7,100,9},{20,26,31,7,100,9},{20,14,32,1,100,9},{20,25,33,1,100,9}},
 -- groups: {pool, patrol category, weight, overrides, min difficulty, max difficulty,
 --          min players, max players, required tags, members {family, count}}
-groups={{2,1,1,{},1,2,1,4,{},{{1,4},{4,1}}},{2,1,3,{},6,8,1,4,{15},{{4,1},{22,4},{1,7}}},{2,1,3,{},6,8,1,4,{14},{{4,1},{22,4},{1,7}}},{2,1,1,{},1,2,1,4,{},{{1,8},{4,1}}},{2,1,3,{},3,5,1,4,{15},{{4,1},{1,7},{22,2}}},{2,1,3,{},3,5,1,4,{14},{{4,1},{1,7},{22,2}}},{2,1,1,{},2,2,1,4,{},{{1,3},{22,1},{4,1}}},{2,1,2,{},6,10,1,4,{17},{{4,1},{13,3},{1,6}}},{2,1,0.7,{},2,3,1,4,{},{{4,1},{9,2}}},{2,1,3,{},3,5,1,4,{17},{{4,1},{13,3},{1,3}}},{2,1,1,{},3,4,1,4,{},{{4,1},{1,6}}},{2,1,2,{},5,7,1,4,{13},{{4,1},{9,5},{7,4}}},{2,1,1,{},3,3,1,4,{},{{22,1},{4,1},{1,5}}},{2,1,2,{},2,4,1,4,{13},{{4,1},{9,3},{1,2}}},{2,1,1,{},3,7,1,4,{},{{4,1},{1,12}}},{2,1,1,{},8,10,1,4,{},{{4,1},{22,5},{1,2}}},{2,1,1,{},3,4,1,4,{},{{4,1},{1,4},{13,2}}},{2,1,0.8,{},7,10,1,4,{},{{4,1},{22,4},{14,1}}},{2,1,0.7,{},3,4,1,4,{},{{4,1},{9,3},{3,2}}},{2,1,0.7,{},5,7,1,4,{},{{4,1},{9,3},{3,4},{22,1}}},{2,1,0.5,{},4,6,1,4,{},{{4,1},{14,1},{1,4}}},{2,1,0.6,{},5,7,1,4,{},{{4,1},{1,6},{13,2},{22,1}}},{2,1,0.6,{},5,7,1,4,{},{{4,1},{1,3},{22,2},{13,1}}},{2,1,0.5,{},5,7,1,4,{15},{{4,1},{16,1},{1,4}}},{2,1,0.5,{},5,7,1,4,{14},{{4,1},{16,1},{1,4}}},{2,1,0.5,{},5,7,1,4,{13},{{4,1},{1,4},{15,1}}},{2,1,1,{},5,10,1,4,{17},{{17,1}}},{2,1,0.8,{},7,10,1,4,{13},{{9,4},{15,2},{4,1},{1,3}}},{2,1,0.7,{},8,10,1,4,{15},{{16,2},{22,4},{4,1},{1,2}}},{2,1,0.7,{},8,10,1,4,{14},{{16,1},{22,5},{4,1},{1,2}}},{2,1,0.8,{},8,10,1,4,{},{{4,1},{1,2},{22,4},{13,1}}},{2,1,1,{},1,3,1,4,{22},{{27,4},{4,1}}},{2,1,1,{},4,7,1,4,{22},{{27,4},{4,1},{26,2}}},{2,1,1,{},8,10,1,4,{22},{{27,4},{4,1},{26,3},{14,2}}},{2,1,0.8,{},6,10,1,4,{13},{{29,1},{4,1},{22,1},{1,3},{9,3}}},{2,1,0.7,{},6,10,1,4,{19},{{29,1},{4,1},{22,3},{1,3}}},{2,1,1.3,{},6,10,1,4,{15},{{29,1},{4,1},{22,3},{1,3}}},{2,1,1,{},3,10,1,4,{20},{{1,4},{22,2},{13,1}}},{2,1,1.4,{},6,10,1,4,{20},{{1,6},{22,3},{13,2}}},{2,1,1.6,{},1,10,1,4,{20},{{1,6},{13,1}}},{2,1,1.2,{},6,10,2,4,{20},{{18,1}}},{2,1,1.2,{},1,10,1,4,{20},{{13,1},{13,1},{13,1},{1,5}}},{2,1,1.2,{},1,10,1,4,{20},{{13,1},{13,1},{1,6}}},{2,1,1,{},6,10,1,4,{20},{{18,1}}},{4,0,1.4,{},1,8,1,4,{},{{1,999}}},{4,0,1,{},2,10,1,4,{14},{{6,999}}},{4,0,2,{},2,10,1,4,{13},{{7,999}}},{4,0,1,{},2,10,1,4,{15},{{8,999}}},{4,0,0.7,{},2,10,1,4,{},{{9,999}}},{4,0,0.9,{},2,10,1,4,{},{{22,999}}},{4,0,1.5,{},3,10,1,4,{14},{{11,999}}},{4,0,1.5,{},3,10,1,4,{15},{{12,999}}},{4,0,1,{},3,10,1,4,{},{{13,999}}},{4,0,0.5,{},4,7,1,4,{},{{14,999}}},{4,0,0.5,{},6,10,1,4,{},{{17,999}}},{4,0,0.4,{},7,10,1,4,{},{{18,999}}},{4,0,0.4,{},1,10,1,4,{},{{19,999}}},{4,0,1,{},1,8,1,4,{13},{{3,999}}},{4,0,0.2,{},1,8,1,4,{},{{4,999}}},{4,0,0.1,{},1,10,1,4,{},{{20,999}}},{4,0,0.1,{},1,10,1,4,{},{{21,999}}},{4,0,2.5,{},3,10,1,4,{17},{{13,999}}},{4,0,2.5,{},2,10,1,4,{13},{{9,999}}},{4,0,0.5,{},5,10,1,4,{13},{{15,999}}},{4,0,0.5,{},5,10,1,4,{15},{{16,999}}},{4,0,0.5,{},5,10,1,4,{14},{{16,999}}},{4,0,1,{},8,10,1,4,{},{{14,999}}},{4,0,0.4,{},7,10,1,4,{17},{{18,999}}},{4,0,1.5,{},1,10,1,4,{19},{{1,999}}},{4,0,0.1,{},1,10,1,4,{},{{1,999}}},{4,0,0.5,{},2,10,1,4,{19},{{22,999}}},{4,0,0.3,{},5,10,1,4,{19},{{14,999}}},{4,0,0.5,{},7,10,1,4,{15},{{29,999}}},{4,0,0.5,{},7,10,1,4,{13},{{29,999}}},{4,0,0.5,{},7,10,1,4,{19},{{29,999}}},{4,0,0.8,{},1,10,1,4,{20},{{1,999}}},{5,0,0.01,{},1,4,1,4,{},{{1,3},{4,1}}},{5,0,0.01,{},5,10,1,4,{},{{4,1},{22,2}}},{5,0,1.5,{},1,2,1,4,{},{{4,1},{1,3}}},{5,0,1,{},2,3,1,4,{},{{22,1}}},{5,0,0.6,{},3,4,1,4,{},{{9,2}}},{5,0,1.3,{},3,5,1,4,{},{{4,1},{1,5}}},{5,0,1,{},3,4,1,4,{},{{13,1}}},{5,0,1,{},4,7,1,4,{},{{22,2}}},{5,0,0.7,{},5,10,1,4,{},{{9,3}}},{5,0,0.9,{},5,10,1,4,{},{{13,1}}},{5,0,0.6,{},5,7,1,4,{},{{14,1}}},{5,0,0.6,{},6,10,1,4,{},{{17,1}}},{5,0,1,{},6,10,1,4,{},{{1,6}}},{5,0,1,{},8,10,1,4,{},{{22,3}}},{5,0,2,{},3,5,1,4,{13},{{9,2},{1,2}}},{5,0,2,{},6,10,1,4,{13},{{9,4},{1,2}}},{5,0,3,{},3,5,1,4,{17},{{13,1},{1,2}}},{5,0,2.5,{},6,10,1,4,{17},{{13,1},{1,3}}},{5,0,0.7,{},6,10,1,4,{17},{{17,1}}},{5,0,3,{},2,3,1,4,{15},{{22,1},{1,2}}},{5,0,3,{},2,3,1,4,{14},{{22,1},{1,2}}},{5,0,3,{},4,6,1,4,{15},{{22,2},{1,2}}},{5,0,3,{},4,6,1,4,{14},{{22,2},{1,2}}},{5,0,3,{},7,10,1,4,{15},{{22,3},{1,2}}},{5,0,3,{},7,10,1,4,{14},{{22,3},{1,2}}},{5,0,0.5,{},5,10,1,4,{15},{{16,1}}},{5,0,0.5,{},5,10,1,4,{14},{{16,1}}},{5,0,0.5,{},5,10,1,4,{13},{{15,1}}},{5,0,0.8,{},8,10,1,4,{},{{14,1}}},{5,0,0.2,{},7,7,2,4,{},{{18,1}}},{5,0,0.3,{},8,10,1,4,{},{{18,1}}},{5,0,0.2,{},7,10,2,4,{17},{{18,1}}},{5,0,1.2,{},5,10,1,4,{19},{{1,6}}},{5,0,0.7,{},2,4,1,4,{19},{{1,3}}},{5,0,1,{},1,4,1,4,{22},{{26,1}}},{5,0,1,{},4,6,1,4,{22},{{26,1},{1,2},{22,1}}},{5,0,1,{},7,10,1,4,{22},{{26,2},{22,2}}},{5,0,1,{},1,4,1,4,{22},{{27,2},{1,3}}},{5,0,1,{},5,10,1,4,{22},{{1,4},{27,3}}},{5,0,1,{},4,10,1,4,{19},{{22,3}}},{5,0,0.5,{},5,10,1,4,{19},{{14,1}}},{5,0,0.4,{},6,10,1,4,{15},{{29,1}}},{5,0,0.3,{},6,10,1,4,{13},{{29,1}}},{5,0,0.3,{},6,10,1,4,{19},{{29,1}}},{5,0,1.1,{},3,10,1,4,{20},{{1,5},{13,1},{22,1}}},{5,0,1.1,{},1,10,1,4,{20},{{13,1},{1,4}}},{5,0,1,{},6,10,2,4,{20},{{18,1}}},{5,0,1.1,{},1,10,1,4,{20},{{13,2},{1,3},{22,2}}},{5,0,1.1,{},2,10,1,4,{20},{{1,2},{8,1},{13,1},{13,1}}},{5,0,1.4,{},8,10,1,4,{20},{{1,2},{11,2},{13,2}}},{6,0,1,{},5,6,1,4,{},{{23,1}}},{6,0,1,{},6,7,1,4,{},{{23,2}}},{6,0,1,{},8,9,1,4,{},{{23,3}}},{6,0,1,{},10,10,1,4,{},{{23,4}}}},
+groups={{2,1,1,{},1,2,1,4,{},{{1,4},{4,1}}},{2,1,3,{},6,8,1,4,{15},{{4,1},{22,4},{1,7}}},{2,1,3,{},6,8,1,4,{14},{{4,1},{22,4},{1,7}}},{2,1,1,{},1,2,1,4,{},{{1,8},{4,1}}},{2,1,3,{},3,5,1,4,{15},{{4,1},{1,7},{22,2}}},{2,1,3,{},3,5,1,4,{14},{{4,1},{1,7},{22,2}}},{2,1,1,{},2,2,1,4,{},{{1,3},{22,1},{4,1}}},{2,1,2,{},6,10,1,4,{17},{{4,1},{13,3},{1,6}}},{2,1,0.7,{},2,3,1,4,{},{{4,1},{9,2}}},{2,1,3,{},3,5,1,4,{17},{{4,1},{13,3},{1,3}}},{2,1,1,{},3,4,1,4,{},{{4,1},{1,6}}},{2,1,2,{},5,7,1,4,{13},{{4,1},{9,5},{7,4}}},{2,1,1,{},3,3,1,4,{},{{22,1},{4,1},{1,5}}},{2,1,2,{},2,4,1,4,{13},{{4,1},{9,3},{1,2}}},{2,1,1,{},3,7,1,4,{},{{4,1},{1,12}}},{2,1,1,{},8,10,1,4,{},{{4,1},{22,5},{1,2}}},{2,1,1,{},3,4,1,4,{},{{4,1},{1,4},{13,2}}},{2,1,0.8,{},7,10,1,4,{},{{4,1},{22,4},{14,1}}},{2,1,0.7,{},3,4,1,4,{},{{4,1},{9,3},{3,2}}},{2,1,0.7,{},5,7,1,4,{},{{4,1},{9,3},{3,4},{22,1}}},{2,1,0.5,{},4,6,1,4,{},{{4,1},{14,1},{1,4}}},{2,1,0.6,{},5,7,1,4,{},{{4,1},{1,6},{13,2},{22,1}}},{2,1,0.6,{},5,7,1,4,{},{{4,1},{1,3},{22,2},{13,1}}},{2,1,0.5,{},5,7,1,4,{15},{{4,1},{16,1},{1,4}}},{2,1,0.5,{},5,7,1,4,{14},{{4,1},{16,1},{1,4}}},{2,1,0.5,{},5,7,1,4,{13},{{4,1},{1,4},{15,1}}},{2,1,1,{},5,10,1,4,{17},{{17,1}}},{2,1,0.8,{},7,10,1,4,{13},{{9,4},{15,2},{4,1},{1,3}}},{2,1,0.7,{},8,10,1,4,{15},{{16,2},{22,4},{4,1},{1,2}}},{2,1,0.7,{},8,10,1,4,{14},{{16,1},{22,5},{4,1},{1,2}}},{2,1,0.8,{},8,10,1,4,{},{{4,1},{1,2},{22,4},{13,1}}},{2,1,1,{},1,3,1,4,{22},{{27,4},{4,1}}},{2,1,1,{},4,7,1,4,{22},{{27,4},{4,1},{26,2}}},{2,1,1,{},8,10,1,4,{22},{{27,4},{4,1},{26,3},{14,2}}},{2,1,0.8,{},6,10,1,4,{13},{{29,1},{4,1},{22,1},{1,3},{9,3}}},{2,1,0.7,{},6,10,1,4,{19},{{29,1},{4,1},{22,3},{1,3}}},{2,1,1.3,{},6,10,1,4,{15},{{29,1},{4,1},{22,3},{1,3}}},{2,1,1,{},3,10,1,4,{20},{{1,4},{22,2},{13,1}}},{2,1,1.4,{},6,10,1,4,{20},{{1,6},{22,3},{13,2}}},{2,1,1.6,{},1,10,1,4,{20},{{1,6},{13,1}}},{2,1,1.2,{},6,10,2,4,{20},{{18,1}}},{2,1,1.2,{},1,10,1,4,{20},{{13,1},{13,1},{13,1},{1,5}}},{2,1,1.2,{},1,10,1,4,{20},{{13,1},{13,1},{1,6}}},{2,1,1,{},6,10,1,4,{20},{{18,1}}},{2,5,1.5,{},1,10,1,4,{20},{{30,3},{13,1}}},{2,5,2,{},1,10,1,4,{20},{{30,3},{13,1}}},{2,5,2,{},5,10,1,4,{20},{{30,4},{13,1}}},{2,5,2,{},7,10,1,4,{20},{{30,4},{13,1}}},{4,0,1.4,{},1,8,1,4,{},{{1,999}}},{4,0,1,{},2,10,1,4,{14},{{6,999}}},{4,0,2,{},2,10,1,4,{13},{{7,999}}},{4,0,1,{},2,10,1,4,{15},{{8,999}}},{4,0,0.7,{},2,10,1,4,{},{{9,999}}},{4,0,0.9,{},2,10,1,4,{},{{22,999}}},{4,0,1.5,{},3,10,1,4,{14},{{11,999}}},{4,0,1.5,{},3,10,1,4,{15},{{12,999}}},{4,0,1,{},3,10,1,4,{},{{13,999}}},{4,0,0.5,{},4,7,1,4,{},{{14,999}}},{4,0,0.5,{},6,10,1,4,{},{{17,999}}},{4,0,0.4,{},7,10,1,4,{},{{18,999}}},{4,0,0.4,{},1,10,1,4,{},{{19,999}}},{4,0,1,{},1,8,1,4,{13},{{3,999}}},{4,0,0.2,{},1,8,1,4,{},{{4,999}}},{4,0,0.1,{},1,10,1,4,{},{{20,999}}},{4,0,0.1,{},1,10,1,4,{},{{21,999}}},{4,0,2.5,{},3,10,1,4,{17},{{13,999}}},{4,0,2.5,{},2,10,1,4,{13},{{9,999}}},{4,0,0.5,{},5,10,1,4,{13},{{15,999}}},{4,0,0.5,{},5,10,1,4,{15},{{16,999}}},{4,0,0.5,{},5,10,1,4,{14},{{16,999}}},{4,0,1,{},8,10,1,4,{},{{14,999}}},{4,0,0.4,{},7,10,1,4,{17},{{18,999}}},{4,0,1.5,{},1,10,1,4,{19},{{1,999}}},{4,0,0.1,{},1,10,1,4,{},{{1,999}}},{4,0,0.5,{},2,10,1,4,{19},{{22,999}}},{4,0,0.3,{},5,10,1,4,{19},{{14,999}}},{4,0,0.5,{},7,10,1,4,{15},{{29,999}}},{4,0,0.5,{},7,10,1,4,{13},{{29,999}}},{4,0,0.5,{},7,10,1,4,{19},{{29,999}}},{4,0,0.8,{},1,10,1,4,{20},{{1,999}}},{5,0,0.01,{},1,4,1,4,{},{{1,3},{4,1}}},{5,0,0.01,{},5,10,1,4,{},{{4,1},{22,2}}},{5,0,1.5,{},1,2,1,4,{},{{4,1},{1,3}}},{5,0,1,{},2,3,1,4,{},{{22,1}}},{5,0,0.6,{},3,4,1,4,{},{{9,2}}},{5,0,1.3,{},3,5,1,4,{},{{4,1},{1,5}}},{5,0,1,{},3,4,1,4,{},{{13,1}}},{5,0,1,{},4,7,1,4,{},{{22,2}}},{5,0,0.7,{},5,10,1,4,{},{{9,3}}},{5,0,0.9,{},5,10,1,4,{},{{13,1}}},{5,0,0.6,{},5,7,1,4,{},{{14,1}}},{5,0,0.6,{},6,10,1,4,{},{{17,1}}},{5,0,1,{},6,10,1,4,{},{{1,6}}},{5,0,1,{},8,10,1,4,{},{{22,3}}},{5,0,2,{},3,5,1,4,{13},{{9,2},{1,2}}},{5,0,2,{},6,10,1,4,{13},{{9,4},{1,2}}},{5,0,3,{},3,5,1,4,{17},{{13,1},{1,2}}},{5,0,2.5,{},6,10,1,4,{17},{{13,1},{1,3}}},{5,0,0.7,{},6,10,1,4,{17},{{17,1}}},{5,0,3,{},2,3,1,4,{15},{{22,1},{1,2}}},{5,0,3,{},2,3,1,4,{14},{{22,1},{1,2}}},{5,0,3,{},4,6,1,4,{15},{{22,2},{1,2}}},{5,0,3,{},4,6,1,4,{14},{{22,2},{1,2}}},{5,0,3,{},7,10,1,4,{15},{{22,3},{1,2}}},{5,0,3,{},7,10,1,4,{14},{{22,3},{1,2}}},{5,0,0.5,{},5,10,1,4,{15},{{16,1}}},{5,0,0.5,{},5,10,1,4,{14},{{16,1}}},{5,0,0.5,{},5,10,1,4,{13},{{15,1}}},{5,0,0.8,{},8,10,1,4,{},{{14,1}}},{5,0,0.2,{},7,7,2,4,{},{{18,1}}},{5,0,0.3,{},8,10,1,4,{},{{18,1}}},{5,0,0.2,{},7,10,2,4,{17},{{18,1}}},{5,0,1.2,{},5,10,1,4,{19},{{1,6}}},{5,0,0.7,{},2,4,1,4,{19},{{1,3}}},{5,0,1,{},1,4,1,4,{22},{{26,1}}},{5,0,1,{},4,6,1,4,{22},{{26,1},{1,2},{22,1}}},{5,0,1,{},7,10,1,4,{22},{{26,2},{22,2}}},{5,0,1,{},1,4,1,4,{22},{{27,2},{1,3}}},{5,0,1,{},5,10,1,4,{22},{{1,4},{27,3}}},{5,0,1,{},4,10,1,4,{19},{{22,3}}},{5,0,0.5,{},5,10,1,4,{19},{{14,1}}},{5,0,0.4,{},6,10,1,4,{15},{{29,1}}},{5,0,0.3,{},6,10,1,4,{13},{{29,1}}},{5,0,0.3,{},6,10,1,4,{19},{{29,1}}},{5,0,1.1,{},3,10,1,4,{20},{{1,5},{13,1},{22,1}}},{5,0,1.1,{},1,10,1,4,{20},{{13,1},{1,4}}},{5,0,1,{},6,10,2,4,{20},{{18,1}}},{5,0,1.1,{},1,10,1,4,{20},{{13,2},{1,3},{22,2}}},{5,0,1.1,{},2,10,1,4,{20},{{1,2},{8,1},{13,1},{13,1}}},{5,0,1.4,{},8,10,1,4,{20},{{1,2},{11,2},{13,2}}},{6,0,1,{},5,6,1,4,{},{{23,1}}},{6,0,1,{},6,7,1,4,{},{{23,2}}},{6,0,1,{},8,9,1,4,{},{{23,3}}},{6,0,1,{},10,10,1,4,{},{{23,4}}},{9,0,1,{},4,6,2,4,{33},{{31,1}}},{9,0,1,{},10,10,3,4,{33},{{31,4}}},{9,0,2,{},8,10,4,4,{33},{{31,3}}},{9,0,1,{},7,10,2,4,{33},{{31,2}}},{9,0,1,{},4,10,1,1,{33},{{31,1}}},{9,0,1,{},9,10,1,1,{33},{{31,2}}}},
 travel={11,21},
 },
 [4]={
@@ -2963,22 +3005,37 @@ return function(modules)
     -- Creates the readers and the panel; raises when the game or its build is
     -- not supported. The build check hashes each module file at most once per
     -- session for every mod on the runtime (BingusRuntime.hashes).
+    local proof_memory,proof_wait,proof_noted
     local function start()
-        local supported,why = runtime_memory.new(runtime).verify_build({exe_sha256=build.exe_sha256,
+        proof_memory = proof_memory or runtime_memory.new(runtime)
+        local supported,why = proof_memory.verify_build({exe_sha256=build.exe_sha256,
             game_sha256=build.game_sha256})
+        if supported == nil then error({proof_waiting=why},0) end
         if not supported then error(why,0) end
         api = create_api()
         game = assert(api.module('game.dll'),'game modules unavailable')
         assert(stingray and stingray.Gui and stingray.World, 'Game GUI unavailable')
         tr = text.new(locales.en,locales.bundled,note)
-        source = mission.new(api,game,resolve)
+        source = mission.new(api,game,resolve,proof_memory.verify_code,note)
         surface = panel.new(stingray)
         view = presentation.new(api,game)
     end
     local function initialize()
         if started then return source ~= nil end
+        if proof_wait then
+            proof_wait = proof_wait-1
+            if proof_wait > 0 then return false end
+        end
         started = true
         local ok,why = pcall(start)
+        if not ok and type(why) == 'table' and why.proof_waiting then
+            started,proof_wait = false,60
+            if not proof_noted then
+                proof_noted = true
+                report('waiting: '..tostring(why.proof_waiting)..'; checking again every 60 updates')
+            end
+            return false
+        end
         if not ok then
             source = nil
             refuse(why)
@@ -3097,6 +3154,11 @@ return function(modules)
         elapsed = 0
         local snapshot = source:sample(screen,sampled)
         state.reads = state.reads+1
+        -- A code value the forecast reads through differs: nothing to show.
+        if source.off then
+            refuse(source.off)
+            return false
+        end
         if source:screen() ~= screen then
             hide('hidden')
             return false
@@ -3422,9 +3484,9 @@ function M.new(api,game)
     -- Fills box (a new table when none is given) or returns nil.
     function self:sample(screen,box)
         if screen ~= 'map' and screen ~= 'briefing' then return nil end
-        local manager = pointer(game+0x2CE2040)
-        local registry = screen == 'map' and 25464 or 25512
-        local kind = screen == 'map' and 228 or 231
+        local manager = pointer(game+0x2EC52A0)
+        local registry = screen == 'map' and 26064 or 26112
+        local kind = screen == 'map' and 229 or 232
         -- These event registries have one inline subscriber. A zero count can
         -- leave a stale pointer behind, so never inspect it without the count.
         local entry = read(manager+registry,24)
@@ -3436,9 +3498,9 @@ function M.new(api,game)
         if not frame(owner,screen,box) then return nil end
         -- The active locale's body face and its normal material. The native
         -- font initializer at 0xf553c0 populates these same rendering tables.
-        box.font = font_hash(game+0x312D998)
-        box.material = material_hash(pointer(game+0x3180C08)+24)
-        box.atlas = atlas_hash(game+0x312E618)
+        box.font = font_hash(game+0x33121E8)
+        box.material = material_hash(pointer(game+0x33611E8)+24)
+        box.atlas = atlas_hash(game+0x3312E68)
         box.screen = screen
         -- No guessed coordinates if the native panel is absent or mid-layout.
         return box
@@ -3880,4 +3942,4 @@ return {
 }
 
 end)()
-install({create_api=create_api,mission=mission,resolve=resolve,roster=roster,roster_data=roster_data,model=model,panel=panel,presentation=presentation,text=text,locales=locales,runtime=runtime,runtime_memory=runtime_memory,build={revision='v4.1.1-le.1',game_sha256='08B756F535CDB9BDD1B4953FBA53C3DFACD25730A155EA6593E5DE63211ACF5F',exe_sha256='B434F6F326B7759978265F5863EF72E3C5EDD4AA5315CC1EF4B640D204EAE0BB'}})
+install({create_api=create_api,mission=mission,resolve=resolve,roster=roster,roster_data=roster_data,model=model,panel=panel,presentation=presentation,text=text,locales=locales,runtime=runtime,runtime_memory=runtime_memory,build={revision='v4.1.3-le.1',game_sha256='CFFB44CBDD24C1EA0681EB81337EA5C15A9DBC19523A5E6711E9ACE3DB2CA46F',exe_sha256='C9F27F28B4BBCD856819930B4EB4DB47B7E4CC812532E8E1D81264D3EB5C24B6'}})

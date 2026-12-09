@@ -2,15 +2,15 @@
 -- gameplay update/activation: those dispatch emotes rather than stratagems.
 local function emote_wheel(b,scope,input)
     local ffi=require('ffi')
-    local ctor=b.fn('void (*)(uintptr_t, uintptr_t, uint32_t, uint32_t, uint8_t)',0x16aa940)
-    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x12e4430)
-    local finish=b.fn('void (*)(uintptr_t)',0x12e4130)
-    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x12e4e20)
-    local opacity=b.fn('void (*)(uintptr_t, float)',0x12e0940)
-    local rotation=b.fn('void (*)(uintptr_t, float)',0x12e0d60)
-    local label=b.fn('void (*)(uintptr_t, uint32_t)',0x12d9590)
-    local timer_label=b.fn('void (*)(uintptr_t, uint32_t)',0x12d3e00)
-    local timer_number=b.fn('void (*)(uintptr_t, uint32_t, int32_t, uint32_t)',0x12d4840)
+    local ctor=b.fn('void (*)(uintptr_t, uintptr_t, uint32_t, uint32_t, uint8_t)',0x18668d0)
+    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x146f6e0)
+    local finish=b.fn('void (*)(uintptr_t)',0x146f3e0)
+    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x14700d0)
+    local opacity=b.fn('void (*)(uintptr_t, float)',0x146bbf0)
+    local rotation=b.fn('void (*)(uintptr_t, float)',0x146c010)
+    local label=b.fn('void (*)(uintptr_t, uint32_t)',0x14648c0)
+    local timer_label=b.fn('void (*)(uintptr_t, uint32_t)',0x145f140)
+    local timer_number=b.fn('void (*)(uintptr_t, uint32_t, int32_t, uint32_t)',0x145fb80)
     local storage,address,identity,parent,signature
     local retired,content={},{}
     local previous={}
@@ -68,9 +68,9 @@ local function emote_wheel(b,scope,input)
                 ffi.fill(ffi.cast('void *',address+0x1d00),16,165)
                 identity,parent=snapshot.identity,snapshot.list
                 checkpoint('shared wheel constructor enter')
-                -- Mode 1 has the SAME eight-sector resources/rotation as emote
-                -- mode 2, but initializes static icons instead of reading loadout.
-                ctor(address,0,0x226,1,0)
+                -- Mode 2 (mode 1 before build 26926980) has the SAME eight-sector resources/rotation
+                -- as emote mode 3 (was 2), but initializes static icons instead of reading loadout.
+                ctor(address,0,0x226,2,0)
                 checkpoint('shared wheel constructor returned')
                 bounds()
                 assert(b.pointer(address+0xf8)==resource,'Wheel resource context mismatch')

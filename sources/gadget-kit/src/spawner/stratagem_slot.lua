@@ -5,10 +5,14 @@
 -- item first has its package made resident through the support path; without it the game later
 -- fetches the item's animations, gets null and crashes (exe 0x55CC2E).
 local M = {}
-local NET, LOCAL_PEER = 0x2E38228, 0xB398            -- local peer id
-local MISSION, PEERS, PEER = 0x2E38188, 0x2D800, 0x16C0  -- mission peer records
+local NET, LOCAL_PEER = 0x301C190, 0xB398            -- local peer id
+local MISSION, PEERS, PEER = 0x301C0E8, 0x2ED00, 0x1768  -- mission peer records
 local PAYLOAD, LIST, STRIDE, COUNT, MAX = 0x38, 0x188, 0x30, 0x788, 32
 local MARKER = 0x0EADDD1A                            -- mission-entry marker seen on every entry
+-- Stratagem definitions by kind ({kind, id, ...}). 8.0.0 inserted stratagems and shifted the kinds (Hover Pack 57 ->
+-- 60, 57 became Gas Mortar Sentry), so before appending, the live definition at the row's kind must carry the row's
+-- stable id: a stale kind refuses instead of adding another stratagem.
+local DEFINITIONS = 0x3367E90
 
 local function word(s, o) o = o or 0; local a, b, c, d = s:byte(o + 1, o + 4); return a + b * 256 + c * 65536 + d * 16777216 end
 local function le(v, n) local t = {}; for i = 1, n do t[i] = string.char(v % 256); v = math.floor(v / 256) end; return table.concat(t) end
@@ -83,6 +87,12 @@ function M.new(options)
             job.mission, job.token = l.mission, l.token
             if self.added and self.added.mission == l.mission and self.added.token == l.token then
                 self.pending = nil; return 'The fifth slot was already added this mission'
+            end
+            local def = p(assert(io.module('game.dll'), 'game.dll unavailable') + DEFINITIONS + job.row.kind * 8)
+            if u(def) ~= job.row.kind or (job.row.id and u(def + 4) ~= job.row.id) then
+                self.pending = nil
+                return ('%s: stratagem kind %d holds id %d on this game build, not %s; not added'):format(
+                    job.row.name, job.row.kind, u(def + 4), tostring(job.row.id))
             end
             for i = 0, l.count - 1 do
                 if u(l.payload + LIST + i * STRIDE) == job.row.kind then self.pending = nil; return job.row.name .. ' is already available' end

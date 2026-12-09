@@ -2,7 +2,7 @@ local CATALOG=mod.require('src/stratagems.lua')
 -- IDs are native stratagem kinds, never menu slots, names or direction codes.
 local function stratagem_blacklist(values)
     local excluded={}
-    if values.hide_sos==true then excluded[149]=true end
+    if values.hide_sos==true then excluded[163]=true end
     for i=1,8 do
         local kind=values['blacklist_kind_'..i]
         if type(kind)=='number' and kind%1==0 and kind>=1 and kind<=CATALOG.max_kind then excluded[kind]=true end

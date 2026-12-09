@@ -1,60 +1,60 @@
 {
-  "image_size": "0x29fe000",
-  "timestamp": "0x6af2d5e6",
+  "image_size": "0x2a07000",
+  "timestamp": "0x6b06e80f",
   "machine": "0x8664",
-  "unit_api_table_rva": "0x28703e0",
+  "unit_api_table_rva": "0x28796f0",
   "curve_slot": "0x430",
-  "curve_entry_rva": "0x1f83b0",
+  "curve_entry_rva": "0x1f8250",
   "native_calls_performed": false,
   "witnesses": [
     {
       "rva": "0x3f24ba",
       "hex": "488d15dfd9320141b819000000",
       "meaning": "Lua registration name",
-      "note": "older build's bytes; informational on 26568081 (not checked by the runtime)"
+      "note": "older build's bytes; informational on 26926980 (not checked by the runtime)"
     },
     {
       "rva": "0x3f250a",
       "hex": "488d0d7f140000",
       "meaning": "Lua closure entry",
-      "note": "older build's bytes; informational on 26568081 (not checked by the runtime)"
+      "note": "older build's bytes; informational on 26926980 (not checked by the runtime)"
     },
     {
       "rva": "0x3f3990",
       "hex": "488bd1e928faffff",
       "meaning": "Lua wrapper thunk",
-      "note": "older build's bytes; informational on 26568081 (not checked by the runtime)"
+      "note": "older build's bytes; informational on 26926980 (not checked by the runtime)"
     },
     {
       "rva": "0x3f3414",
       "hex": "c1eb02",
       "meaning": "decode UnitRef with shr 2",
-      "note": "older build's bytes; informational on 26568081 (not checked by the runtime)"
+      "note": "older build's bytes; informational on 26926980 (not checked by the runtime)"
     },
     {
       "rva": "0x3f3491",
       "hex": "e85a1d22004c8bf049c1ee20",
       "meaning": "name hash upper 32 bits",
-      "note": "older build's bytes; informational on 26568081 (not checked by the runtime)"
+      "note": "older build's bytes; informational on 26926980 (not checked by the runtime)"
     },
     {
-      "rva": "0x1f83b0",
-      "hex": "48895c240848896c24104889742418574883ec20418bf9418be88bf2e8ff82ea",
+      "rva": "0x1f8250",
+      "hex": "48895c240848896c24104889742418574883ec20418bf9418be88bf2e8df83ea",
       "meaning": "C API function prologue"
     },
     {
-      "rva": "0x1f841e",
-      "hex": "488d8848010000490fafd1e8d27d3000",
+      "rva": "0x1f82be",
+      "hex": "488d8848010000490fafd1e8129c3000",
       "meaning": "curve lookup and helper"
     },
     {
-      "rva": "0x1f843a",
+      "rva": "0x1f82da",
       "hex": "84c0488b7424400f95c18bc14883c4205fc3",
       "meaning": "boolean return"
     }
   ],
-  "function_hex": "48895c240848896c24104889742418574883ec20418bf9418be88bf2e8ff82eaff488bc8488bd84c8b1041ff92a80100004c8b13488bcb41ff92a801000049b995e9d15b93a7a4c6448bc74d0fafc18bd648c1e220498bc848c1e92f480bd54933c84c8b442450490fafc94833d1488d8848010000490fafd1e8d27d3000488b5c243033c9488b6c243884c0488b7424400f95c18bc14883c4205fc3",
-  "function_sha256": "af5c528d3bdcad36e22bdca6cf0e8f865ea6bf799b17b24179dded165b73fcb8",
+  "function_hex": "48895c240848896c24104889742418574883ec20418bf9418be88bf2e8df83eaff488bc8488bd84c8b1041ff92a80100004c8b13488bcb41ff92a801000049b995e9d15b93a7a4c6448bc74d0fafc18bd648c1e220498bc848c1e92f480bd54933c84c8b442450490fafc94833d1488d8848010000490fafd1e8129c3000488b5c243033c9488b6c243884c0488b7424400f95c18bc14883c4205fc3",
+  "function_sha256": "6afc66433dfe71eda6aeaeb1b41ae7a96e7b35f7a2091752dd8523d94203ebe2",
   "signature": "int(uint32_t unit, uint32_t object_id32, uint32_t parameter_id32, uint32_t float_index, float *out_value)",
-  "port_note": "26568081: curve function moved +0xc0 with an identical masked body; slot table 0x2870810 unchanged"
+  "port_note": "26926980: curve function moved -0x160 with an identical masked body; slot table 0x2870810 unchanged"
 }

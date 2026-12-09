@@ -19,15 +19,18 @@ function DBFMCM.register(s)
  DBFMCM.mods[s.id]={handle=h,pages=s.pages,controls=controls}
  return h
 end
-local menu=M.new(c);assert(menu:update(0))
+local vent={};function vent:set_enabled(v)self.enabled=v;return true end
+local menu=M.new(c,nil,nil,nil,nil,vent);assert(menu:update(0))
 assert(spec.pages[1].name=='Unlocks' and spec.pages[2].name=='Gameplay')
 assert(spec.pages[3].id=='first_person')
 for _,control in ipairs(spec.pages[3].controls)do assert(control.type=='text')end
-local ids={instant_extract=true,passive_ai=true,freeze_timer=true,freeze_health=true,no_reload=true,freeze_ammo=true}
+local ids={instant_extract=true,passive_ai=true,freeze_timer=true,freeze_health=true,no_reload=true,freeze_ammo=true,rapid_vent=true}
 for _,control in ipairs(spec.pages[2].controls)do if control.type=='toggle'then assert(ids[control.id]);ids[control.id]=nil end end
 assert(next(ids)==nil)
 for _,key in ipairs({'instant_extract','passive_ai','freeze_timer','freeze_health','no_reload','freeze_ammo'})do assert(values[key]==false);values[key]=true end
+assert(vent.enabled==false);values.rapid_vent=true
 assert(menu:update(0.3));assert(not c.enabled)
+assert(vent.enabled==true and c.freezes.rapid_vent==nil and c.categories.rapid_vent==nil,'Rapid Vent has its own module')
 for _,key in ipairs({'instant_extract','passive_ai','freeze_timer','freeze_health','no_reload','freeze_ammo'})do assert(c.freezes[key]==true and c.categories[key]==nil)end
 values.no_reload=false;assert(menu:update(0.3));assert(not c.freezes.no_reload and c.freezes.freeze_ammo)
 menu:refresh_status();local status;for _,control in ipairs(spec.pages[2].controls)do if control.id=='gameplay_status'then status=control.label end end;assert(status=='Status: Fixture')

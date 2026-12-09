@@ -1,30 +1,30 @@
 {
-  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
-  "newer_capture": "/home/goose/Projects/Linux HD2 Mods/builds/26568081/runtime/images/exe-26568081.bin",
-  "newer_capture_sha256": "1932b56a7670a62ab1dd432dc05ca5dbcfd12e7fa49637068b16512ea75602a7",
+  "capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
+  "newer_capture": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/runtime/images/exe-26926980.bin",
+  "newer_capture_sha256": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
   "functions": {
     "caller": {
-      "start": "0x5eb340",
-      "end": "0x5eb566",
-      "sha256": "09dbcf19a23f3c698cd93fdf96264800f9de2ad54cb4dae3da52c88025fefb93",
+      "start": "0x5ed600",
+      "end": "0x5ed826",
+      "sha256": "584e5fb8016a3f88ce437505272bf2b7a10fadefe58aa32afe11aef542618ea6",
       "size": 550
     },
     "forward": {
-      "start": "0x6cd170",
-      "end": "0x6cd17c",
-      "sha256": "a5039f928a7968e52d258f2999657665b73cdb8ca33ff29564c92c6b04b60d44",
+      "start": "0x6d0010",
+      "end": "0x6d001c",
+      "sha256": "67123256b732d62c6dcd6256971bdc3d897dfc313e7200b497cc38a95b37ec18",
       "size": 12
     },
     "settings": {
-      "start": "0x174dab0",
-      "end": "0x174dac0",
+      "start": "0x1756290",
+      "end": "0x17562a0",
       "sha256": "3a7be3a2d3dba3cff7199c67df03d056fdf5034d2a7044a4c0cb20ae54176303",
       "size": 16
     },
     "maximum": {
-      "start": "0x174d74c",
-      "end": "0x174d750",
+      "start": "0x1755f24",
+      "end": "0x1755f28",
       "sha256": "80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593",
       "size": 4
     }
@@ -37,12 +37,12 @@
     "min_ms": 0.0,
     "max_ms": 10.0
   },
-  "wrapper": "0x6cd170 adds 0x100148 to native environment and tail-calls 0x5eb340",
+  "wrapper": "0x6d0010 adds 0x100148 to native environment and tail-calls 0x5ed600",
   "history": "peak/previous_peak at +8/+12, floor/previous_floor at +16/+20; cycle saves current then resets peak=0,floor=INT_MAX",
   "growth": "max(current_peak,previous_peak)/min(current_floor,previous_floor)-1; zero floor selects ratio zero",
   "budget": "excess=growth-start; full collection when excess>full_growth; interpolate min/max using excess/growth_range and clamp; retain pre-full excess",
   "loop": "at least one step; stop only when counter>deadline, not equal; at most 5000 steps; rotate history on every completed cycle",
-  "native_time": "QueryPerformanceFrequency IAT 0x148d348; QueryPerformanceCounter IAT 0x148d370; float milliseconds/frequency arithmetic",
+  "native_time": "QueryPerformanceFrequency IAT 0x1495348; QueryPerformanceCounter IAT 0x1495370; float milliseconds/frequency arithmetic",
   "native_vm": "totalbytes +0x78, estimate +0x80, threshold +0x70, state +0x21 at PUC global; exit threshold UINT64_MAX-2 disables automatic GC",
   "replacement_vm": "pinned source headers read own VM estimates; lua_gc public STEP/COLLECT/STOP; defaults pause=200, stepmul=20 from constructor",
   "remaining": "early loader, native settings/profiler wiring and finalizer/TLS behavior; collector step granularity is runtime-specific; no live-game or native Windows acceptance"

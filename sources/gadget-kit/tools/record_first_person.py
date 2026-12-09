@@ -3,7 +3,7 @@ Usage: record_first_person.py <output folder> <kit folder> <seconds>. Writes rec
 import subprocess,time,sys,re
 from pathlib import Path
 S=Path(sys.argv[1]);KIT=sys.argv[2];DUR=float(sys.argv[3])
-FIELDS=['frame','time','enabled','camera_kind','ads','phase','transition_epoch','transition_progress','view_expected','view_visible','camera_blend','pose_blend','fov_native','fov_applied','placement_x','placement_y','placement_z','placement_yaw','placement_pitch','placement_roll','motion_x','motion_y','motion_z','weapon','request','recovering','cleanup_pending','foreign','editor','camera_epoch','fov_epoch','pose_epoch','control_mask','control_guard','safe','aiming','weapon_ready','action','softened','head_calls','camera_gate','head_phase','snapshot_reason','entry_block','reason']
+FIELDS=['frame','time','enabled','camera_kind','ads','phase','transition_epoch','transition_progress','view_expected','view_visible','camera_blend','pose_blend','fov_native','fov_applied','placement_x','placement_y','placement_z','placement_yaw','placement_pitch','placement_roll','motion_x','motion_y','motion_z','weapon','request','recovering','cleanup_pending','foreign','editor','camera_epoch','fov_epoch','pose_epoch','control_mask','control_guard','safe','aiming','weapon_ready','action','softened','head_calls','camera_gate','head_phase','cam_x','cam_y','cam_z','cam_fx','cam_fy','cam_fz','head_distance','vm_lx','vm_ly','vm_lz','vm_cx','vm_cy','vm_cz','gun_cx','gun_cy','gun_cz','gun_turn','snapshot_reason','entry_block','reason']
 LUA='''local api=rawget(_G,'NativeADSCameraTest')
 if not api then out('X noapi');return end
 local d=api.diagnostics();local f=d.frames;local since=%d

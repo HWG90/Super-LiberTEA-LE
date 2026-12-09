@@ -34,6 +34,16 @@ local function advance_all(advance,job,now)
     until done or not job.instant
     return done,message
 end
+-- The equipped four of a mission payload (kinds in payload order): every entry
+-- whose kind is not a shared mission-table kind, exactly four of them.
+local function equipped_slots(kinds,shared)
+    local equipped={}
+    for _,kind in ipairs(kinds) do
+        if not shared[kind] then equipped[#equipped+1]=kind end
+    end
+    assert(#equipped==4,'Equipped stratagem slots unavailable ('..#equipped..' loadout entries of '..#kinds..')')
+    return equipped
+end
 local function input_backend(b)
     local base=b.base
     local ffi=require('ffi')
@@ -118,76 +128,76 @@ local function input_backend(b)
         error('Local ownership mapping unavailable')
     end
     local function context(activation,allow_closed)
-        local state=ptr(base+0x2ce1508)
-        assert(num(state+0xac29c)==4,'Not in gameplay')
-        local hud=ptr(base+0x2e28788)
+        local state=ptr(base+0x2ec4730)
+        assert(num(state+0xae30c)==4,'Not in gameplay')
+        local hud=ptr(base+0x300bdd0)
         assert(b.valid(hud),'HUD hierarchy changed')
-        local hud_open=read(hud+0x394c80+0x38769,1)=='\1'
+        local hud_open=read(hud+0x3e6328+0x38769,1)=='\1'
         assert(allow_closed or hud_open,'Keep the stratagem menu open')
-        local pm=ptr(base+0x2ce1618)
+        local pm=ptr(base+0x2ec4898)
         assert(num(pm+0x88)>0,'No local player')
         local network=num(pm+0x3a8)
         assert(network<0x7fff,'Local network index unavailable')
-        local registry=ptr(base+0x2ce41b8)
-        local key=num(registry+0xf349e8+24*lookup(registry,0xf24990,network,65536))
-        local manager=ptr(base+0x2ce1ee0)
+        local registry=ptr(base+0x2ec7478)
+        local key=num(registry+0xf998e0+24*lookup(registry,0xf89888,network,65536))
+        local manager=ptr(base+0x2ec5180)
         local count=num(manager+0x70)
         assert(count>0 and count<=8,'Invalid avatar count')
         local index=lookup(manager,0xf8,key,count)
         local unit=ptr(manager+0x110+8*index)
         assert(num(unit+8)==key,'Avatar identity mismatch')
-        local avatar=manager+0x53d8b0+index*0x1240
-        local component=avatar+0x8d0
+        local avatar=manager+0x53d8b0+index*0x1278
+        local component=avatar+0x8e8
         assert(num(component+0x28)==key,'Input owner mismatch')
         -- Same menu-active bit tested by A8E780; HUD visibility alone is insufficient.
-        local menu_active=math.floor(num(avatar+0xfe0)/512)%2==1
+        local menu_active=math.floor(num(avatar+0x1018)/1024)%2==1
         assert(allow_closed or menu_active,'Native input menu is inactive')
-        local player_context=num(avatar+0x1114)
+        local player_context=num(avatar+0x114c)
         -- The matching routine dereferences the corresponding mission payload.
         -- Verify that its context-to-peer resolution maps to this session first.
         local player_index=lookup(pm,0xd0,player_context,32)
         local peer=read(pm+0x2c8+player_index*0x38,8)
-        local session=ptr(base+0x2e38228)
+        local session=ptr(base+0x301c190)
         assert(peer==read(session+0xb398,8) and peer~=string.rep('\0',8),'Local peer mismatch')
-        local mission=ptr(base+0x2e38188)
-        local peers=num(mission+0x2d800)
+        local mission=ptr(base+0x301c0e8)
+        local peers=num(mission+0x2ed00)
         assert(peers<=32,'Invalid mission peer count')
         local payload
         for i=0,peers-1 do
-            if read(mission+i*0x16c0,8)==peer then
-                assert(not payload,'Ambiguous local payload'); payload=mission+i*0x16c0+0x38
+            if read(mission+i*0x1768,8)==peer then
+                assert(not payload,'Ambiguous local payload'); payload=mission+i*0x1768+0x38
             end
         end
         assert(payload,'Local mission payload unavailable')
         return {component=component,actions=manager+index*0xa7aec+0x4118,input_owner=manager+index*0xa7aec+0x150,
             key=key,payload=payload,context=player_context,identity=manager..':'..key,
-            hud=hud,hud_open=hud_open,menu_active=menu_active,weapon=avatar+0x420,avatar=avatar}
+            hud=hud,hud_open=hud_open,menu_active=menu_active,weapon=avatar+0x428,avatar=avatar}
     end
     local function code(kind,c)
         -- Match 66DD24/66DD94: affected kinds use a shifted definition.
         -- The seed alone does not imply that this particular kind is affected.
         assert(selectable_kind(kind),'Invalid stratagem kind')
         -- The query itself dereferences the original definition's category.
-        local source_settings=ptr(base+0x2e4a228)
-        local source_info=ptr(base+0x31870e0+kind*8,4)
-        assert(source_info>=source_settings and source_info+400<=source_settings+CATALOG.settings_span
+        local source_settings=ptr(base+0x302e1f8)
+        local source_info=ptr(base+0x3367e90+kind*8,4)
+        assert(source_info>=source_settings and source_info+392<=source_settings+CATALOG.settings_span
             and num(source_info)==kind,'Invalid definition')
-        local positions=ptr(base+0x2ce16b8)
+        local positions=ptr(base+0x2ec4940)
         local position_index=lookup(positions,0x40,c.key,65536)
         read(ptr(positions+0x68)+position_index*0x308+0x2e0,12)
-        local effects=ptr(base+0x2ce1660)
+        local effects=ptr(base+0x2ec48e8)
         local effect=b.scramble_effect(effects,c.key,kind)
         assert(type(effect)=='number' and effect>=0 and effect<=4294967295 and effect%1==0,'Invalid scramble effect')
         if effect~=4294967295 then
-            kind=((kind+num(c.avatar+0x11c0))%4294967296)%CATALOG.scramble_kinds+1
+            kind=((kind+num(c.avatar+0x11f8))%4294967296)%CATALOG.scramble_kinds+1
         end
         assert(selectable_kind(kind),'Invalid stratagem kind')
-        local settings=ptr(base+0x2e4a228)
+        local settings=ptr(base+0x302e1f8)
         -- Packed settings descriptors can be 4 mod 8 (live Maelstrom kind 50).
         -- Keep object-pointer alignment at 8; only this data record accepts 4.
-        local info=ptr(base+0x31870e0+kind*8,4)
-        assert(info>=settings and info+400<=settings+CATALOG.settings_span and num(info)==kind,'Invalid definition')
-        local n=num(info+0x48); local data=ptr(info+0x40,4)
+        local info=ptr(base+0x3367e90+kind*8,4)
+        assert(info>=settings and info+392<=settings+CATALOG.settings_span and num(info)==kind,'Invalid definition')
+        local n=num(info+0x38); local data=ptr(info+0x30,4)
         assert(n>=1 and n<=12,'Invalid code array')
         local external
         if data<settings or data+n*4>settings+CATALOG.settings_span then external=owned_code(data,n) end
@@ -204,10 +214,10 @@ local function input_backend(b)
     -- Presentation fields used by native name/icon routines (66D554/183A1E5).
     local function presentation(kind)
         assert(selectable_kind(kind),'Invalid presentation kind')
-        local settings=ptr(base+0x2e4a228)
-        local info=ptr(base+0x31870e0+kind*8,4)
-        assert(info>=settings and info+400<=settings+CATALOG.settings_span and num(info)==kind,'Invalid presentation definition')
-        return {label=num(info+0x28),texture=read(info+0xb0,8),category=num(info+0xb8)}
+        local settings=ptr(base+0x302e1f8)
+        local info=ptr(base+0x3367e90+kind*8,4)
+        assert(info>=settings and info+392<=settings+CATALOG.settings_span and num(info)==kind,'Invalid presentation definition')
+        return {label=num(info+0x18),texture=read(info+0xa0,8),category=num(info+0xa8)}
     end
     local function idle_actions(c)
         for a=1,4 do assert(read(c.actions+32*a,1)=='\0','Manual direction input detected') end
@@ -240,15 +250,15 @@ local function input_backend(b)
         if not snapshot or (not snapshot.open and not snapshot.dock_rows) then return end
         -- Highlighting only needs the same peer-owned list used by the HUD.
         -- Activation-specific guards belong in begin/advance, not navigation.
-        local peer=read(ptr(base+0x2e38228)+0xb398,8)
+        local peer=read(ptr(base+0x301c190)+0xb398,8)
         assert(peer~=string.rep('\0',8),'Local session unavailable')
-        local mission=ptr(base+0x2e38188)
-        local count=num(mission+0x2d800)
+        local mission=ptr(base+0x301c0e8)
+        local count=num(mission+0x2ed00)
         assert(count<=32,'Invalid mission peer count')
         local payload
         for i=0,count-1 do
-            if read(mission+i*0x16c0,8)==peer then
-                assert(not payload,'Ambiguous local payload');payload=mission+i*0x16c0+0x38
+            if read(mission+i*0x1768,8)==peer then
+                assert(not payload,'Ambiguous local payload');payload=mission+i*0x1768+0x38
             end
         end
         assert(payload,'Local mission payload unavailable')
@@ -316,8 +326,8 @@ local function input_backend(b)
         c.down=down=='\1'
         c.clean=num(c.component)==0 and num(c.component+0x14)==0 and num(c.component+0x2c)==0
         for a=1,4 do if read(c.actions+32*a,1)~='\0' then c.clean=false end end
-        local ui=ptr(base+0x2e38160)
-        c.unobstructed=num(ui+0x429c+20)==0
+        local ui=ptr(base+0x301c0c0)
+        c.unobstructed=num(ui+0x10820)==0
         return c
     end
     local function begin_latched(kind,armed,shortcut)
@@ -335,8 +345,8 @@ local function input_backend(b)
         for i=0,n-1 do if num(c.payload+0x188+i*0x30)==kind then found=true end end
         assert(found,'Released stratagem no longer belongs to the mission')
         code(kind,c)
-        local controls=ptr(base+0x2e38250)
-        local menu_action=read(controls+808+32*(97*5),1)
+        local controls=ptr(base+0x300bd88)
+        local menu_action=read(controls+812+32*(97*5),1)
         assert(menu_action=='\0' or menu_action=='\1','Invalid native controls menu action')
         local lease=native_menu_latch(b).acquire(controls,c.actions)
         local reopened=false
@@ -354,12 +364,12 @@ local function input_backend(b)
             local current=context(true)
             assert(current.identity==c.identity and current.component==c.component,'Release owner changed during reopen')
             assert(num(current.weapon)==c.key,'Weapon input owner mismatch')
-            local requested=num(current.weapon+4)
-            assert(requested>=1 and requested<=7,'Invalid requested weapon slot')
-            if requested~=5 then
+            local requested=num(current.weapon+0x10)
+            assert(requested>=1 and requested<=9,'Invalid requested weapon slot')
+            if requested~=7 then
                 if b.checkpoint then b.checkpoint('release beacon slot request enter') end
                 b.request_stratagem_slot(current.weapon)
-                assert(num(current.weapon+4)==5,'Native beacon slot request rejected')
+                assert(num(current.weapon+0x10)==7,'Native beacon slot request rejected')
                 if b.checkpoint then b.checkpoint('release beacon slot request returned') end
             end
             return out.begin(kind)
@@ -377,13 +387,34 @@ local function input_backend(b)
         return result
     end
     function out.begin_release(kind,armed)return begin_latched(kind,armed,false)end
+    -- 8A6970 appends the shared mission stratagems from the static mission table
+    -- (24 rows of 0x38 bytes, kind at +4, filled when the game loads) through the
+    -- image base in r8; the code is the witness for the table's place and shape.
+    local MISSION_TABLE,MISSION_ROWS,MISSION_ROW=0x2e96340,24,0x38
+    local MISSION_APPEND_RVA,MISSION_APPEND=0x8a69a1,'\076\141\005\088\150\117\255\131\248\024\115\104\072\107\208\056\073\141\128\064\099\233\002\072\003\194\116\088\139\072\004\133\201\116\081\073\139\140\200\144\126\054\003'
+    local function mission_kinds()
+        local code=read(base+MISSION_APPEND_RVA,#MISSION_APPEND)
+        assert(code~=nil,'Mission stratagem code not loaded yet')
+        assert(code==MISSION_APPEND,'Native signature changed: mission_stratagem_append')
+        local kinds={}
+        for i=0,MISSION_ROWS-1 do
+            local kind=num(base+MISSION_TABLE+i*MISSION_ROW+4)
+            if kind~=0 then kinds[kind]=true end
+        end
+        return kinds
+    end
     function out.begin_shortcut(slot)
         assert(type(slot)=='number'and slot%1==0 and slot>=1 and slot<=4,'Invalid equipped slot')
         local c=out.release_state()
-        local n=num(c.payload+0x788);assert(n>=8 and n<=32,'Equipped stratagem slots unavailable')
-        -- Native payload entries 0..3 are the shared mission slots; 4..7
-        -- retain the four equipped slots independently of display sorting.
-        local kind=num(c.payload+0x188+(slot+3)*0x30)
+        local n=num(c.payload+0x788);assert(n>=4 and n<=32,'Equipped stratagem slots unavailable')
+        -- BC68CE fills the payload one source after another in an order decided
+        -- at run time: the mission table's shared stratagems (8A6970) and the
+        -- equipped loadout (12F5BD0, in loadout order) among them. The equipped
+        -- four are therefore the entries whose kind is not a mission-table kind;
+        -- anything other than exactly four of them is refused, never guessed.
+        local kinds={}
+        for i=0,n-1 do kinds[i+1]=num(c.payload+0x188+i*0x30) end
+        local kind=equipped_slots(kinds,mission_kinds())[slot]
         assert(selectable_kind(kind),'Equipped slot is empty')
         return begin_latched(kind,c,true)
     end
@@ -422,4 +453,4 @@ local function input_backend(b)
     return out
 end
 
-return {selectable_kind=selectable_kind,input_interval=input_interval,usage_interval=usage_interval,advance_all=advance_all,input_backend=input_backend}
+return {selectable_kind=selectable_kind,input_interval=input_interval,usage_interval=usage_interval,advance_all=advance_all,input_backend=input_backend,equipped_slots=equipped_slots}
