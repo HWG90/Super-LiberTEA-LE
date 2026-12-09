@@ -1,14 +1,27 @@
--- MCM registration owns preferences; native work stays in the spawner's update.
--- Gadget Kit LE: the full kit's mcm.lua with the Unlocks and Gameplay pages removed.
+-- MCM registration owns preferences; native work stays in controller:update.
+-- Gadget Kit LE (Super LiberTEA - LE): the full kit's mcm.lua (0.5.44-released.10) with the Gameplay page removed
+-- (holds, Passive AI, Instant Extraction, Rapid Vent, Complete all objectives). Unlocks, Spawner, its loadout editor
+-- and First Person are the kit's own.
 local FirstPerson=mod.require('src/first_person.lua')
 local StratagemMenu=mod.require('src/spawner/stratagem_menu.lua')
 local M = {}
 local ID = 'goose_temporary_unlocks'
-function M.new(log, spawner, editor)
+local definitions = {
+    {'enabled', 'Enabled', false, 'Temporarily allow local equipment selection, in your own squad or one you joined. Off restores owned changes.'},
+    {'weapons', 'Weapons', true, 'Unlock local weapons. Firearms the game has in its files but does not offer yet are added to the ship Armory; one the game offers itself is left to the game. Close the Armory to refresh its list.'},
+    {'bodyarmor', 'Armor', true, 'Body armor in the local catalogue.'},
+    {'helmets', 'Helmets', true, 'Helmets in the local catalogue.'},
+    {'capes', 'Capes', true, 'Capes in the local catalogue.'},
+    {'stratagems', 'Stratagems', true, 'Active, selectable stratagems in the local catalogue.'},
+}
+function M.new(controller, log, spawner, editor)
     local self = {provider=nil, handle=nil, stopping=false}
     local elapsed, due, last_problem = 0, true, nil
     log = log or function() end
     local function problem(why)
+        controller:set_enabled(false)
+        controller:set_unreleased(false)
+        controller:stop_freezes()
         why = tostring(why)
         if why ~= last_problem then log('Goose Gadget Kit MCM: ' .. why); last_problem = why end
         return false, why
@@ -31,15 +44,24 @@ function M.new(log, spawner, editor)
     function self:refresh_status()
         local record = registration()
         if not record then return end
+        local label=controller:status()
         local spawn_label=spawner and spawner:status() or ''
         local slot_label=spawner and spawner:stratagem_status() or ''
-        local stamp=spawn_label..slot_label..tostring(self.stopping)
+        local stamp=label..spawn_label..slot_label..tostring(self.stopping)
         if self.status_stamp==stamp and self.status_record==record then return end
         self.status_stamp,self.status_record=stamp,record
         for _, page in ipairs(record.pages or {}) do
             for _, control in ipairs(page.controls or {}) do
+                if control.id == 'runtime_status' then control.label = 'Status: ' .. label end
                 if control.id == 'spawner_status' then control.label = 'Status: ' .. spawn_label end
                 if control.id == 'spawner_stratagem_status' then control.label = 'Status: ' .. slot_label end
+            end
+        end
+        for _, definition in ipairs(definitions) do
+            local control = record.controls and record.controls[definition[1]]
+            if control then
+                control.disabled = self.stopping
+
             end
         end
     end
@@ -51,10 +73,27 @@ function M.new(log, spawner, editor)
         local supported = type(api) == 'table' and type(api.register) == 'function'
         local removed = self.provider and type(self.provider.mods) == 'table' and not registration()
         if not supported or api ~= self.provider or removed or self.first_person_revision~=FirstPerson.revision() then
+            controller:set_enabled(false)
+            controller:set_unreleased(false)
+            controller:stop_freezes()
+            if not controller:is_clean() then return problem('Waiting for restoration before MCM reload') end
             local done, why = unregister()
             if not done then return false, why end
             if not supported then return problem('Waiting for DBF-MCM') end
-            local pages={}
+            local controls = {}
+            for _, definition in ipairs(definitions) do
+                local id, label, default, description = unpack(definition)
+                controls[#controls + 1] = {
+                    id=id, type='toggle', label=label, default=default, description=description,
+                    require_confirmation=false,
+                    on_change=function()
+                        if not self.stopping and self.provider == api and rawget(_G, 'DBFMCM') == api then due = true end
+                    end,
+                }
+            end
+            controls[#controls + 1] = {type='text', label='Equipped weapons and armor are remembered and restored on the ship after restart while Enabled is on.'}
+            controls[#controls + 1] = {id='runtime_status', type='text', label='Status: Off'}
+            local pages={{id='general', name='Unlocks', require_confirmation=false, controls=controls}}
             local stratagem_groups
             if spawner then
                 -- Buttons only queue intent; on_update performs the guarded native steps once
@@ -103,7 +142,7 @@ function M.new(log, spawner, editor)
             for _,page in ipairs(FirstPerson.pages())do pages[#pages+1]=page end
             local called, handle = pcall(api.register, {
                 id=ID, name='Goose Gadget Kit',
-                description='Support weapon spawner and first person for your local game session.',
+                description='Temporary equipment access for your local game session.',
                 pages=pages, on_change=FirstPerson.changed,
             })
             if not called then return problem(handle) end
@@ -121,6 +160,22 @@ function M.new(log, spawner, editor)
         if editor then editor:update(dt,api,registration()) end
         if not due and elapsed < 0.25 then return end
         due, elapsed = false, 0
+        local values = {}
+        for _, definition in ipairs(definitions) do
+            local id = definition[1]
+            local ok, value = pcall(self.handle.get, id)
+            local valid = type(value)=='boolean'
+            if not ok or not valid then due = true; return problem(ok and ('Invalid preference: ' .. id) or value) end
+            values[id] = value
+        end
+        local enabled = values.enabled
+        values.enabled = nil
+        local accepted, why = controller:set_categories(values)
+        if accepted ~= true then return problem(why or 'Categories were refused') end
+        accepted, why = controller:set_enabled(enabled)
+        if accepted ~= true then return problem(why or 'Enabled was refused') end
+        accepted, why = controller:set_unreleased(enabled and values.weapons)
+        if accepted ~= true then return problem(why or 'Armory registration was refused') end
         if spawner then
             local ok, value = pcall(self.handle.get, 'spawner_enabled')
             if not ok or type(value) ~= 'boolean' then due = true; return problem(ok and 'Invalid preference: spawner_enabled' or value) end
@@ -133,13 +188,17 @@ function M.new(log, spawner, editor)
         self.stopping = true
         if editor then editor:reset() end
         if spawner then spawner:set_enabled(false) end
+        controller:set_enabled(false)
+        controller:set_unreleased(false)
+        controller:stop_freezes()
         self:refresh_status()
     end
     function self:shutdown()
         self:begin_shutdown()
+        if not controller:is_clean() then return problem('Owned restoration is pending') end
         return unregister()
     end
     return self
 end
-M.definitions = {}
+M.definitions = definitions
 return M

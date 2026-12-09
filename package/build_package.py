@@ -11,7 +11,8 @@ Two steps, each a subcommand:
 The boot patch is LLL R38-26926980-luajit.1's drop-in boot patch (../lll/build_lll_boot.py, reproduced here byte for
 byte before anything is added: same install block, prologue and LLL source) with mods_install.lua rendered after LLL's
 own install block: at boot it writes the LLL folder mods into LOCALAPPDATA/LLL/Helldivers2/Mods. Gadget Kit LE =
-Gadget Kit 0.5.44-released.10 with gadget-kit-le/ over it (Spawner and First Person pages, and the kit's code warm-up).
+Gadget Kit 0.5.44-released.10 with gadget-kit-le/ over it (Unlocks, Spawner and First Person pages, and the kit's code
+warm-up; the Unlocks page since 1.1.1).
 Built on the 1.0.6 line (game build 26568081: the published 1.0.5 and 1.0.6). Not in 1.1.0 for want of a 26926980 port
 (NOT_PORTED): Diver's Best Friend (ASS) R46 LE, so there is no DBF choice (DBF Modular is the DBF; an R46 LE this
 package wrote moves to Backups), and HudPlusPlus.
@@ -29,7 +30,7 @@ sys.path.insert(0, str(LLL_DIR))
 import build_lll_boot as L  # noqa: E402
 
 NAME = "Super LiberTEA - LE (Linux Edition)"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 GAME_BUILD = "26926980"
 LLL_RELEASE = "R38-26926980-luajit.1"
 REPO = "https://github.com/HWG90/Super-LiberTEA-LE"
@@ -37,7 +38,7 @@ GUID = str(uuid.uuid5(uuid.NAMESPACE_URL, REPO))
 # Shown in every Arsenal manifest this build writes (STAMP_LINE): the repo branch it is released from, the game build,
 # the patch number of VERSION and when this release was made. CREATED is set per release, so builds stay reproducible.
 BRANCH = "main"
-CREATED = "2026-12-09 09:30"
+CREATED = "2026-12-09 12:00"
 STAMP = tuple(int(n) for n in re.split(r"[- :]", CREATED)) + (0,)
 STAMP_LINE = "Super LiberTEA - LE %s · branch %s · build %s · patch %s · created %s" % (VERSION, BRANCH, GAME_BUILD, VERSION.rsplit(".", 1)[1], CREATED)
 ARCHIVE = "9ba626afa44a3aa3.patch_0"
@@ -84,6 +85,8 @@ GAME_FILE = re.compile(r"^[0-9a-f]{16}\.(patch_\d+(\.gpu_resources|\.stream)?|lu
 
 # The Gadget Kit build Gadget Kit LE is cut from (the installed folder's manifest version).
 GADGET_KIT = "0.5.44-released.10-cffi-26926980"
+# Gadget Kit LE builds of it: le.1 (1.1.0, Spawner and First Person), le.2 (1.1.1, with the Unlocks page).
+LE_SUFFIX = "-le.2"
 # LLL folder mods, written at boot. "source" is where collect copies from; every one is byte-identical to the folder
 # installed in the live LLL Mods today (collect records same_as_installed). "git": (repo, commit) the folder is
 # checked against (clean, at that commit); "origin": the commit a stage was built from, recorded only.
@@ -105,7 +108,7 @@ FOLDER_MODS = [
          source=WJ_BUILD / "stage/dbf_freecam", build="20261209.0024-aff6ea4",
          origin=("/home/goose/Worktrees/linux-hd2/wj-proton-26926980", "aff6ea4", "indev/wj-proton-26926980 (HWG90/DBF_PhotoMode, WJ-Proton line)"),
          zip="War-Journalist-Proton", needs="Live Lua Loader R38 (LuaJIT): the Live-Lua-Loader-R38-LuaJIT download of this release, or the full package; the War-Journalist-Assets download."),
-    dict(id="goose_temporary_unlocks", title="Goose Gadget Kit LE", version=GADGET_KIT + "-le.1",
+    dict(id="goose_temporary_unlocks", title="Goose Gadget Kit LE", version=GADGET_KIT + LE_SUFFIX,
          source=STAGES / "gadget-kit/stage/goose_temporary_unlocks", base_version=GADGET_KIT,
          origin=("/home/goose/Worktrees/goose-gadgets/gadget-kit-26926980", "06405d5", "indev/gadget-kit-26926980"),
          zip="Gadget-Kit-LE", needs=LLL_NEEDS[:-1] + "; DBF-MCM (its pages are in the Mod Configuration Menu)."),
@@ -140,13 +143,27 @@ FOLDER_STEPS = ("1. Close the game. Extract the {id} folder of this zip into %LO
                 "   game's Proton prefix (steamapps/compatdata/553850/pfx/drive_c/users/steamuser/AppData/Local/LLL/Helldivers2/Mods),\n"
                 "   so that Mods\\{id}\\manifest.json exists. Start the game once with LLL first if that folder does not exist yet.\n"
                 "2. Start the game. To turn it off, set [\"{id}\"] = false inside the \"enabled\" table of LLL\\Helldivers2\\LLL.cfg.")
-# Gadget Kit LE: what the Spawner (with its loadout editor), First Person and the code warm-up never load. The warm-up
-# needs backend.lua (warm_context, the per-frame read cache) and the loadout editor reads the game's own part rows for
-# weapons the static tables do not list (armory_weapons.lua game_parts, read only; registration stays off), so both
-# stay; their catalogue preflight and Armory registration are never started. Every native DLL of released.10 is
-# loaded by First Person or memory.lua, so none is dropped.
-LE_DROPPED = ["src/core.lua", "src/controller.lua", "src/freezes.lua", "src/passive_ai.lua", "src/equipment.lua",
-              "src/equipment_backend.lua", "src/extraction.lua", "src/objectives.lua", "src/rapid_vent.lua"]
+# Gadget Kit LE: the kit without its Gameplay page. Since le.2 (1.1.1) LE has the Unlocks page and everything it runs:
+# the catalogue preflight (backend:capture), the controller and core.lua, the Armory weapon registration
+# (armory_weapons.lua with loadout_catalogue/loadout_parts; released.10 treats the LAS-22 Shear as a released weapon,
+# so it adds nothing for it, and adds nothing at all on 8.0.0 until its records are checked: M.unchecked), remembered
+# equipment (equipment.lua, equipment_backend.lua: the Unlocks page's "remembered and restored" line) and memory.lua.
+# Gameplay modules that stay: freezes.lua, because controller.lua creates it (Controller.new requires it; with no
+# Gameplay page it is never set and its update returns before any read), and extraction.lua / passive_ai.lua, which
+# freezes.lua names (loaded only when Instant Extraction or Passive AI is on, which LE cannot turn on), so the
+# declared-module rule needs them shipped. Dropped: Complete all objectives and Rapid Vent, which nothing else loads.
+# Every native DLL of released.10 is loaded by First Person or memory.lua, so none is dropped.
+LE_DROPPED = ["src/objectives.lua", "src/rapid_vent.lua"]
+# What the Unlocks page runs: LE must ship these byte for byte as the kit has them.
+LE_UNLOCKS = ["src/core.lua", "src/controller.lua", "src/freezes.lua", "src/backend.lua", "src/memory.lua", "src/armory_weapons.lua",
+              "src/loadout_catalogue.lua", "src/loadout_parts.lua", "src/equipment.lua", "src/equipment_backend.lua"]
+# The kit's source repo at 0.5.44-released.10 (06405d5): its tests of the Unlocks page's modules run on LE's stage.
+KIT_TESTS = Path("/home/goose/Worktrees/goose-gadgets/gadget-kit-26926980/Goose Gadget Kit/tests")
+KIT_UNLOCK_TESTS = [("lua5.1", "unlock_persistence.lua"), ("luajit", "unlock_guest_session.lua"), ("luajit", "armory_weapons.lua"),
+                    ("luajit", "catalogue_backend.lua"), ("luajit", "equipment.lua"), ("luajit", "equipment_startup.lua"),
+                    ("luajit", "freezes.lua"), ("luajit", "memory.lua")]
+# The LAS-22 Shear (released in 8.0.0): not a candidate and no parts of the kit's own (released.10 as it is).
+SHEAR = (2112173638, "7e3145a5baa4b948")
 # A module path in a mod's Lua. Mods load modules through mod.require, Host.require or helpers of their own (Gadget
 # Kit's first-person runtime has a local module()), so every quoted path counts; LLL refuses one the manifest omits.
 MODULE_PATH = re.compile(r"['\"]((?:src|config)/[^'\"]+\.lua)['\"]")
@@ -259,8 +276,8 @@ def dll_used(name, text):
 
 
 def gadget_le(files):
-    """Gadget Kit (GADGET_KIT) with gadget-kit-le/ over it: only what the Spawner (with its loadout editor), First
-    Person and the code warm-up load. DLLs no Lua of the kit names would be older native builds left beside the
+    """Gadget Kit (GADGET_KIT) with gadget-kit-le/ over it: only what the Unlocks page, the Spawner (with its loadout
+    editor), First Person and the code warm-up load. DLLs no Lua of the kit names would be older native builds left beside the
     current ones; they stay out too."""
     text = b"\n".join(d for n, d in files.items() if n.endswith(".lua"))
     stale = [n for n in files if n.endswith(".dll") and not dll_used(n, text)]
@@ -281,18 +298,29 @@ def gadget_le(files):
     assert {"src/code_warmup.lua", "src/code_warmup_sites.lua", "src/backend.lua"} <= seen, "Gadget Kit LE lost the code warm-up"
     for name in ("src/code_warmup.lua", "src/code_warmup_sites.lua", "src/backend.lua"):
         assert out[name] == files[name], name
+    # The Unlocks page: its modules load and are the kit's own; nothing of the Gameplay page's own modules loads.
+    assert set(LE_UNLOCKS) <= seen, "Gadget Kit LE lost an Unlocks module: %s" % sorted(set(LE_UNLOCKS) - seen)
+    for name in LE_UNLOCKS:
+        assert out[name] == files[name], name
+    assert "src/objectives.lua" not in seen and "src/rapid_vent.lua" not in seen
+    catalogue = out["src/loadout_catalogue.lua"].decode()
+    shear_rows = [line for line in catalogue.splitlines() if str(SHEAR[0]) in line or SHEAR[1] in line]
+    assert len(shear_rows) == 1 and "hidden=true" not in shear_rows[0], "the LAS-22 Shear must stay a released weapon: %s" % shear_rows
+    assert str(SHEAR[0]).encode() not in out["src/loadout_parts.lua"] and SHEAR[1].encode() not in out["src/loadout_parts.lua"], "no parts of the kit's own for the Shear"
     text = b"\n".join(d for n, d in out.items() if n.endswith(".lua"))
     for name in out:
         if name.endswith(".dll"):
             assert dll_used(name, text), name + " is not used"
-    manifest.update(name="Goose Gadget Kit LE", version=GADGET_KIT + "-le.1",
-                    description="Native ADS / True First Person and a support weapon spawner with its loadout editor for build %s "
-                                "(Update 8.0.0). The Super LiberTEA - LE build of Goose Gadget Kit %s: no Unlocks or Gameplay pages."
+    manifest.update(name="Goose Gadget Kit LE", version=GADGET_KIT + LE_SUFFIX,
+                    description="Local equipment unlocks, native ADS / True First Person and a support weapon spawner with its loadout "
+                                "editor for build %s (Update 8.0.0). The Super LiberTEA - LE build of Goose Gadget Kit %s: no Gameplay page."
                                 % (GAME_BUILD, GADGET_KIT.rsplit("-cffi", 1)[0]))
     manifest["lll"]["modules"] = modules
     out["manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
-    note = ("> **Gadget Kit LE** (Super LiberTEA - LE): this build has only the **Spawner** and **First Person** pages. "
-            "The Unlocks and Gameplay sections below describe the full kit and are not in this build.\n\n")
+    note = ("> **Gadget Kit LE** (Super LiberTEA - LE): this build has the **Unlocks**, **Spawner** and **First Person** pages. "
+            "The **Gameplay** page (holds, Passive AI, Instant Extraction, Rapid Vent, Complete all objectives) is not in this build. "
+            "The LAS-22 Shear is a released weapon in 8.0.0: the game's own Armory entry, parts and levels are used and this "
+            "build adds nothing for it; sections below about Shear parts or hidden weapons describe earlier game builds.\n\n")
     out["README.md"] = note.encode() + files["README.md"]
     return out
 
@@ -523,6 +551,11 @@ def build(args):
     test = subprocess.run(["luajit", str(HERE / "gadget-kit-le/tests/main_le.lua")], cwd=OUT / "stage" / "goose_temporary_unlocks", capture_output=True, text=True)
     assert test.returncode == 0, test.stdout + test.stderr
     print(test.stdout.strip())
+    # The kit's own tests of what the Unlocks page runs (its source repo at released.10), on LE's staged folder.
+    for interpreter, name in KIT_UNLOCK_TESTS:
+        test = subprocess.run([interpreter, str(KIT_TESTS / name)], cwd=OUT / "stage" / "goose_temporary_unlocks", capture_output=True, text=True)
+        assert test.returncode == 0, name + ": " + test.stdout + test.stderr
+        print("kit tests/%s (%s): %s" % (name, interpreter, test.stdout.strip().splitlines()[-1][:110]))
 
     lll = lll_dropin()
     # The stale switches are runtimes LLL's block does not move, and none of them this release's.

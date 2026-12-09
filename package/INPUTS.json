@@ -1,5 +1,5 @@
 {
- "purpose": "Inputs of Super LiberTEA - LE (Linux Edition) 1.1.0, as collected; build reads only these copies",
+ "purpose": "Inputs of Super LiberTEA - LE (Linux Edition) 1.1.1, as collected; build reads only these copies",
  "parts": {
   "wj-assets": {
    "source": "/home/goose/.config/hd2arsenal/mods/War-Journalist-1.2.0-Assets_AR297988",

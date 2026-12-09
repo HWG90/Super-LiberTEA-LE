@@ -1,13 +1,13 @@
 {
  "name": "Super LiberTEA - LE (Linux Edition)",
- "version": "1.1.0",
+ "version": "1.1.1",
  "game_build": "26926980",
  "guid": "ead4c7da-b11f-5bd3-ad93-9fadca551cda",
  "branch": "main",
- "created": "2026-12-09 09:30",
- "zip": "Super-LiberTEA-LE-1.1.0-26926980.zip",
- "zip_sha256": "7705b1ef06643a17b4be574dfdfb3d250fcbc792bd69529ec562cda3dab0e5db",
- "zip_bytes": 15119081,
+ "created": "2026-12-09 12:00",
+ "zip": "Super-LiberTEA-LE-1.1.1-26926980.zip",
+ "zip_sha256": "9cedc099199332683f544f663c6167e6c406941bd4fd04e5d1150324b55144b2",
+ "zip_bytes": 15136244,
  "variants": {
   "modular": {
    "option": "Live Lua Loader R38 (LuaJIT) + LLL mods",
@@ -23,14 +23,14 @@
     "divers_best_friend",
     "goose_nova_weapon_fov"
    ],
-   "patch_sha256": "974a6cf70fdfc7ab1e28e20f849115b576e47c554bdfd96986e24b6611be97bb",
-   "patch_bytes": 14146240,
-   "chunk_bytes": 14146031,
+   "patch_sha256": "d0fc0fe9d81838fd701922a6034c04b6a17aadbf3d41fde5fe8651f88e617047",
+   "patch_bytes": 14208608,
+   "chunk_bytes": 14208397,
    "boot": {
     "lll_release": "R38-26926980-luajit.1",
     "lll_commit": "e44a94c3f4bbbbe3d0ae9ed2ad76be240bb257ad",
     "lll_install_block_sha256": "29b5400989f61bf3a142dc9660d2d161b590e743aa3694cdae96c484b219dbd5",
-    "mods_block_sha256": "3797d7381ae6f5d6324e83cd0706c44877893975ecbac90fad2ba4def6dce8c4",
+    "mods_block_sha256": "897eb6021e624e774247c58fcbb3b038314d42a9d6ec7c77d4b8d379729a269b",
     "prologue_sha256": "3aad53105c0c383524bc898956de5e2eb41213d178388e6f3acf2ef9eecae376",
     "lll_source_sha256": "8f6d3c523d779b8571f367ea19d5840bdc6ea3b9ed3abc87312774789529e29d",
     "lll_files": {
@@ -155,13 +155,6 @@
   ]
  },
  "gadget_kit_le_dropped": [
-  "src/core.lua",
-  "src/controller.lua",
-  "src/freezes.lua",
-  "src/passive_ai.lua",
-  "src/equipment.lua",
-  "src/equipment_backend.lua",
-  "src/extraction.lua",
   "src/objectives.lua",
   "src/rapid_vent.lua"
  ],
@@ -199,68 +192,68 @@
    "manifest_sha256": "9cdce65af135f18a49bc6897d8415451a2bd434a3405a2adc65fc0b891319372"
   },
   "goose_temporary_unlocks": {
-   "version": "0.5.44-released.10-cffi-26926980-le.1",
-   "files": 104,
-   "bytes": 4127472,
-   "manifest_sha256": "f607025d693089437d8200f486a6e337f68d253fd0c9bb4c4632544330624194"
+   "version": "0.5.44-released.10-cffi-26926980-le.2",
+   "files": 111,
+   "bytes": 4189330,
+   "manifest_sha256": "846300b5e2bb434e717f25b44d47c97a72e0aaacf67bfcfe61ef36b3a471937a"
   }
  },
  "zip_contents": 381,
  "separate": {
-  "Super-LiberTEA-LE-1.1.0-26926980-Live-Lua-Loader-R38-LuaJIT.zip": {
-   "sha256": "bd193ea50d9512251da58de914dbbace1fdf6f383071cd883238ae58ba96074f",
+  "Super-LiberTEA-LE-1.1.1-26926980-Live-Lua-Loader-R38-LuaJIT.zip": {
+   "sha256": "babea543ecfbe7c03fc0b4a185bfb54e899380e96bca9c8b483bdf07804fe4ed",
    "bytes": 1995638,
    "files": 18
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-War-Journalist-Assets.zip": {
-   "sha256": "148d2da02f8a96ab8c34f3d814c4705e4704c5b311f4c0e68f0bb6b2090bb97f",
-   "bytes": 349319,
+  "Super-LiberTEA-LE-1.1.1-26926980-War-Journalist-Assets.zip": {
+   "sha256": "446bdaf31cb432dcdc69cb56ee69bb1b3129c620454b94f81f4a3a1585c8fd82",
+   "bytes": 349320,
    "files": 10
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-DiverKit.zip": {
-   "sha256": "51aab7a77186626e4b6170b9e64ed3fa17e7309b6e6b83f5b87465301e7d86dd",
+  "Super-LiberTEA-LE-1.1.1-26926980-DiverKit.zip": {
+   "sha256": "1a8ecc4c42ee4960e65b56b2e96e6b4d45d8b4a78424ad9b2f2f765e60542eea",
    "bytes": 530972,
    "files": 9
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-Smarter-Guard-Dogs.zip": {
-   "sha256": "aeef7f5ad536e4443507dc52a1c7e80ebdd60aeff3c4139ce3d66b58b0bc0be8",
+  "Super-LiberTEA-LE-1.1.1-26926980-Smarter-Guard-Dogs.zip": {
+   "sha256": "42e72f695f75665c9841739d0623f70157e8becad63da4b6acd1df99281573ad",
    "bytes": 1499756,
    "files": 143
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-Vanilla-Plus-Megapack.zip": {
-   "sha256": "9d867ed887419f641fa5702d1dc4bf378a2e70c7cf1f7305c2053837b2568d22",
+  "Super-LiberTEA-LE-1.1.1-26926980-Vanilla-Plus-Megapack.zip": {
+   "sha256": "ce790aa9e8d833650a67ce3b3a4f231c899fb29293871f78826126bff12810bf",
    "bytes": 6083323,
    "files": 160
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-Transmog.zip": {
-   "sha256": "968ff769b0b7d0da153d68d9c9256bcbb439f1a059fa9485f3fac852916d3e57",
+  "Super-LiberTEA-LE-1.1.1-26926980-Transmog.zip": {
+   "sha256": "0e21126d325d0f6cb447c688ef59faab0933bcff1d08455746306fcada5bf0bc",
    "bytes": 1649953,
    "files": 52
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-DBF-MCM.zip": {
-   "sha256": "60217e99eb843288a17ccaaed7843659e5d4cf3c82aa8123bebe921ad13080af",
+  "Super-LiberTEA-LE-1.1.1-26926980-DBF-MCM.zip": {
+   "sha256": "b254fbebdb7747fd240ef7243e8ea33f159249c7a3cec8d1be39be03e5a08210",
    "bytes": 87387,
    "files": 28
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-DBF-Modular.zip": {
-   "sha256": "ac3f86aff35b883cde3bc78aef33805394103d439b2a8481bc129b87fe7d008a",
-   "bytes": 241946,
+  "Super-LiberTEA-LE-1.1.1-26926980-DBF-Modular.zip": {
+   "sha256": "2bc5321af85eebd7580c4b698a3c41510eacb47799c992141d8f5817688798d9",
+   "bytes": 241948,
    "files": 70
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-Bridge-Combat.zip": {
-   "sha256": "74a67ce551686fd18fec14b8afa53adf2709fe1668472299fd18da6c5ccf41f3",
-   "bytes": 466629,
+  "Super-LiberTEA-LE-1.1.1-26926980-Bridge-Combat.zip": {
+   "sha256": "50c328f82f9161580765ab321fed884d3930efae5021e472e3ae43379d5e6c8d",
+   "bytes": 466628,
    "files": 55
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-War-Journalist-Proton.zip": {
-   "sha256": "d9f851eea6c3d22fd18fb71d9894c15dc7454af8bf2f0001534bebbce23d448c",
+  "Super-LiberTEA-LE-1.1.1-26926980-War-Journalist-Proton.zip": {
+   "sha256": "b210eea84b5b347441e845d4bfe81a3a7bf7c7746af9b1f57417bd39848cda12",
    "bytes": 826456,
    "files": 90
   },
-  "Super-LiberTEA-LE-1.1.0-26926980-Gadget-Kit-LE.zip": {
-   "sha256": "371bd2c97358b0ea9c9c18b8730ccf4b12c317ed0af8072a3ee4ad03d02f3ea8",
-   "bytes": 1612128,
-   "files": 105
+  "Super-LiberTEA-LE-1.1.1-26926980-Gadget-Kit-LE.zip": {
+   "sha256": "0ac14231a07f5d3e6adbe257d20744ac20f544109c97c73c45060c1070de1ccd",
+   "bytes": 1631533,
+   "files": 112
   }
  },
  "live_acceptance": "pending"

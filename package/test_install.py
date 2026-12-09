@@ -9,17 +9,19 @@ foreign mod folder on a fresh install, the first start after an earlier release 
 release wrote and this one no longer ships (removed unless you changed them), a development shim in place of a
 mod (set aside to Backups, the mod installed), a DBF installed another way beside DBF Modular (left alone, reported),
 mods an earlier release wrote and this one does not ship (Diver's Best Friend R46 LE, Nova Weapon FOV: set aside to
-Backups with the reason; copies installed another way are left alone), and the upgrades from the three published
+Backups with the reason; copies installed another way are left alone), and the upgrades from the four published
 releases a player can come from, each run first from that release's own install blocks (checked against its receipt,
 whose zip is the published asset) and then this release's over what it left:
   1.0.4 (game build 26251122), both DBF choices: LLL's block keeps 1.0.4's LuaJIT switch, the mods block moves it to
         this release's runtime (STALE_SWITCH);
   1.0.5 (26568081, DBF Modular only) and 1.0.6 (26568081), both DBF choices: LLL's block moves the switch.
+  1.1.0 (26926980, same LLL release; kept in out/released/1.1.0): only Gadget Kit LE changes, le.1 -> le.2 with the
+        Unlocks page and its modules; nothing removed, set aside or left alone.
 Every mod follows, files the old release wrote and this one does not ship leave the mod folders, and R46 LE and Nova
 Weapon FOV go to Backups with the reason in the log; with R46 LE picked, DBF Modular is installed in its place.
   /usr/bin/python3 -I test_install.py --prefix <scratch WINEPREFIX> --scratch <scratch dir>
 """
-import argparse, hashlib, json, os, shutil, subprocess, zipfile, zlib
+import argparse, hashlib, json, os, re, shutil, subprocess, zipfile, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,6 +33,8 @@ LUA_SHA256 = "0a46e19a53547442867a1048d2cbb1435d068a069e2bcb4deb89bf0113b304d6"
 # out/released/1.0.5 and holds 1.0.6's in out/work and out/stage, beside the published zips and PUBLISHED.json.
 LINE_104 = Path("/home/goose/Projects/Linux HD2 Mods/.claude/worktrees/democracy-overlord-arsenal-0a3429/builds/26251122/super-libertea")
 LINE_106 = Path("/home/goose/Projects/Linux HD2 Mods/.claude/worktrees/libertea-mods-build-update-17f8f8/builds/26568081/super-libertea")
+# The published 1.1.0 (v1.1.0, 6c194c9): its full zip.
+PUBLISHED_110 = "7705b1ef06643a17b4be574dfdfb3d250fcbc792bd69529ec562cda3dab0e5db"
 
 
 def main():
@@ -144,7 +148,8 @@ def main():
     old = b"-- Super LiberTEA - LE 0.9 copy of this module\n"
     gadget = home / "Mods/goose_temporary_unlocks"
     (gadget / "src/spawner.lua").write_bytes(old)
-    old_manifest = mods["goose_temporary_unlocks"]["manifest.json"].replace(b"-le.1", b"-le.0")
+    old_manifest = re.sub(rb"-le\.\d+", b"-le.0", mods["goose_temporary_unlocks"]["manifest.json"])
+    assert old_manifest != mods["goose_temporary_unlocks"]["manifest.json"]
     (gadget / "manifest.json").write_bytes(old_manifest)
     record = (home / "SuperLiberTEA/goose_temporary_unlocks.txt").read_text().splitlines()
     patched = []
@@ -357,6 +362,57 @@ def main():
             blocks = (blocks_dir / ("install-blocks-%s.lua" % choice)).read_bytes()
             published(blocks, old, choice)
             upgrade("%s (%s)" % (old_version, choice), blocks, old, choice, stage_dir)
+    # From the published 1.1.0 (26926980, the same LLL release; Gadget Kit LE le.1 without the Unlocks page): its
+    # receipt, zips, staged mods and install blocks were kept in out/released/1.1.0 before this release was built.
+    rel = HERE / "out" / "released" / "1.1.0"
+    old = json.loads((rel / "RECEIPT.json").read_text())
+    assert old["version"] == "1.1.0" and old["game_build"] == "26926980" and list(old["variants"]) == ["modular"]
+    sums = dict(reversed(line.split(None, 1)) for line in (rel / "SHA256SUMS.txt").read_text().splitlines())
+    assert sums["Super-LiberTEA-LE-1.1.0-26926980.zip"] == old["zip_sha256"] == PUBLISHED_110, "not the published 1.1.0"
+    checked = 0
+    for name, row in old["separate"].items():
+        assert hashlib.sha256((rel / name).read_bytes()).hexdigest() == row["sha256"] == sums[name], name
+        with zipfile.ZipFile(rel / name) as z:
+            for info in z.infolist():
+                mod, _, path = info.filename.partition("/")
+                if path and mod in old["mods"] and not info.is_dir():
+                    assert (rel / "stage" / mod / path).read_bytes() == z.read(info), (mod, path)
+                    checked += 1
+    assert checked == sum(r["files"] for r in old["mods"].values()), checked
+    print("%40s 1.1.0: %d staged files = the published zips" % ("", checked))
+    blocks = (rel / "install-blocks.lua").read_bytes()
+    published(blocks, old, "modular")
+    old_stage = rel / "stage"
+    gadget_old = json.loads((old_stage / "goose_temporary_unlocks/manifest.json").read_text())
+    assert gadget_old["version"].endswith("-le.1") and old["mods"]["goose_temporary_unlocks"]["version"] == gadget_old["version"]
+    shutil.rmtree(home.parent, ignore_errors=True)
+    (tools / "blocks.lua").write_bytes(blocks)
+    lll, line = start()
+    before = {m: {p.relative_to(old_stage / m).as_posix() for p in (old_stage / m).rglob("*") if p.is_file()} for m in old["variants"]["modular"]["mods"]}
+    check("1.1.0: its own start", line, "Super LiberTEA - LE 1.1.0 mods: %d written, 0 in place" % sum(map(len, before.values())))
+    assert "set aside" not in line and "left alone" not in line and "problems" not in line
+    (tools / "blocks.lua").write_bytes(blocks_now)
+    lll, line = start()
+    check("upgrade from 1.1.0: LLL", lll, "%s files: 0 written, 7 in place" % lll_release)
+    # Only Gadget Kit LE changes: le.1 -> le.2 (its main.lua, mcm.lua and manifest, and the Unlocks page's modules).
+    changed = {m: sorted(n for n, d in mods[m].items() if n not in before.get(m, ()) or (old_stage / m / n).read_bytes() != d) for m in mods}
+    assert set(m for m, names in changed.items() if names) == {"goose_temporary_unlocks"}, {m: n for m, n in changed.items() if n}
+    added = sorted(set(mods["goose_temporary_unlocks"]) - before["goose_temporary_unlocks"])
+    assert added == sorted(["src/core.lua", "src/controller.lua", "src/freezes.lua", "src/passive_ai.lua", "src/extraction.lua",
+                            "src/equipment.lua", "src/equipment_backend.lua"]), added
+    assert {"main.lua", "src/mcm.lua", "manifest.json"} <= set(changed["goose_temporary_unlocks"])
+    assert not before["goose_temporary_unlocks"] - set(mods["goose_temporary_unlocks"]), "le.2 keeps every le.1 file"
+    n = len(changed["goose_temporary_unlocks"])
+    check("upgrade from 1.1.0: the mods", line, "Super LiberTEA - LE %s mods: %d written, %d in place" % (version, n, total - n))
+    assert "removed" not in line and "set aside" not in line and "left alone" not in line and "LuaJIT switch" not in line and "problems" not in line
+    same()
+    manifest = json.loads((home / "Mods/goose_temporary_unlocks/manifest.json").read_text())
+    assert manifest["version"].endswith("-le.2") and "src/controller.lua" in manifest["lll"]["modules"], manifest["version"]
+    for m in mods:
+        assert (home / "SuperLiberTEA" / (m + ".txt")).read_text().startswith("release\t%s\n" % version), m
+    lll, line = start()
+    check("... next start", line, "mods: 0 written, %d in place" % total)
+    assert "set aside" not in line and "left alone" not in line and "removed" not in line
     # A LuaJIT switch set by hand after 1.0.4 ("off", or another runtime name) is never moved.
     for hand in (b"off\n", b"hd2_luajit_runtime_capture.dll\n"):
         shutil.rmtree(home.parent, ignore_errors=True)

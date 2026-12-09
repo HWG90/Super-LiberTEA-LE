@@ -208,11 +208,12 @@ def main():
     leaked = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file() and p.relative_to(dest).as_posix().startswith(GADGET_PRIVATE)
               and not (kit / p.relative_to(dest)).is_file()]
     assert not leaked, "research the kit does not ship: %s" % leaked[:5]
-    source_md(dest, "Goose Gadget Kit %s (the LE build ships only Spawner and First Person)" % GADGET_KIT.split("-cffi-")[0], [
+    source_md(dest, "Goose Gadget Kit %s (the LE build ships the Unlocks, Spawner and First Person pages)" % GADGET_KIT.split("-cffi-")[0], [
         "The kit's source for Steam build %s (branch `%s`, commit `%s`) with the Lua exactly as %s ships." % (GAME_BUILD, branch_gk, commit, GADGET_KIT),
         "Super LiberTEA - LE builds Gadget Kit LE from it with `package/gadget-kit-le/` (its main.lua and src/mcm.lua) and",
-        "leaves out the Unlocks and Gameplay modules (`package/build_package.py`, LE_DROPPED); it keeps the kit's code",
-        "warm-up. Native helpers: `native/first_person/` and `native/near_clip/` (`build*.py`); the binaries ship in the release."])
+        "leaves out the Gameplay page's own modules, Complete all objectives and Rapid Vent (`package/build_package.py`,",
+        "LE_DROPPED); it keeps the Unlocks page and the kit's code warm-up.",
+        "Native helpers: `native/first_person/` and `native/near_clip/` (`build*.py`); the binaries ship in the release."])
     report["gadget-kit"] = "%s (%s)" % (GADGET_KIT, commit)
 
     dest = src / "dbf-modular"

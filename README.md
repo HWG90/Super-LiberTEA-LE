@@ -16,16 +16,16 @@ One HD2 Arsenal mod that brings Live Lua Loader with LuaJIT and a full set of mo
 | Vanilla Plus Megapack ("Bingus Pack") | v42, all 25 mods (Controllable Hover Pack 1.8.3), LuaJIT 26926980 |
 | Goose Bridge Combat | 0.1.17-experimental-26926980.2 (experimental) |
 | War Journalist (Proton) with assets | 1.4.0 (build 20261209.0024-aff6ea4), assets 1.2.0 |
-| Goose Gadget Kit LE | 0.5.44-released.10, Spawner and First Person only |
+| Goose Gadget Kit LE | 0.5.44-released.10 (le.2): Unlocks, Spawner and First Person; no Gameplay page |
 | DiverKit | Alpha 8.14.31, LuaJIT 26926980 r15 |
 | HD2 Transmog Foundation | 0.2.4, LuaJIT 26926980 |
 | Smarter Guard Dogs & Sentries | 5.2.0, LuaJIT 26926980 range.3 names.1 |
 
-Not in 1.1.0, because they have no build for 8.0.0 yet: Diver's Best Friend (ASS) R46 LE and HudPlusPlus (both in 1.0.6, for build 26568081).
+Not in 1.1.1, because they have no build for 8.0.0 yet: Diver's Best Friend (ASS) R46 LE and HudPlusPlus (both in 1.0.6, for build 26568081).
 
 ## Install
 
-1. Download `Super-LiberTEA-LE-1.1.0-26926980.zip` from [Releases](../../releases).
+1. Download `Super-LiberTEA-LE-1.1.1-26926980.zip` from [Releases](../../releases).
 2. Close the game. In HD2 Arsenal, disable any other Live Lua Loader, Bingus Shared Loader, Boot Mod Loader or Chef Shared Loader, and any separate copy of the mods above.
 3. Import the zip. Every option is on; pick the sub-options you want (Transmog, Guard Dogs).
 4. Keep it **last** in the load order (with first-mod priority on, keep it first), then Purge / Deploy.
@@ -68,6 +68,7 @@ Everything that goes into the zip is here, item by item. Each folder's `SOURCE.m
 
 ## Changes
 
+- **1.1.1**: Gadget Kit LE gets the kit's Unlocks page: local weapons, armor, helmets, capes and stratagems while Enabled is on, in your own squad or one you joined, with the equipped weapons and armor remembered and restored on the ship after a restart. Turning Enabled off restores what it changed. For weapons the game already offers, the LAS-22 Shear among them, it adds nothing of its own: their Armory entry, parts and levels are the game's. On this game build it adds no extra Armory weapons yet (its status line says so). The Gameplay page (holds, Passive AI, Instant Extraction, Rapid Vent, Complete all objectives) stays out. Only Gadget Kit LE changes; everything else is as in 1.1.0.
 - **1.1.0**: for Helldivers 2 Update 8.0.0 (Steam build 26926980). Every item is its 26926980 port: LLL R38-26926980-luajit.1, DBF-MCM luajit.10, DBF Modular dev.31 (Auto Terminal Complete says why it waits, the right icon next to the heat percentage), Bridge Combat 26926980.2, War Journalist 1.4.0 (Proton) aff6ea4 for the 8.0.0 diver rig, Gadget Kit LE on 0.5.44-released.10 with the 8.0.0 code warm-up, DiverKit r15, Smarter Guard Dogs range.3 names.1, the Megapack's 25 mods incl. Controllable Hover Pack 1.8.3, and Transmog. DBF Modular is the one DBF again: Diver's Best Friend R46 LE and HudPlusPlus have no 8.0.0 build yet, so there is no DBF choice; an R46 LE this package installed moves to `Backups` and DBF Modular takes its place. Nova Weapon FOV is gone (the Nova needs no FOV change any more) and moves to `Backups` too. Coming straight from 1.0.4, LuaJIT is switched to the new runtime as from 1.0.5 and 1.0.6.
 - **1.0.6**: Diver's Best Friend R46 LE is back, ported to Steam build 26568081: pick your DBF in Arsenal again, DBF Modular (the default) or Diver's Best Friend R46 LE; switching moves the other one to `Backups`. HudPlusPlus Modular for build 26568081, as a separate download.
 - **1.0.5**: for Steam build 26568081 (the game update of 2026-11-11). Live Lua Loader R38-26568081-luajit.1 and every mod re-ported to the new build: DBF-MCM luajit.8, DBF Modular dev.25, Bridge Combat 26568081.1, War Journalist (Proton) 1.4.0, Nova Weapon FOV, DiverKit r11, Transmog, Smarter Guard Dogs & Sentries and the Megapack's 25 mods. Gadget Kit LE on 0.5.42: smoother True First Person (weapon offset pop guard, hitch-proof transitions, eased aim gait). DBF Modular is the one DBF: Diver's Best Friend R46 LE and HudPlusPlus are not in this release (no build for the new game version yet); a Diver's Best Friend that 1.0.4 installed moves to `Backups`.

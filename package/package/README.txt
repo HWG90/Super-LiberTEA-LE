@@ -1,4 +1,4 @@
-Super LiberTEA - LE (Linux Edition) 1.1.0                     Helldivers 2 Steam build 26926980 (Update 8.0.0)
+Super LiberTEA - LE (Linux Edition) 1.1.1                     Helldivers 2 Steam build 26926980 (Update 8.0.0)
 
 LINUX / PROTON ONLY. IT WILL NOT WORK ON NATIVE WINDOWS (system error 577 for the LuaJIT runtime and cffi DLLs).
 One HD2 Arsenal mod. Import it, deploy it, play.
@@ -12,7 +12,8 @@ WHAT IS INSIDE
   Goose Bridge Combat                0.1.17-experimental-26926980.2 (experimental)
   War Journalist (Proton) 1.4.0      Photo Mode with bone posing and saved poses (build 20261209.0024-aff6ea4), with the
                                      1.2.0 assets
-  Goose Gadget Kit LE                @GADGET@ with only the Spawner (and its loadout editor) and First Person pages
+  Goose Gadget Kit LE                @GADGET@ with the Unlocks, Spawner (and its loadout editor) and First Person
+                                     pages (no Gameplay page)
   DiverKit 8.14.31 r15               loadout presets, randomizer, Transmog support
   HD2 Transmog Foundation 0.2.4      armor, helmet and cape looks with independent stats
   Smarter Guard Dogs & Sentries 5.2.0 (range.3, names.1)
@@ -43,7 +44,7 @@ Everything goes to %LOCALAPPDATA%\LLL\Helldivers2 inside the game's Proton prefi
   Backups\<mod>-superlibertea-<time> and the log says why; if you had picked Diver's Best Friend R46 LE, DBF
   Modular is installed in its place. A Diver's Best Friend you installed yourself is left alone and reported (turn
   one off in LLL.cfg: only one DBF can run).
-  Logs\SuperLiberTEA-files.log: "Super LiberTEA - LE 1.1.0 mods: 0 written, N in place" on later starts,
+  Logs\SuperLiberTEA-files.log: "Super LiberTEA - LE 1.1.1 mods: 0 written, N in place" on later starts,
   followed by "set aside: ..." or "left alone: ..." when it moved or skipped something.
 Settings live in LLL\Helldivers2\Settings and are never touched.
 
@@ -66,9 +67,16 @@ KNOWN LIMITS
   HudPlusPlus. Both were in 1.0.6 (game build 26568081).
 - Better Lobby Management (Megapack): Cancel SOS is off on this game build.
 - Bridge Combat is experimental. Gadget Kit's Spawner works as local host in a solo mission.
+- Gadget Kit LE's Unlocks are local and last while Enabled is on; turning it off restores what it changed. On this
+  game build it adds no extra Armory weapons yet (its status line says so).
 - War Journalist captures screenshots with its Linux host worker; Wine's capture API is a stub.
 
 CHANGES
+1.1.1  Gadget Kit LE gets the kit's Unlocks page: local weapons, armor, helmets, capes and stratagems while Enabled is
+       on, in your own squad or one you joined, with the equipped weapons and armor remembered and restored on the
+       ship after a restart. For weapons the game already offers, the LAS-22 Shear among them, it adds nothing of its
+       own: their Armory entry, parts and levels are the game's. The Gameplay page (holds, Passive AI, Instant Extraction, Rapid Vent, Complete all objectives) stays out. Only
+       Gadget Kit LE changes; everything else is as in 1.1.0.
 1.1.0  For Helldivers 2 Update 8.0.0 (Steam build 26926980): every item is its 26926980 port. LLL
        R38-26926980-luajit.1, DBF-MCM luajit.10, DBF Modular dev.31 (Auto Terminal Complete says why it waits, the
        right icon next to the heat percentage), Bridge Combat 26926980.2, War Journalist 1.4.0 (Proton) aff6ea4 (the
