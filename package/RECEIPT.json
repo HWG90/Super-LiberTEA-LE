@@ -1,13 +1,13 @@
 {
  "name": "Super LiberTEA - LE (Linux Edition)",
- "version": "1.1.2",
+ "version": "1.1.3",
  "game_build": "27243501",
  "guid": "ead4c7da-b11f-5bd3-ad93-9fadca551cda",
  "branch": "main",
- "created": "2026-12-13 12:00",
- "zip": "Super-LiberTEA-LE-1.1.2-27243501.zip",
- "zip_sha256": "aef6a08e0b79a6b937c383c221c86dd816255a99679462b02d03ef0ab6a1c945",
- "zip_bytes": 15364819,
+ "created": "2026-12-13 18:00",
+ "zip": "Super-LiberTEA-LE-1.1.3-27243501.zip",
+ "zip_sha256": "33f0b792a51bd496f7b6ba25c70adc381526bdb3b7749aa80071676566b60fa6",
+ "zip_bytes": 15366305,
  "variants": {
   "modular": {
    "option": "Live Lua Loader R38 (LuaJIT) + LLL mods",
@@ -23,14 +23,14 @@
     "divers_best_friend",
     "goose_nova_weapon_fov"
    ],
-   "patch_sha256": "33bb32ca826b239306ae0e55a7e80586242ffce3db3b50532c07544816d86699",
-   "patch_bytes": 14007312,
-   "chunk_bytes": 14007110,
+   "patch_sha256": "104138d82648417f245bcf325b8d13b1eb432861d61b1ac5c75d00dc6ff1f798",
+   "patch_bytes": 14008272,
+   "chunk_bytes": 14008065,
    "boot": {
     "lll_release": "R38-27243501-luajit.1",
     "lll_commit": "11db5589f003a7584922631da336aa5032524312",
     "lll_install_block_sha256": "67f4ebae4db45818194e69947b3559008e28c6be5683538897fb31a2f433b93a",
-    "mods_block_sha256": "108ee1733a8057900225f3670a15faa7f22c331702ef53b6a7d3805d05cc8a57",
+    "mods_block_sha256": "bd79cbb1ab7d11777e4fc8bc4e549682e0358c94f9784551ef0b24c292c37456",
     "prologue_sha256": "3aad53105c0c383524bc898956de5e2eb41213d178388e6f3acf2ef9eecae376",
     "lll_source_sha256": "8023de823ae6a9061971b2cdc75fd9b91f238d3f47d370c33eba9f67e540138b",
     "lll_files": {
@@ -42,7 +42,7 @@
     },
     "marker": "hd2_luajit_runtime_d8a2a44547eb7bfe.dll",
     "lll_luajit1_patch_sha256": "87f37684b7070e0689cacabcd038d1a9a1453455d121ade7d2316bb74e22988e",
-    "lll_patch_deployed_at_build": false,
+    "lll_patch_deployed_at_build": true,
     "stale_switch": []
    }
   }
@@ -176,10 +176,10 @@
    "manifest_sha256": "0c8792a7e3f6e25b162384c05ae8c7bd6c3f31948865f84843f5848aa8887d43"
   },
   "goose_bridge_combat": {
-   "version": "0.1.17-experimental-27243501.5",
+   "version": "0.1.17-experimental-27243501.7",
    "files": 55,
-   "bytes": 1325944,
-   "manifest_sha256": "47828cf6091859a2d2d2b8bdd6f468f2cf07faec083672917972586ff8c380d0"
+   "bytes": 1326899,
+   "manifest_sha256": "ca514c15ba8e4a69393d10e6c2934bf0068b4792cbfba072cdbd5122224f1cd9"
   },
   "dbf_freecam": {
    "version": "1.4.0-proton",
@@ -196,58 +196,58 @@
  },
  "zip_contents": 381,
  "separate": {
-  "Super-LiberTEA-LE-1.1.2-27243501-Live-Lua-Loader-R38-LuaJIT.zip": {
-   "sha256": "d0cee4d41ab7f2709a9dee31ca6bf5793d93b0795a46a0700ec7e468caa2dd50",
+  "Super-LiberTEA-LE-1.1.3-27243501-Live-Lua-Loader-R38-LuaJIT.zip": {
+   "sha256": "4ec75f17992cb1d63bb6fb93dda91feb51f648c84566a962292579086ef21da5",
    "bytes": 1885988,
    "files": 18
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-War-Journalist-Assets.zip": {
-   "sha256": "6883e703a50e7a79f40a3fddda6672bd353d4c1b588747c7eae76bcb7aa1b33b",
-   "bytes": 349319,
+  "Super-LiberTEA-LE-1.1.3-27243501-War-Journalist-Assets.zip": {
+   "sha256": "0b96750585637acc3b7b87cf2492b3756f398e89e1ce657059c52a0587e495e0",
+   "bytes": 349320,
    "files": 10
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-DiverKit.zip": {
-   "sha256": "740065c86b9034935dc40a600c7f9b4723b47758049eb1103824bdf0844ff127",
+  "Super-LiberTEA-LE-1.1.3-27243501-DiverKit.zip": {
+   "sha256": "376efda521c03719f7704673eaa5e3d59e000bba964872148564a502e1716542",
    "bytes": 543205,
    "files": 9
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-Smarter-Guard-Dogs.zip": {
-   "sha256": "17fbf06adec7e67b3ef10158b7dd61a2be2874d2f245af635922b9200583eee7",
-   "bytes": 1499769,
+  "Super-LiberTEA-LE-1.1.3-27243501-Smarter-Guard-Dogs.zip": {
+   "sha256": "e7daca0697c22a7efd52bf4a628f829256db58838ed314dad305b64850a4985c",
+   "bytes": 1499770,
    "files": 143
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-Vanilla-Plus-Megapack.zip": {
-   "sha256": "cbf132a2671a1ada9c55e999242eaa75f21ccb11d40b6065e82e3f0229b03ea2",
-   "bytes": 6398795,
+  "Super-LiberTEA-LE-1.1.3-27243501-Vanilla-Plus-Megapack.zip": {
+   "sha256": "c1a4d477466665cf139986712fefbf42f89ca52bbbdd12cb3c737b7247726fce",
+   "bytes": 6399960,
    "files": 160
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-Transmog.zip": {
-   "sha256": "2864a374e8609d27aca9c07f679e4ea01df81e2c63bd30a0e9fb3c168384d54c",
-   "bytes": 1656547,
+  "Super-LiberTEA-LE-1.1.3-27243501-Transmog.zip": {
+   "sha256": "4d691c3181a19ed42fb12cb71471cc5f255b71c919d476f7d71eb267cbd479d6",
+   "bytes": 1656548,
    "files": 52
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-DBF-MCM.zip": {
-   "sha256": "e24aaee8157860c4c8db5c1b567a4dcab192a2d2281829e34bea8a160a4053da",
+  "Super-LiberTEA-LE-1.1.3-27243501-DBF-MCM.zip": {
+   "sha256": "91ea5b8b34b2de3dbf2cda9789d7cf89f01d9e0c2e90181d323c21d8c8b1bdc1",
    "bytes": 87387,
    "files": 28
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-DBF-Modular.zip": {
-   "sha256": "233f215c98edfd60da14ccae4dbc77947a1cc2a8a71e22faca1d9fb2625a7ebc",
+  "Super-LiberTEA-LE-1.1.3-27243501-DBF-Modular.zip": {
+   "sha256": "b90a9cb759c0a0deadc3c78342c69d20b4d1f68743aa72e8b84d6475445ab9b1",
    "bytes": 242157,
    "files": 70
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-Bridge-Combat.zip": {
-   "sha256": "6088862bcd554771cd803e60d9ede1962889cc030c3c6813994c822d8330ba15",
-   "bytes": 467691,
+  "Super-LiberTEA-LE-1.1.3-27243501-Bridge-Combat.zip": {
+   "sha256": "21a0009cb4ed501cc331016ff8ffd6baef47a1aa653e7516929d0864d75adc91",
+   "bytes": 468097,
    "files": 56
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-War-Journalist-Proton.zip": {
-   "sha256": "7a083e2ecd75211f635348e44dac8f2ee62756c0b42bb6bb2457284bfdbc7fe4",
+  "Super-LiberTEA-LE-1.1.3-27243501-War-Journalist-Proton.zip": {
+   "sha256": "fd70e68e7c5e56b4bb8a6522f5182aa42ab9741b308e66a0da0ac819b77bd1b3",
    "bytes": 827297,
    "files": 90
   },
-  "Super-LiberTEA-LE-1.1.2-27243501-Gadget-Kit-LE.zip": {
-   "sha256": "522abc2dab27c6544d2e709f22d3532f772aaa689f970842dd5b85e7b604a9a2",
+  "Super-LiberTEA-LE-1.1.3-27243501-Gadget-Kit-LE.zip": {
+   "sha256": "4851e1778534a61fde97ea704040e7029d7ffe707545a4b0321f386ac8865054",
    "bytes": 1636976,
    "files": 112
   }

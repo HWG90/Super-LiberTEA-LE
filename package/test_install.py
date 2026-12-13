@@ -292,7 +292,10 @@ def main():
         lll, line = start()
         label = "upgrade from %s" % label
         stale = [s for s in boot["stale_switch"] if s["from_marker"] == v["boot"]["marker"]]
-        if stale:
+        if v["boot"]["marker"] == marker:
+            # The same LLL release (1.1.2 -> 1.1.3): LLL's block finds all its files in place.
+            check("%s: LLL" % label, lll, "%s files: 0 written, 7 in place" % lll_release)
+        elif stale:
             # LLL's block writes the five new files and keeps the switch and the game folder note; the mods block
             # then names this release's runtime.
             check("%s: LLL" % label, lll, "%s files: 5 written, 2 in place" % lll_release)
@@ -363,14 +366,17 @@ def main():
     # From the published 1.1.0 and 1.1.1 (26926980, LLL R38-26926980-luajit.1): the 26926980 line's builder kept 1.1.0's
     # receipt, zips, stage and install blocks in out/released/1.1.0 and holds 1.1.1's in out/ (RECEIPT.json, out/work,
     # out/stage); both are checked against that line's PUBLISHED.json before they run.
-    for old_version, receipt_file, folder, stage_dir, blocks_file in (
-            ("1.1.0", LINE_111 / "out/released/1.1.0/RECEIPT.json", LINE_111 / "out/released/1.1.0",
+    # 1.1.2 (27243501, this line's own first release): kept in out/released/1.1.2 before 1.1.3 was built.
+    for old_version, line_dir, receipt_file, folder, stage_dir, blocks_file in (
+            ("1.1.0", LINE_111, LINE_111 / "out/released/1.1.0/RECEIPT.json", LINE_111 / "out/released/1.1.0",
              LINE_111 / "out/released/1.1.0/stage", LINE_111 / "out/released/1.1.0/install-blocks.lua"),
-            ("1.1.1", LINE_111 / "RECEIPT.json", LINE_111 / "out", LINE_111 / "out/stage", LINE_111 / "out/work/install-blocks.lua")):
+            ("1.1.1", LINE_111, LINE_111 / "RECEIPT.json", LINE_111 / "out", LINE_111 / "out/stage", LINE_111 / "out/work/install-blocks.lua"),
+            ("1.1.2", HERE, HERE / "out/released/1.1.2/RECEIPT.json", HERE / "out/released/1.1.2",
+             HERE / "out/released/1.1.2/stage", HERE / "out/released/1.1.2/install-blocks.lua")):
         old = json.loads(receipt_file.read_text())
-        assert old["version"] == old_version and old["game_build"] == "26926980" and list(old["variants"]) == ["modular"]
+        assert old["version"] == old_version and old["game_build"] in ("26926980", "27243501") and list(old["variants"]) == ["modular"]
         checked = 0
-        for mod, rel, data in released_zips(old, folder, LINE_111):
+        for mod, rel, data in released_zips(old, folder, line_dir):
             assert (stage_dir / mod / rel).read_bytes() == data, (old_version, mod, rel)
             checked += 1
         assert checked == sum(r["files"] for r in old["mods"].values()), (old_version, checked)

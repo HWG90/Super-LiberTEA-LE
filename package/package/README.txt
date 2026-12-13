@@ -1,4 +1,4 @@
-Super LiberTEA - LE (Linux Edition) 1.1.2                     Helldivers 2 Steam build 27243501 (Update 8.0.1)
+Super LiberTEA - LE (Linux Edition) 1.1.3                     Helldivers 2 Steam build 27243501 (Update 8.0.1)
 
 LINUX / PROTON ONLY. IT WILL NOT WORK ON NATIVE WINDOWS (system error 577 for the LuaJIT runtime and cffi DLLs).
 One HD2 Arsenal mod. Import it, deploy it, play.
@@ -9,7 +9,7 @@ WHAT IS INSIDE
   DBF Modular 0.1.0-dev.33           Diver's Best Friend R46 with the Bracket HUD
   Vanilla Plus Megapack v42          all 25 of its mods, LuaJIT self-healing port (includes Mod Options Menu, Mod Bindings
                                      Menu and Controllable Hover Pack 1.8.3)
-  Goose Bridge Combat                0.1.17-experimental-27243501.5 (experimental)
+  Goose Bridge Combat                0.1.17-experimental-27243501.7 (experimental)
   War Journalist (Proton) 1.4.0      Photo Mode with bone posing and saved poses (build 20261213.1834-b11d0b9), with the
                                      1.2.0 assets
   Goose Gadget Kit LE                @GADGET@ with the Unlocks, Spawner (and its loadout editor) and First Person
@@ -44,7 +44,7 @@ Everything goes to %LOCALAPPDATA%\LLL\Helldivers2 inside the game's Proton prefi
   Backups\<mod>-superlibertea-<time> and the log says why; if you had picked Diver's Best Friend R46 LE, DBF
   Modular is installed in its place. A Diver's Best Friend you installed yourself is left alone and reported (turn
   one off in LLL.cfg: only one DBF can run).
-  Logs\SuperLiberTEA-files.log: "Super LiberTEA - LE 1.1.2 mods: 0 written, N in place" on later starts,
+  Logs\SuperLiberTEA-files.log: "Super LiberTEA - LE 1.1.3 mods: 0 written, N in place" on later starts,
   followed by "set aside: ..." or "left alone: ..." when it moved or skipped something.
 Settings live in LLL\Helldivers2\Settings and are never touched.
 
@@ -72,6 +72,9 @@ KNOWN LIMITS
 - War Journalist captures screenshots with its Linux host worker; Wine's capture API is a stub.
 
 CHANGES
+1.1.3  The Megapack's Mod Bindings Menu and Mod Options Menu work on 8.0.1 again: in 1.1.2 every mod keybind
+       (DBF List Select among them) did nothing and Mod Options Menu did not work. Bridge Combat 27243501.7:
+       support weapons from the terminal arrive again. Everything else is as in 1.1.2.
 1.1.2  For Helldivers 2 Update 8.0.1 (Steam build 27243501). LLL R38-27243501-luajit.1 and every mod that needed it
        updated: DBF Modular dev.33 (the stratagem menu no longer crashes the game), Bridge Combat 27243501.5 (your
        first weapon key on a fresh ship is no longer lost), War Journalist 1.4.0 (Proton) b11d0b9 (HUD hiding

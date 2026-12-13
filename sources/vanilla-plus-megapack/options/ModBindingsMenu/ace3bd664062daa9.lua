@@ -4165,17 +4165,17 @@ local NATIVE_CODE = {
     reset_list = {LIST_RESET_RVA, '\x40\x53\x48\x83\xec\x20\x48\x8b\xd9\x85\xd2\x74\x30\x83\xea\x01',
                   'binding list reset changed', 'void (__fastcall *)(void *, int)'},
     consume = {INPUT_CONSUME_RVA, '\x40\x53\x48\x83\xec\x20\x4c\x8b\xd1\x4c\x8b\xca\x48\x8b\xca\xe8\x6c\x27\x2a\xff',
-               'input consume routine changed', 'MBM_consume_action'},
+               'input consume routine changed', 'MBM_consume_action', mask = string.rep('\255', 16) .. string.rep('\0', 4)},  -- the call's rel32: its callee did not move
 }
 local native_fn = {}
 -- true once verified (the function is then cast), false when the bytes differ, nil while unreadable.
 local function native_ready(name)
     if native_fn[name] then return true end
     local entry = NATIVE_CODE[name]
-    local bytes = read(state.base + entry[1], #entry[2])
-    if bytes == nil then return nil end
-    if bytes ~= entry[2] then return false end
-    native_fn[name] = ffi.cast(entry[4], state.base + entry[1])
+    local L = PROOF_LOCATORS.native or PROOF.locator(read, state.base, {chunk = 0xF00}); PROOF_LOCATORS.native = L
+    local s, at = L.row({entry[1], entry[2], entry.mask})  -- 8.0.1 self-heal: in place, a neighbour's delta, the only match within 0x1000
+    if s == 'waiting' then return nil end; if s ~= 'proven' then return false end
+    native_fn[name] = ffi.cast(entry[4], state.base + at)
     return true
 end
 -- A native found changed after the build check (its page was not resident then): the build check's
@@ -4230,9 +4230,9 @@ local function initialize()
         if built == nil then return why end
         check(built, why)
         state.base = memory.address(memory.module('game.dll'))
-        check(read(state.base + TAB_LABELS_RVA, 12) ==
-              '\x51\xf4\x70\x8d\x60\x5c\x5e\xf1\xeb\x7f\x84\x00',
-              'binding tab labels changed')
+        local tabs_state, tabs_at = (PROOF_LOCATORS.native or PROOF.locator(read, state.base, {chunk = 0xF00})).row({TAB_LABELS_RVA, '\x51\xf4\x70\x8d\x60\x5c\x5e\xf1\xeb\x7f\x84\x00'})
+              if tabs_state == 'proven' then TAB_LABELS_RVA = tabs_at end  -- 8.0.1 self-heal: the table found by its own 12 bytes
+              check(tabs_state == 'proven', 'binding tab labels changed')
         -- Native code (port 26088801): checked now where its page is resident, else right before its
         -- first call (native_ready, native below); changed bytes refuse the build here as before.
         local deferred = {}

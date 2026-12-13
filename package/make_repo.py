@@ -170,7 +170,7 @@ def main():
         "`indev/dbf-mcm-26926980`, commit `%s`." % inputs["mods"]["dbf_mcm"]["git"]["commit"]])
     report["dbf-mcm"] = inputs["mods"]["dbf_mcm"]["git"]["commit"]
 
-    # Bridge Combat: the folder as shipped and its builder, committed (27243501.5, b8e1d59e); a change in its working
+    # Bridge Combat: the folder as shipped and its builder, committed (27243501.7, 02366006); a change in its working
     # tree would be copied over the commit and counted.
     dest = src / "bridge-combat"
     copy_tree(STAGE / "goose_bridge_combat", dest / "goose_bridge_combat")
@@ -186,7 +186,7 @@ def main():
     differ = [p.relative_to(STAGE / "goose_bridge_combat").as_posix() for p in (STAGE / "goose_bridge_combat").rglob("*")
               if p.is_file() and not BINARY.search(p.name) and (port / p.relative_to(STAGE / "goose_bridge_combat")).read_bytes() != p.read_bytes()]
     assert not differ, "the Bridge builder's port folder is not what ships: %s" % differ[:5]
-    source_md(dest, "Goose Bridge Combat 0.1.17-experimental-27243501.5", [
+    source_md(dest, "Goose Bridge Combat 0.1.17-experimental-27243501.7", [
         "`goose_bridge_combat/` is the LLL folder mod as shipped. `builder/native-work/bridge-original` is the Linux HD2",
         "workspace, branch `indev/bridge-combat-27243501`, commit `%s`%s. `port-27243501/`" % (commit, " with %d changed files of its working tree" % len(changed) if changed else ""),
         "holds the ported folder, its fixtures and the weapon menu DLL source (`dll/`, built with `build_dll.py`, Zig 0.14.1)."])
@@ -243,10 +243,10 @@ def main():
          ["Original: Nexus Mods (Helldivers 2) mod 16610. LuaJIT port for build 26926980 by Goose; it runs unchanged on",
           "27243501 (tested there).",
           "Extracted from the shipped patches, by option folder; each file is one Lua resource named by its resource key."]),
-        ("megapack", "vanilla-plus-megapack", "Vanilla Plus Megapack v42, LuaJIT self-healing (selfheal.4)",
+        ("megapack", "vanilla-plus-megapack", "Vanilla Plus Megapack v42, LuaJIT self-healing (selfheal.5)",
          ["Original by CowboyBingus and the authors of the bundled mods (VanillaPlusMegapack-README.txt). 25 options ported",
           "to LuaJIT by Goose (Controllable Hover Pack 1.8.3); they find moved game code again by byte proof (26926980 and",
-          "27243501; Linux HD2 workspace, branch `indev/build-27243501-selfheal`, 4666d9b). Extracted from the shipped patches, by",
+          "27243501; Linux HD2 workspace, branch `indev/build-27243501-selfheal`, de6a71d). Extracted from the shipped patches, by",
           "option folder; each file is one Lua resource named by its resource key."]),
     ]:
         dest = src / folder

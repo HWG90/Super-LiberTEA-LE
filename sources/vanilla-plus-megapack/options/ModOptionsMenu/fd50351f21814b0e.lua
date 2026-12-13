@@ -1470,26 +1470,26 @@ local function initialize()
         local native = {}
         local deferred = {}
         for name, entry in pairs(NATIVE) do
-            local at = ffi.cast('const uint8_t *', base + entry[1])
-            local bytes = memory.read(at, #entry[2])
-            if bytes then
-                assert(bytes == entry[2], name .. ' changed')
-                native[name] = ffi.cast(entry[3], base + entry[1])
+            local L = PROOF_LOCATORS.native or PROOF.locator(function(a, n) return memory.read(ffi.cast('const uint8_t *', a), n) end, base, {chunk = 0xF00}); PROOF_LOCATORS.native = L
+            local s, rva = L.row({entry[1], entry[2]})  -- 8.0.1 self-heal: in place, a neighbour's delta, the only match within 0x1000
+            if s == 'proven' then
+                native[name] = ffi.cast(entry[3], base + rva)
+            elseif s ~= 'waiting' then error(name .. ' changed', 0)
             else
                 deferred[#deferred + 1] = name
                 native[name] = function(...)
-                    local now = memory.read(at, #entry[2])
-                    assert(now, name .. ' not resident yet')
-                    assert(now == entry[2], name .. ' changed')
-                    native[name] = ffi.cast(entry[3], base + entry[1])
+                    local now, where = L.row({entry[1], entry[2]})
+                    assert(now ~= 'waiting', name .. ' not resident yet')
+                    assert(now == 'proven', name .. ' changed')
+                    native[name] = ffi.cast(entry[3], base + where)
                     return native[name](...)
                 end
             end
         end
         if #deferred > 0 then note('Checked at first use (code not resident yet): ' .. table.concat(deferred, ', ')) end
-        for index, label in ipairs(NATIVE_LABELS.tabs) do
-            assert(get32(base + TAB_LABELS_RVA + (index - 1) * 4) == label, 'tab labels changed')
-        end
+        local L = PROOF_LOCATORS.native; local function le(v) return string.char(v % 256, math.floor(v / 256) % 256, math.floor(v / 65536) % 256, math.floor(v / 16777216) % 256) end; local function find(old, bytes) local s, at = L.row({old, bytes}); if s == 'proven' then return at end; return old end
+        local tabs = ''; for _, label in ipairs(NATIVE_LABELS.tabs) do tabs = tabs .. le(label) end; TAB_LABELS_RVA = find(TAB_LABELS_RVA, tabs); CATEGORY_TABLE_RVA = find(CATEGORY_TABLE_RVA + 8, le(NATIVE_LABELS.categories[1])) - 8
+        INERT_DESCRIPTOR_RVA = find(INERT_DESCRIPTOR_RVA, le(INERT_SETTING) .. le(10)); for index, label in ipairs(NATIVE_LABELS.tabs) do assert(get32(base + TAB_LABELS_RVA + (index - 1) * 4) == label, 'tab labels changed') end  -- 8.0.1 self-heal: the tables found by their own bytes, then checked in full
         for index, label in ipairs(NATIVE_LABELS.categories) do
             assert(get32(base + CATEGORY_TABLE_RVA + (index - 1) * CATEGORY_RECORD + 8) == label,
                    'category labels changed')

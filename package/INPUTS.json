@@ -1,5 +1,5 @@
 {
- "purpose": "Inputs of Super LiberTEA - LE (Linux Edition) 1.1.2, as collected; build reads only these copies",
+ "purpose": "Inputs of Super LiberTEA - LE (Linux Edition) 1.1.3, as collected; build reads only these copies",
  "parts": {
   "wj-assets": {
    "source": "/home/goose/.config/hd2arsenal/mods/War-Journalist-1.2.0-Assets_AR297988",
@@ -10,10 +10,7 @@
     "Assets/9ba626afa44a3aa3.patch_0": "238b8f4a3875ac9ac845af8c41fa50c34d4a725503f0b074f3d489db84ba6fb6",
     "Assets/ee6b1ba7e22d71ed.patch_0": "3e2e03373d55ce12b3afa8756926d52b69c788a113070fbcd9fb0e46fd2ef79a"
    },
-   "patches_not_deployed_now": [
-    "Assets/9ba626afa44a3aa3.patch_0",
-    "Assets/ee6b1ba7e22d71ed.patch_0"
-   ]
+   "patches_not_deployed_now": []
   },
   "diverkit": {
    "source": "/home/goose/.config/hd2arsenal/mods/DiverKit-8.14.31-LuaJIT-27243501-r16",
@@ -23,9 +20,7 @@
    "patches": {
     "Addon/9ba626afa44a3aa3.patch_0": "4c2659869af76cde885dd08f12385c86967229987efb223138300e0283235c11"
    },
-   "patches_not_deployed_now": [
-    "Addon/9ba626afa44a3aa3.patch_0"
-   ]
+   "patches_not_deployed_now": []
   },
   "sgd": {
    "source": "/home/goose/.config/hd2arsenal/mods/Smarter-Guard-Dogs-5.2.0-LuaJIT-26926980",
@@ -66,37 +61,19 @@
     "Tesla Tower/9ba626afa44a3aa3.patch_0": "679695e5b438b13ef1435d70036783bc01825f410514a99d37816cdfc1a5347c"
    },
    "patches_not_deployed_now": [
-    "Armor Intelligence/9ba626afa44a3aa3.patch_0",
-    "Guard Dogs/9ba626afa44a3aa3.patch_0",
-    "Laser Brightness 100/9ba626afa44a3aa3.patch_0",
     "Laser Brightness 150/9ba626afa44a3aa3.patch_0",
     "Laser Brightness 200/9ba626afa44a3aa3.patch_0",
     "Laser Brightness 50/9ba626afa44a3aa3.patch_0",
     "Laser Brightness 75/9ba626afa44a3aa3.patch_0",
-    "Marker Opacity 100/9ba626afa44a3aa3.patch_0",
     "Marker Opacity 25/9ba626afa44a3aa3.patch_0",
     "Marker Opacity 50/9ba626afa44a3aa3.patch_0",
     "Marker Opacity 75/9ba626afa44a3aa3.patch_0",
-    "Marker Size 100/9ba626afa44a3aa3.patch_0",
     "Marker Size 150/9ba626afa44a3aa3.patch_0",
     "Marker Size 200/9ba626afa44a3aa3.patch_0",
     "Marker Size 50/9ba626afa44a3aa3.patch_0",
     "Marker Size 75/9ba626afa44a3aa3.patch_0",
-    "Ping Targeting/9ba626afa44a3aa3.patch_0",
-    "SEAF Safety/9ba626afa44a3aa3.patch_0",
-    "Safety/9ba626afa44a3aa3.patch_0",
-    "Sentries/9ba626afa44a3aa3.patch_0",
-    "Sentry Safety/9ba626afa44a3aa3.patch_0",
-    "Smarter Guard Dogs/9ba626afa44a3aa3.patch_0",
-    "Target Prioritization/9ba626afa44a3aa3.patch_0",
-    "Targeting Laser Glow/9ba626afa44a3aa3.patch_0",
     "Targeting Laser Green/9ba626afa44a3aa3.patch_0",
-    "Targeting Laser Red/9ba626afa44a3aa3.patch_0",
-    "Targeting Laser/9ba626afa44a3aa3.patch_0",
-    "Targeting Marker Behind Walls/9ba626afa44a3aa3.patch_0",
-    "Targeting Marker/9ba626afa44a3aa3.patch_0",
-    "Teammate Safety/9ba626afa44a3aa3.patch_0",
-    "Tesla Tower/9ba626afa44a3aa3.patch_0"
+    "Targeting Marker Behind Walls/9ba626afa44a3aa3.patch_0"
    ]
   },
   "megapack": {
@@ -122,8 +99,8 @@
     "options/KnowYourConstellation/9ba626afa44a3aa3.patch_0": "0dc6a621096eea22faa6f8961eeb324772f39a2a7ffab95e37ef5fa72beb71d0",
     "options/LaserSentryCooldown/9ba626afa44a3aa3.patch_0": "122ab943db6d0d8fac1e4b88c5db82fa5b5cf6cd626acffc524574c8aa48d2d5",
     "options/MatchYourColors/9ba626afa44a3aa3.patch_0": "428b1e42239aaf4789534b85e9d75965561beacad2966e621d31aa222c5e4eeb",
-    "options/ModBindingsMenu/9ba626afa44a3aa3.patch_0": "72855bec223908c7f38267bb6be9160951b91ff587002ad984516a7695fac592",
-    "options/ModOptionsMenu/9ba626afa44a3aa3.patch_0": "265c967bf9693b278760e49ff511366d8be7b9f2873504774d77d751dbaedc25",
+    "options/ModBindingsMenu/9ba626afa44a3aa3.patch_0": "2ede629118f019f8019ddef4e918ed369e5299cc4ce9bc000f1ccccf0dabfeba",
+    "options/ModOptionsMenu/9ba626afa44a3aa3.patch_0": "a2b19e1dd98b9598ee51829c732fff20090e911f003891e94efcbaa26544e77f",
     "options/ReinforcementBeaconsFixed/9ba626afa44a3aa3.patch_0": "95ecc5d7f117b58f53d807c0b9759356377e73218821b2eed817e18c5b143209",
     "options/SentryAimRetention/9ba626afa44a3aa3.patch_0": "fc3e6be4042620e55e51a8b2f803167a46a04e1ee4c8276b7a744db834a04ae6",
     "options/ShallowWaterDiving/9ba626afa44a3aa3.patch_0": "de46e891c7494b74053ba5dead6e0a2d6cb62670e1c0d99179be786fff592080",
@@ -132,34 +109,7 @@
     "options/StickyGrenadeHandles/9ba626afa44a3aa3.patch_0": "b8ec27086044e28ee67fdef170c6f0e747e18a0811faa7d9a47ae4e04fcdbc65",
     "options/StratagemHeroExpanded/9ba626afa44a3aa3.patch_0": "11c186e69814e11f5a05a1a4e1c2fc0bcad20292bf71967d5c5115222a15a27f"
    },
-   "patches_not_deployed_now": [
-    "options/ArcThrowerRevamped/9ba626afa44a3aa3.patch_0",
-    "options/ArmoryPreviewCache/9ba626afa44a3aa3.patch_0",
-    "options/BetterLobbyManagement/9ba626afa44a3aa3.patch_0",
-    "options/BetterStratagemBounce/9ba626afa44a3aa3.patch_0",
-    "options/ClickableScrollbars/9ba626afa44a3aa3.patch_0",
-    "options/ConsistentVaulting/9ba626afa44a3aa3.patch_0",
-    "options/ControllableHoverPack/9ba626afa44a3aa3.patch_0",
-    "options/EnemyCollisionSynchronized/9ba626afa44a3aa3.patch_0",
-    "options/FlameDamageFixed/9ba626afa44a3aa3.patch_0",
-    "options/FoliagePassThrough/9ba626afa44a3aa3.patch_0",
-    "options/GalacticMenuHotkey/9ba626afa44a3aa3.patch_0",
-    "options/HellpodDropHold/9ba626afa44a3aa3.patch_0",
-    "options/HellpodSteeringUnlocked/9ba626afa44a3aa3.patch_0",
-    "options/HolsterYourShield/9ba626afa44a3aa3.patch_0",
-    "options/KnowYourConstellation/9ba626afa44a3aa3.patch_0",
-    "options/LaserSentryCooldown/9ba626afa44a3aa3.patch_0",
-    "options/MatchYourColors/9ba626afa44a3aa3.patch_0",
-    "options/ModBindingsMenu/9ba626afa44a3aa3.patch_0",
-    "options/ModOptionsMenu/9ba626afa44a3aa3.patch_0",
-    "options/ReinforcementBeaconsFixed/9ba626afa44a3aa3.patch_0",
-    "options/SentryAimRetention/9ba626afa44a3aa3.patch_0",
-    "options/ShallowWaterDiving/9ba626afa44a3aa3.patch_0",
-    "options/SoundSystemsRebalanced/9ba626afa44a3aa3.patch_0",
-    "options/SoundSystemsRebalanced/9ba626afa44a3aa3.patch_1",
-    "options/StickyGrenadeHandles/9ba626afa44a3aa3.patch_0",
-    "options/StratagemHeroExpanded/9ba626afa44a3aa3.patch_0"
-   ]
+   "patches_not_deployed_now": []
   },
   "transmog": {
    "source": "/home/goose/.config/hd2arsenal/mods/HD2-Transmog-Foundation-LuaJIT-26926980-heal.1",
@@ -180,17 +130,11 @@
     "PassiveIconsOn/9ba626afa44a3aa3.patch_0": "bc7892f7c687401310700874b04b4b5d6cd07154968a00c940520cb5bdbf234b"
    },
    "patches_not_deployed_now": [
-    "Addon/9ba626afa44a3aa3.patch_0",
-    "ArmoryInterface/9ba626afa44a3aa3.patch_0",
     "ArmoryInterfaceOff/9ba626afa44a3aa3.patch_0",
     "DeveloperTools/9ba626afa44a3aa3.patch_0",
-    "DeveloperToolsOff/9ba626afa44a3aa3.patch_0",
     "HelmetOff/9ba626afa44a3aa3.patch_0",
-    "HelmetOn/9ba626afa44a3aa3.patch_0",
-    "IndependentStats/9ba626afa44a3aa3.patch_0",
     "LookStats/9ba626afa44a3aa3.patch_0",
-    "PassiveIconsOff/9ba626afa44a3aa3.patch_0",
-    "PassiveIconsOn/9ba626afa44a3aa3.patch_0"
+    "PassiveIconsOff/9ba626afa44a3aa3.patch_0"
    ]
   }
  },
@@ -317,14 +261,14 @@
   },
   "goose_bridge_combat": {
    "source": "/home/goose/Projects/Linux HD2 Mods/builds/27243501/mods/bridge-combat/stage/goose_bridge_combat",
-   "version": "0.1.17-experimental-27243501.5",
+   "version": "0.1.17-experimental-27243501.7",
    "files": {
     "LICENSE": "b0568f2a9459b2a5b973086fd1d7c8664be9f08b6f4f73c9263070944100915d",
     "README.md": "80afdeeac2b0189bbeba8be1573c7fbf1237099caace49d2997b5f526daf1eed",
     "TERMINAL-ICONS.md": "0162b921e127e87fe4c2539e3e2afdf6c017c107c3d65f63870785215964281c",
     "config/defaults.cfg": "122d429f7eae1e13536927a389e96cdeb63c5c8b12f1533a3b2b40c9fa2a7522",
     "main.lua": "e5de3ca987b07571a2de74374239caeee784d12c925bc4ef081ec40ee02497ca",
-    "manifest.json": "47828cf6091859a2d2d2b8bdd6f468f2cf07faec083672917972586ff8c380d0",
+    "manifest.json": "ca514c15ba8e4a69393d10e6c2934bf0068b4792cbfba072cdbd5122224f1cd9",
     "native/BridgeCombatWeaponMenu-31eda2e5103c.dll": "31eda2e5103c6932557017f2a735c1e577ee8974e797939a36a30b5e72c66524",
     "src/ammo_console.lua": "79b8400e597ecf59be62013dbb3a583af3898ddf199c3a20f3b02ef58ef1f895",
     "src/ammo_station_anchor.lua": "9224edc7c68b95327ed913e2164cb488bd0fd951cfdc3fd8daddd7b828f9b761",
@@ -348,12 +292,12 @@
     "src/fx_assets_catalog.lua": "726548c6593c4d4553130d1a38940fd96fece7d8b943ad082b90f8a69b992bd2",
     "src/fx_resource_readiness.lua": "6664324b647fff015ffee6a758af13efcd0f3b23d0a0b0574c513bf1ef639d1c",
     "src/mcm.lua": "25e7f58e572f0ececbf39c15ba60edf26a75f4892d91bcab084f4bc65669a359",
-    "src/runtime.lua": "97fc2f24160be0b02807ab43ebb8ad9cf8774c39ea197dbb5c7c5488c7db8b11",
+    "src/runtime.lua": "5c948c74bde9226742dd05a00adf13b0eb2598a02e5219d5c2736f431e864808",
     "src/sha256.lua": "795a0d393f65b96773ddc49670d327d48022b848e5b795dd23e4a703518c4985",
     "src/ship_return.lua": "d05fdc36faa28a7d18fd9195f1bc02a70f3654fd80dfcde59139c90598c6719d",
     "src/ship_visibility.lua": "7302ff97d4139cd3ab192f66e6ebfbb79eaf361f7dc175fb79fcbde2c0e1f630",
     "src/support_catalogue.lua": "3ae9b9236c2c621a599aac461d29abf0a7e8512552e3761222641470ce5afa91",
-    "src/support_weapons.lua": "0468111b8bdc94548bab289a3700b0d062a3f9173bbd232dbb2897b2203ce8bf",
+    "src/support_weapons.lua": "ccd2cddd359448c8dd8649c53f185243663d8a64b1dfd53ddf159365a64fb6ce",
     "src/terminal_icons.lua": "8ba74a328d95748ed4946cb1fbf921dcf052d3397a77f5155422657856f4f526",
     "src/terminal_input_binary.lua": "e36c8813100b30b272184f1d06432f72676ac1a4bd99057cfa04ceeb5244a5a3",
     "src/terminal_render.lua": "d6c67bc6a3e477cc0ae1efa938a5a433247757170197215d86ba415a374ca5c8",
@@ -377,7 +321,7 @@
    },
    "origin": {
     "repo": "/home/goose/Worktrees/linux-hd2/bridge-combat-27243501",
-    "commit": "b8e1d59eeb371ca200d133f7088b2eeafc7cb7f7",
+    "commit": "02366006aba7c6e0414bf407a9597d0d49ae38fe",
     "branch": "indev/bridge-combat-27243501",
     "head_is_commit": true
    },

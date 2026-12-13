@@ -30,7 +30,7 @@ sys.path.insert(0, str(LLL_DIR))
 import build_lll_boot as L  # noqa: E402
 
 NAME = "Super LiberTEA - LE (Linux Edition)"
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 GAME_BUILD = "27243501"
 UPDATE = "Update 8.0.1"
 LLL_RELEASE = "R38-27243501-luajit.1"
@@ -39,7 +39,7 @@ GUID = str(uuid.uuid5(uuid.NAMESPACE_URL, REPO))
 # Shown in every Arsenal manifest this build writes (STAMP_LINE): the repo branch it is released from, the game build,
 # the patch number of VERSION and when this release was made. CREATED is set per release, so builds stay reproducible.
 BRANCH = "main"
-CREATED = "2026-12-13 12:00"
+CREATED = "2026-12-13 18:00"
 STAMP = tuple(int(n) for n in re.split(r"[- :]", CREATED)) + (0,)
 STAMP_LINE = "Super LiberTEA - LE %s · branch %s · build %s · patch %s · created %s" % (VERSION, BRANCH, GAME_BUILD, VERSION.rsplit(".", 1)[1], CREATED)
 ARCHIVE = "9ba626afa44a3aa3.patch_0"
@@ -101,9 +101,9 @@ FOLDER_MODS = [
          zip="DBF-Modular", needs="Live Lua Loader R38 (LuaJIT): the Live-Lua-Loader-R38-LuaJIT download of this release, or the full package; "
          "DBF-MCM and Mod Bindings Menu (in the Vanilla-Plus-Megapack download). Run one DBF: set [\"divers_best_friend\"] = false "
          "in LLL.cfg if Diver's Best Friend is installed."),
-    dict(id="goose_bridge_combat", title="Goose Bridge Combat", version="0.1.17-experimental-27243501.5",
+    dict(id="goose_bridge_combat", title="Goose Bridge Combat", version="0.1.17-experimental-27243501.7",
          source=STAGES / "bridge-combat/stage/goose_bridge_combat",
-         origin=("/home/goose/Worktrees/linux-hd2/bridge-combat-27243501", "b8e1d59e", "indev/bridge-combat-27243501"),
+         origin=("/home/goose/Worktrees/linux-hd2/bridge-combat-27243501", "02366006", "indev/bridge-combat-27243501"),
          zip="Bridge-Combat", needs=LLL_NEEDS + " DBF-MCM is optional (its settings page)."),
     dict(id="dbf_freecam", title="War Journalist (Proton)", version="1.4.0-proton",
          source=WJ_BUILD / "stage/dbf_freecam", build="20261213.1834-b11d0b9",
@@ -406,7 +406,13 @@ def lll_dropin():
     prologue = (L.MAIN / "prologue.lua").read_bytes()
     assert sha(prologue) == L.PROLOGUE_SHA == dropin["prologue_sha256"]
     head = git(L.NEW_LLL, "rev-parse", "HEAD")
-    assert head == receipt["lll_commit"] and not git(L.NEW_LLL, "status", "--porcelain"), "the LLL checkout is not the release's commit, clean"
+    # The LLL release put its public tag on a README-only commit after the build commit (1a9eb71 on 11db558); the
+    # boot patch is built from the receipt's commit, so a checkout ahead of it only in README.md is accepted (the
+    # source bytes are checked against the receipt below either way).
+    ahead = git(L.NEW_LLL, "diff", "--name-only", receipt["lll_commit"], "HEAD").split()
+    assert git(L.NEW_LLL, "merge-base", "--is-ancestor", receipt["lll_commit"], "HEAD") == "" and set(ahead) <= {"README.md"} \
+        and not git(L.NEW_LLL, "status", "--porcelain"), "the LLL checkout is not the release's commit, clean"
+    head = receipt["lll_commit"]
     files, marker = L.native_set(LLL_DIR / "native", RUNTIME_DLL)
     assert marker == dropin["marker"] and {n: sha(d) for n, d in files.items()} == dropin["files"]
     upgrades = [(u["from_release"], u["from_marker"]) for u in dropin["upgrade"]]
