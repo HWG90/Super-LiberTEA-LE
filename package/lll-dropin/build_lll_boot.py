@@ -1,4 +1,6 @@
-"""Build LLL's boot patch for 26926980: the Lua 5.1 (PUC) fallback with the LuaJIT handoff, staged only.
+"""Build LLL's boot patch for 27243501 (no game build pins): the Lua 5.1 (PUC) fallback with the LuaJIT handoff, staged only.
+
+Derived from builds/26926980/lll/build_lll_boot.py; the toolchain check now reproduces the deployed 26926980 package.
 
 Same composition as the deployed 26568081 package (../../26568081/lll/build_lll_boot.py): LLL
 tools/build_steam_release.source() with the stock boot, the helper pipe and the native helper names,
@@ -29,7 +31,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BUILDS = HERE.parent.parent
-BUILD_ID, OLD_ID = "26926980", "26568081"
+BUILD_ID, OLD_ID = "27243501", "26926980"
 OLD = BUILDS / OLD_ID
 DEPS = "/home/goose/Documents/Codex/2026-10-22/a-2/work/ffi-comparison/python-deps"   # lz4 for LLL's tools
 MAIN = Path("/home/goose/Documents/ChatGPT/Linux HD2/runtime-modules/boot-handoff")   # read only: lua32, prologue, original archive
@@ -37,16 +39,19 @@ LUA32 = MAIN / "tools" / "lua32"
 ORIGINAL = MAIN / "original" / "9ba626afa44a3aa3.patch_0"
 ORIGINAL_SHA = "8c63e0c9b8d39711c49d4c1ddd0021a6994a25ed68a458035d05db8877b25423"
 PROLOGUE_SHA = "3aad53105c0c383524bc898956de5e2eb41213d178388e6f3acf2ef9eecae376"
-OLD_COMMIT = "1cd9948dc34cf1756c54a046fd93a60e45da636b"                 # indev/lll-26568081: built the deployed package
-NEW_LLL = Path("/home/goose/Worktrees/linux-hd2/lll-26926980")          # indev/lll-26926980
-OLD_RUNTIME = OLD / "runtime" / "out" / "hd2_lua_environment.d6c1aec3.dll"
-DEPLOYED = Path.home() / ".config/hd2arsenal/mods/LLL-R38-LuaJIT-26568081/LLL-R38/9ba626afa44a3aa3.patch_0"
-OLD_SOURCE_SHA = "6be284a830612486be9c4ac5680cc7c7af2858b0db77724159cee707ca45e6ea"
-OLD_PLAIN_SHA = "36a1c1facca8e7ccc034ff04f453860ae22f385d6b89a6376e7a99385a143a18"
-OLD_DROPIN_SHA = "425edeb2d65a904c75f1a8e4daa969dd306a97df00f220cfca8a3bcb0eff68b9"
-OLD_RELEASE = "R38-26568081-luajit.1"
-OLD_UPGRADE = ("R38-26251122-luajit.2", "hd2_luajit_runtime_9a596e2f766ff92c.dll")
-PUC_RELEASE = "R38-26926980-puc.1"                                      # the interim drop-in without a runtime
+OLD_COMMIT = "e44a94c3f4bbbbe3d0ae9ed2ad76be240bb257ad"                 # indev/lll-26926980: built the deployed package
+NEW_LLL = Path("/home/goose/Worktrees/linux-hd2/lll-27243501")          # indev/lll-27243501
+OLD_RUNTIME = OLD / "runtime" / "out" / "cand" / "hd2_lua_environment.dll"
+DEPLOYED = Path.home() / ".config/hd2arsenal/mods/LLL-R38-LuaJIT-26926980/LLL-R38/9ba626afa44a3aa3.patch_0"
+OLD_SOURCE_SHA = "8f6d3c523d779b8571f367ea19d5840bdc6ea3b9ed3abc87312774789529e29d"
+OLD_PLAIN_SHA = "3f7e864df00ceb7797622f474829b1329d063f63c7541e23f21db624765e8832"
+OLD_DROPIN_SHA = "466b654a824cd6c76a013d2fadb76d4261fe9bf832c50a5b70daef78efde8992"
+OLD_RELEASE = "R38-26926980-luajit.1"
+# The deployed 26926980 drop-in switched these once (its receipt's "upgrade" list).
+OLD_UPGRADES = [("R38-26568081-luajit.1", "hd2_luajit_runtime_d6c1aec33706b30e.dll"), ("R38-26926980-puc.1", "hd2_luajit_runtime_d6c1aec33706b30e.dll")]
+PUBLIC_UPGRADES = [("R38-26251122-luajit.2", "hd2_luajit_runtime_9a596e2f766ff92c.dll"),
+                   ("R38-26251122-luajit.1", "hd2_luajit_runtime_8a19f22d787b667c.dll")]
+PUC_RELEASE = "R38-26926980-puc.1"                                      # the 26926980 interim (only its upgrade line is rendered)
 PIPE = "lll_steam_05052a2fb04dbddc81b8070f45f2ae53"
 LABEL = "R38-26251122-luajit.1"
 ARCHIVE = "9ba626afa44a3aa3.patch_0"
@@ -194,9 +199,9 @@ def main():
     parser.add_argument("--release", help="package name in LLL-files.log (default: R38-26926980-luajit.1, or %s without a runtime)" % PUC_RELEASE)
     parser.add_argument("--lll", type=Path, default=NEW_LLL)
     args = parser.parse_args()
-    args.release = args.release or ("R38-26926980-luajit.1" if args.runtime else PUC_RELEASE)
+    args.release = args.release or ("R38-27243501-luajit.1" if args.runtime else "R38-27243501-puc.1")
     assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", args.release)
-    assert args.runtime or args.release != "R38-26926980-luajit.1", "the luajit release name needs --runtime"
+    assert args.runtime or args.release != "R38-27243501-luajit.1", "the luajit release name needs --runtime"
     new_build = json.loads((HERE.parent / "BUILD.json").read_text())
     old_build = json.loads((OLD / "BUILD.json").read_text())
     assert new_build["build_id"] == BUILD_ID and old_build["build_id"] == OLD_ID
@@ -212,11 +217,11 @@ def main():
     template = (HERE / "dropin_install.lua").read_text()
     assert template == old_template, "dropin_install.lua differs from the deployed release's"
 
-    # 1. Toolchain: LLL 1cd9948 and the 26568081 inputs give the deployed patches byte for byte.
+    # 1. Toolchain: LLL e44a94c and the 26926980 inputs give the deployed patches byte for byte.
     check = HERE / "work" / "toolchain-check"
     old_lll = export(args.lll, OLD_COMMIT, check / ("lll-" + OLD_COMMIT[:7]))
     old_files, old_marker = native_set(OLD / "lll" / "native", OLD_RUNTIME)
-    old = build(check, old_lll, stock, prologue, original, old_files, old_marker, OLD_RELEASE, [OLD_UPGRADE], old_template)
+    old = build(check, old_lll, stock, prologue, original, old_files, old_marker, OLD_RELEASE, OLD_UPGRADES, old_template)
     assert sha(old["source"]) == OLD_SOURCE_SHA, "LLL %s no longer composes the deployed LLL source" % OLD_COMMIT[:7]
     assert sha(old["plain"]) == OLD_PLAIN_SHA == sha((OLD / "lll" / "package" / ARCHIVE).read_bytes()), "26568081 plain patch not reproduced"
     assert old["dropin"] == DEPLOYED.read_bytes() and sha(old["dropin"]) == OLD_DROPIN_SHA, "deployed drop-in patch not reproduced"
@@ -228,7 +233,7 @@ def main():
         print(json.dumps(toolchain, indent=1))
         return
 
-    # 2. 26926980.
+    # 2. 27243501.
     for sub, src in (("Service", HERE / "service" / (HERE / "service" / "service.txt").read_text().strip()),
                      ("Service", HERE / "launcher" / (HERE / "launcher" / "launcher.txt").read_text().strip())):
         target = HERE / "native" / sub / src.name
@@ -243,12 +248,16 @@ def main():
     if marker:
         runtime = files["Native/" + marker]
         assert LABEL.encode() in runtime, "runtime does not embed LLL %s" % LABEL
-        assert exe_sha.encode() in runtime and game_sha.encode() in runtime, "runtime's in-process service is not for this game build"
-        for k in ("bin/helldivers2.exe", "data/game/game.dll"):
-            assert old_build["binaries"][k]["sha256"].encode() not in runtime, "runtime still carries the 26568081 %s hash" % k
+        # No build pin in the runtime: no game file hash of either build; its service proves the stock startup.
+        for b in (new_build, old_build):
+            for k in ("bin/helldivers2.exe", "data/game/game.dll"):
+                assert b["binaries"][k]["sha256"].encode() not in runtime, "runtime carries the %s %s hash" % (b["build_id"], k)
+        assert new_build["extra_pins"]["stock_startup_sha256"].encode() in runtime, "runtime's service lacks the stock startup proof"
     # A luajit-boot.enable that still names the 26568081 runtime is switched once, whether the last start was the
     # 26568081 package or this build's Lua 5.1 interim (LLL-files.log is rewritten at every start).
-    upgrades = [(OLD_RELEASE, old_marker), (PUC_RELEASE, old_marker)]
+    # The public releases on GitHub (HWG90/LLL) are 26251122's luajit.1 and luajit.2: a player coming from either goes
+    # straight to this package, so their markers are switched the same way (each only after its own files log line).
+    upgrades = [(OLD_RELEASE, old_marker)] + OLD_UPGRADES + PUBLIC_UPGRADES
     new = build(HERE / "work", args.lll, stock, prologue, original, files, marker, args.release, upgrades, template)
     source = new["source"]
     game = new_build["binaries"]["data/game/game.dll"]
@@ -258,8 +267,10 @@ def main():
     gone += [n.split("/")[1] for n in old_files if "runtime" not in n]
     for value in gone:
         assert value.encode() not in source, "26568081 value left in the composed source: %s" % value
-    for value in (exe_sha, game_sha, game["timestamp"], game["checksum"], game["size_of_image"]):
-        assert value.encode() in source, "26926980 value missing from the composed source: %s" % value
+    # No build pin: neither build's file hashes or game.dll header values are in the source.
+    for value in (exe_sha, game_sha, game["timestamp"], game["checksum"]):
+        assert value.encode() not in source and value[2:].upper().encode() not in source, "build pin in the composed source: %s" % value
+    assert b"not pinned (checked on 27243501)" in source
     assert source.count(('release="%s"' % LABEL).encode()) == 1, "release label not in the composed source"
     dropin_folder, dropin_receipt = ("package-dropin", "RECEIPT-DROPIN.json") if marker else ("package-dropin-puc", "RECEIPT-DROPIN-PUC.json")
     outputs = [("package", new["plain"]), (dropin_folder, new["dropin"])]
@@ -271,7 +282,7 @@ def main():
     commit = subprocess.run(["git", "-C", str(args.lll), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "-C", str(args.lll), "status", "--porcelain"], check=True, capture_output=True, text=True).stdout.strip()
     natives = {n.split("/")[1]: sha(d) for n, d in files.items() if marker is None or n != "Native/" + marker}
-    receipt = {"purpose": "LLL on PUC for 26926980 with the LuaJIT handoff in front, staged only", "release_label": LABEL,
+    receipt = {"purpose": "LLL on PUC for 27243501 (no game build pins) with the LuaJIT handoff in front, staged only", "release_label": LABEL,
                "toolchain_check": toolchain,
                "lll_checkout": str(args.lll), "lll_commit": commit, "lll_checkout_clean": not dirty,
                "lll_source_sha256": sha(source), "lll_source_bytes": len(source), "prologue_sha256": sha(prologue),

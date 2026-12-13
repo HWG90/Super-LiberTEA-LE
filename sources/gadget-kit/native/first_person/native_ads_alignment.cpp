@@ -45,7 +45,8 @@ static bool image(uint64_t base,uint32_t stamp,uint32_t length) {
     return read(base,&dos,sizeof dos) && dos.e_magic==IMAGE_DOS_SIGNATURE && dos.e_lfanew>=64 && dos.e_lfanew<=4096
         && read(base+dos.e_lfanew,&nt,sizeof nt) && nt.Signature==IMAGE_NT_SIGNATURE
         && nt.FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64 && nt.OptionalHeader.Magic==IMAGE_NT_OPTIONAL_HDR64_MAGIC
-        && nt.FileHeader.TimeDateStamp==stamp && nt.OptionalHeader.SizeOfImage==length;
+        && (stamp==0||nt.FileHeader.TimeDateStamp==stamp)/*any build when 0: every address is proven by its own bytes*/
+        && (length==0?nt.OptionalHeader.SizeOfImage>=0x1000000:nt.OptionalHeader.SizeOfImage==length);
 }
 static bool bytes(uint64_t at,const char* hex) {
     uint8_t actual[128]{};const size_t count=std::strlen(hex)/2;
@@ -141,7 +142,7 @@ static bool cas(uint64_t slot,uint64_t expected,uint64_t desired,uint64_t& obser
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool contract(const NADS_Config& c,Setter (&out)[2],uint64_t (&addresses)[2]) {
-    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH);
+    if(!image(c.game,0,0) || !image(c.exe,0,0))return reject(IMAGE_MISMATCH);
     if(!bytes(c.game+CALLS[0],"41ff5138") || !bytes(c.game+CALLS[1],"41ff5148"))return reject(CODE_MISMATCH);
     uint64_t root=0,api=0,position=0,rotation=0;
     if(!pointer(c.game+0x2ec46e0,root) || !pointer(root+0x18,api))return reject(API_MISMATCH);

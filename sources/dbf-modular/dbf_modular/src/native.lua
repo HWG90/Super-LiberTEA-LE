@@ -3,6 +3,10 @@
 -- never freed (the shared table holds 65536). Each block runs once per load.
 local bit=require('bit')
 local declared={}
+-- A function-pointer ctype is never interned: ffi.typeof on the same signature string allocates a FUNC type and
+-- its parameter fields again. bind() runs on every retry (a deferred witness can still refuse the backend after
+-- some binds), so each signature is parsed once per load (8.0.1: ui_sound retries filled the 65536-type table).
+local ctypes={}
 local function cdef_once(ffi,text)
     if not declared[text] then ffi.cdef(text);declared[text]=true end
 end
@@ -68,7 +72,8 @@ local function native_backend()
     local pe=u32(header,60)
     assert(pe>=64 and pe<4096,'Invalid PE offset')
     header=assert(read(base+pe,32))
-    assert(header:sub(1,4)=='PE\0\0' and u32(header,8)==1795626056,'Unsupported game build')
+    -- No build identity: every native entry point and layout is proven by its witness bytes below.
+    assert(header:sub(1,4)=='PE\0\0','Invalid PE header')
     -- Signatures include the native constructor/update layout witnesses as
     -- well as every called entry point. No executable bytes are changed.
     -- The protection runtime decrypts game code pages on first execution, so
@@ -118,7 +123,8 @@ local function native_backend()
     -- the binding is a guard that refuses the call instead of running it.
     local function bind(signature,rva)
         targets[rva]=true
-        local ctype=ffi.typeof(signature)
+        local ctype=ctypes[signature]
+        if not ctype then ctype=ffi.typeof(signature);ctypes[signature]=ctype end
         if code_ready(rva) then return ffi.cast(ctype,base+rva) end
         local fn
         local function call(...)
@@ -132,9 +138,9 @@ local function native_backend()
         return call
     end
     local specs={
-        position={offset=4,rva=0x146a7c0}, size={offset=12,rva=0x146a280},
-        scale={offset=20,rva=0x146aff0}, anchor={offset=44,rva=0x1472240},
-        pivot={offset=60,rva=0x14721b0},
+        position={offset=4,rva=0x146a7b0}, size={offset=12,rva=0x146a270},
+        scale={offset=20,rva=0x146afe0}, anchor={offset=44,rva=0x1472230},
+        pivot={offset=60,rva=0x14721a0},
         animation_a={offset=0x3738}, animation_b={offset=0x3740},
     }
     for _,spec in pairs(specs) do
@@ -201,7 +207,7 @@ local function native_backend()
         return true
     end
     -- Guarded widget_opacity stores its scalar at +0x44 (signature above).
-    local opacity_call=bind('void (*)(uintptr_t, float)',0x146bbf0)
+    local opacity_call=bind('void (*)(uintptr_t, float)',0x146bbe0)
     local opacity_value=ffi.new('float[1]')
     function backend.opacity_targets(card)
         -- These native containers own only the name, status and arrow strip.
@@ -234,7 +240,7 @@ local function native_backend()
         opacity_call(address,value)
     end
     local colour_value=ffi.new('float[3]')
-    local colour_call=bind('void (*)(uintptr_t, const float *)',0x146b7b0)
+    local colour_call=bind('void (*)(uintptr_t, const float *)',0x146b7a0)
     -- The widget setters (position/size/scale/anchor/pivot, opacity, colour).
     function backend.widgets_ready()
         for _,spec in pairs(specs)do if spec.call and not backend.callable(spec.call)then return false end end
@@ -478,7 +484,7 @@ local function native_backend()
         end
         if address then
             if backend.valid(identity) and pointer(address+0xf0)==parent then
-                release_ui=release_ui or bind('void (*)(uintptr_t)',0x1470e50)
+                release_ui=release_ui or bind('void (*)(uintptr_t)',0x1470e40)
                 release_ui(address)
             end
             if linked(address) then return false,'Native UI root did not detach; restart required' end
@@ -491,7 +497,7 @@ local function native_backend()
     -- Parse anonymous function types once: repeated ffi.cast strings exhaust LuaJIT's type table.
     local open_input=bind('uint8_t (*)(uintptr_t)',0xb023f0)
     local close_input=bind('void (*)(uintptr_t)',0xb03720)
-    local ui_sound=bind('uint8_t (*)(uintptr_t, uint32_t)',0x14d5a90)
+    local ui_sound=bind('uint8_t (*)(uintptr_t, uint32_t)',0x14d5a80)
     local scramble_effect=bind('uintptr_t (*)(uintptr_t, uint32_t *, uint32_t, uint32_t, uintptr_t, uintptr_t)',0xa78460)
     local request_slot=bind('void (*)(uintptr_t, uint32_t)',0xb07b30)
     local byte=ffi.new('uint8_t[1]')

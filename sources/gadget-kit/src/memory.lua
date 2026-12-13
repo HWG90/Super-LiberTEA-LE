@@ -9,7 +9,7 @@ local function tonumber(value,radix)
     return ffi_number and ffi_number(value) or nil
 end
 local HIGH, LIMIT, LOW = 4294967296, 140737488355328, 65536
-local STAMP = 0x6B071448
+local STAMP = nil   -- No build identity (8.0.1): the stamp is only reported; every address is proven by its own bytes.
 local MAX_READ, MAX_WRITE, MAX_CAP, MAX_PROBES = 8192, 4096, 1048576, 4096
 local DECLARATIONS = [[
     typedef struct TemporaryUnlockMemory_Region {
@@ -214,7 +214,7 @@ function M:_fast_reads()
     local ok,result=pcall(function()
         local ffi=self._ffi
         ffi.cdef('double GGR_scalar(double address, int size); double GGR_hashmap(double address, double key); double GGR_roster(double address, double peer); double GGR_module(void);')
-        local lib=ffi.load(mod.dir..'/native/guarded_reads_4420de594e8f0613.dll')
+        local lib=ffi.load(mod.dir..'/native/guarded_reads_8c3992f8e315e73f.dll')
         return {library=lib,GGR_scalar=lib.GGR_scalar,GGR_hashmap=lib.GGR_hashmap,GGR_roster=lib.GGR_roster,GGR_module=lib.GGR_module}
     end)
     if ok then self._fast=result else self._fast_unavailable=true end
@@ -270,7 +270,8 @@ function M:_module()
         local base=helper.GGR_module()
         if base<0 then return nil,'game.dll is unavailable or does not match the supported build' end
         if self._game~=base then self._functions,self._validated_game={},nil end
-        self._game,self._image_size,self._validated_frame=base,0x356e000,self._frame
+        local pe=self:read(base+(u32_bytes(self:read(base,64) or '',0x3C) or 0),96)
+        self._game,self._image_size,self._validated_frame=base,pe and u32_bytes(pe,80) or nil,self._frame
         return base,STAMP
     end
     if self._validated_frame==self._frame and self._game then return self._game,STAMP end
@@ -296,8 +297,7 @@ function M:_module()
     if not pe or pe:sub(1, 4) ~= 'PE\0\0' or pe:sub(5, 6) ~= '\100\134'
         or pe:sub(25, 26) ~= '\11\2' then return nil, 'game.dll is not an AMD64 PE32+ image' end
     local stamp, image_size = u32_bytes(pe, 8), u32_bytes(pe, 80)
-    if stamp ~= STAMP then return nil, string.format('Unsupported game.dll build %08X; required %08X', stamp or 0, STAMP) end
-    if not image_size or image_size ~= 0x356e000 or base + image_size > LIMIT then
+    if not image_size or image_size < 0x1000000 or base + image_size > LIMIT then
         return nil, 'game.dll image size is invalid'
     end
     if self._game ~= base then self._functions, self._validated_game = {}, nil end

@@ -22,7 +22,7 @@ function M.new(options)
     local function modules()
         local g,_,gs=io.module('game.dll');local e,_,es=io.module('helldivers2.exe')
         assert(type(g)=='number'and g>=65536 and g<2^47 and type(e)=='number'and e>=65536 and e<2^47
-            and gs==0x6b071448 and es==0x6b06e80f,'Unsupported wall terminal camera build')
+            and gs~=nil and es~=nil,'Unsupported wall terminal camera build')
         return g,e
     end
     local function sample(identity_only)

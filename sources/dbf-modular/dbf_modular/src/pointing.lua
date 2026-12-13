@@ -31,8 +31,8 @@ local function native_pointing(b)
     local ffi=require('ffi')
     local state=ffi.new('uint64_t[928]') -- 0x1d00, aligned; no native widget pointers
     local address=tonumber(ffi.cast('uintptr_t',state))
-    local reader=b.fn('void (*)(uintptr_t, uintptr_t, float)',0x1868890)
-    local binding=b.fn('uintptr_t (*)(uintptr_t, uint64_t, uint8_t)',0x1311f60)
+    local reader=b.fn('void (*)(uintptr_t, uintptr_t, float)',0x1868d50)
+    local binding=b.fn('uintptr_t (*)(uintptr_t, uint64_t, uint8_t)',0x1311f50)
     local owner
     local self={}
     function self.reset()

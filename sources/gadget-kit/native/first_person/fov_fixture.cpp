@@ -101,7 +101,7 @@ struct Fixture {
         literal(c.game+0x129e87e,"f3410f1044243c");
         literal(c.game+0x129e890,"448bc14969c0e8000000664283bc300002000004740bffc183e11f3bca75e1eb11");
         literal(c.game+0x129e8b1,"4969c0e8000000f3420f1084303c020000");
-        literal(c.game+0x129e8c2,"f30f590536f11401488d55a0488b055b5ec201f30f5e80f8e40a00f30f59d8f30f59d0f30f59c8");
+        literal(c.game+0x129e8c2,"f30f590526f11401488d55a0488b055b5ec201f30f5e80f8e40a00f30f59d8f30f59d0f30f59c8");
         invoke=reinterpret_cast<Setter>(site-14);normal();
     }
     void degrees(float f) {put<float>(settings+0xae4f8,f);}
@@ -361,7 +361,7 @@ int main() {
         if(failure==4)put<uint64_t>(f.c.game+0x300be00,f.c.context);
     }pass("avatar descriptor/body generation/object/current camera lifetime changes disarm and forward");
     f.normal();
-    for(uint64_t address:{f.c.game+0x128ec4a,f.c.exe+0x2dd360,f.c.exe+0x2dd350,f.c.exe+0x88}) {
+    for(uint64_t address:{f.c.game+0x128ec4a,f.c.exe+0x2dd360,f.c.exe+0x2dd350}) {// PE stamp is no longer an identity (8.0.1)
         uint8_t old=0;CHECK(value(address,old));put<uint8_t>(address,old^1);fixture_cas_calls=0;
         CHECK(NADSF_Validate(&f.c)==0 && begin_current(&f.c)==0 && fixture_cas_calls==0);put<uint8_t>(address,old);
     }pass("literal callsite getter setter and PE drift refuse before CAS");

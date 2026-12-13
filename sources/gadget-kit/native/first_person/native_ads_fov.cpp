@@ -247,7 +247,8 @@ static bool image(uint64_t base,uint32_t stamp,uint32_t length) {
     return read(base,&dos,sizeof dos) && dos.e_magic==IMAGE_DOS_SIGNATURE && dos.e_lfanew>=64 && dos.e_lfanew<=4096
         && read(base+dos.e_lfanew,&nt,sizeof nt) && nt.Signature==IMAGE_NT_SIGNATURE
         && nt.FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64 && nt.OptionalHeader.Magic==IMAGE_NT_OPTIONAL_HDR64_MAGIC
-        && nt.FileHeader.TimeDateStamp==stamp && nt.OptionalHeader.SizeOfImage==length;
+        && (stamp==0||nt.FileHeader.TimeDateStamp==stamp)/*any build when 0: every address is proven by its own bytes*/
+        && (length==0?nt.OptionalHeader.SizeOfImage>=0x1000000:nt.OptionalHeader.SizeOfImage==length);
 }
 static bool bytes(uint64_t at,const char* hex) {
     uint8_t actual[64]{};const size_t count=std::strlen(hex)/2;
@@ -464,7 +465,7 @@ static bool cas(uint64_t expected,uint64_t desired,uint64_t& observed) {
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool binary_contract(const NADSF_Config& c) {
-    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0,0) || !image(c.exe,0,0))return reject(IMAGE_MISMATCH)!=0;
     if(!bytes(c.game+CALL,"ff9280000000") || !bytes(c.exe+SETTER,"f30f114934c7415000000000e96f851f00")
         || !bytes(c.exe+GETTER,"f30f104134c3"))return reject(CODE_MISMATCH)!=0;
     return true;
@@ -478,7 +479,7 @@ static bool fird_input_contract(const NADSF_Config& c) {
         || !bytes(c.game+0x129e87e,"f3410f1044243c")
         || !bytes(c.game+0x129e890,"448bc14969c0e8000000664283bc300002000004740bffc183e11f3bca75e1eb11")
         || !bytes(c.game+0x129e8b1,"4969c0e8000000f3420f1084303c020000")
-        || !bytes(c.game+0x129e8c2,"f30f590536f11401488d55a0488b055b5ec201f30f5e80f8e40a00f30f59d8f30f59d0f30f59c8"))
+        || !bytes(c.game+0x129e8c2,"f30f590526f11401488d55a0488b055b5ec201f30f5e80f8e40a00f30f59d8f30f59d0f30f59c8"))
         return reject(CODE_MISMATCH)!=0;
     return true;
 }

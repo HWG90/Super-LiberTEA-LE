@@ -1,7 +1,7 @@
 {
   "id": "dbf_modular",
   "name": "DBF Modular",
-  "version": "0.1.0-dev.31-26926980",
+  "version": "0.1.0-dev.33-27243501",
   "author": "Goose",
   "description": "Original DBF and unboxed Bracket HUD with native supply icons and compact weapon controls.",
   "lll": {
@@ -74,8 +74,8 @@
     "retain_until_exit": false,
     "defaults": "config/defaults.cfg"
   },
-  "port_status": "Steam26926980 / LLL LuaJIT / Linux-Proton. Stratagem selection, cooldown dock and wheels ported; Auto Terminal Complete, Quiet Bracket HUD and weapon status strip held (refuse on this build); native Heat Limiter withheld.",
-  "target_build": "26926980",
+  "port_status": "Steam27243501 (no build pin; every address proven by witness bytes) / LLL LuaJIT / Linux-Proton. Stratagem selection, cooldown dock and wheels ported; Auto Terminal Complete, Quiet Bracket HUD and weapon status strip held (refuse on this build); native Heat Limiter withheld.",
+  "target_build": "27243501",
   "conflicts": [
     "divers_best_friend",
     "dbfplusplus"

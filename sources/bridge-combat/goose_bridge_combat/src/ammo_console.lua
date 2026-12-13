@@ -19,7 +19,7 @@ function M.new(options)
     local function u(at)return word(r(at,4))end
     local function module()
         local g,_,gs=io.module('game.dll');local e,_,es=io.module('helldivers2.exe')
-        assert(g and e and gs==0x6B071448 and es==0x6B06E80F,'Unsupported ammo console build');return g,e
+        assert(g and e and gs~=nil and es~=nil,'Unsupported ammo console build');return g,e
     end
     local function bank()
         local b=rawget(globals,BANK)

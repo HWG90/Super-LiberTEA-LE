@@ -115,7 +115,8 @@ static bool image(uint64_t base,uint32_t stamp,uint32_t length) {
     return read(base,&dos,sizeof dos) && dos.e_magic==IMAGE_DOS_SIGNATURE && dos.e_lfanew>=64 && dos.e_lfanew<=4096
         && read(base+dos.e_lfanew,&nt,sizeof nt) && nt.Signature==IMAGE_NT_SIGNATURE
         && nt.FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64 && nt.OptionalHeader.Magic==IMAGE_NT_OPTIONAL_HDR64_MAGIC
-        && nt.FileHeader.TimeDateStamp==stamp && nt.OptionalHeader.SizeOfImage==length;
+        && (stamp==0||nt.FileHeader.TimeDateStamp==stamp)/*any build when 0: every address is proven by its own bytes*/
+        && (length==0?nt.OptionalHeader.SizeOfImage>=0x1000000:nt.OptionalHeader.SizeOfImage==length);
 }
 static bool bytes(uint64_t at,const char* hex) {
     uint8_t actual[64]{};const size_t count=std::strlen(hex)/2;
@@ -302,7 +303,7 @@ static bool cas(uint64_t expected,uint64_t desired,uint64_t& observed) {
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool binary_contract(const NADSB_Config& c) {
-    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0,0) || !image(c.exe,0,0))return reject(IMAGE_MISMATCH)!=0;
     if(!bytes(c.game+CALL,"41ff13")
         || !bytes(c.exe+SETTER,"48895c24084889742410574883ec404c8b11498bd94c8bca418bf8448bc249c1e920488d542460488bf141ff5238")
         || !bytes(c.exe+0x2dfa20,"418bc048c1e0208bca480bc1c3")

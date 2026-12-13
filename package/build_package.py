@@ -1,20 +1,20 @@
-"""Build Super LiberTEA - LE (Linux Edition): one HD2 Arsenal mod for Steam build 26926980 (Update 8.0.0) on Linux/Proton.
+"""Build Super LiberTEA - LE (Linux Edition): one HD2 Arsenal mod for Steam build 27243501 (Update 8.0.1) on Linux/Proton.
 
 Two steps, each a subcommand:
   collect  copies every input into out/inputs/ and records it in INPUTS.json: the Arsenal packages as they deploy
            today (their patch files must be the ones in the game's data/ folder) and the LLL folder mods as they are
-           installed and staged for 26926980 (DBF-MCM luajit.10, DBF Modular dev.31, Bridge Combat 26926980.2,
-           War Journalist Proton aff6ea4, Gadget Kit 0.5.44-released.10).
+           installed and staged for 27243501 (DBF-MCM luajit.10, DBF Modular dev.33, Bridge Combat 27243501.5,
+           War Journalist Proton b11d0b9, Gadget Kit 0.5.44-released.16).
   build    reads only out/inputs/ and the LLL drop-in inputs (../lll), and writes out/package/ (the Arsenal mod),
            out/Super-LiberTEA-LE-<version>-<build>.zip, the separate downloads beside it (SEPARATE_ZIP: LLL alone, each
            Arsenal part, each LLL folder mod), out/SHA256SUMS.txt over all of them, and RECEIPT.json.
-The boot patch is LLL R38-26926980-luajit.1's drop-in boot patch (../lll/build_lll_boot.py, reproduced here byte for
+The boot patch is LLL R38-27243501-luajit.1's drop-in boot patch (../lll/build_lll_boot.py, reproduced here byte for
 byte before anything is added: same install block, prologue and LLL source) with mods_install.lua rendered after LLL's
 own install block: at boot it writes the LLL folder mods into LOCALAPPDATA/LLL/Helldivers2/Mods. Gadget Kit LE =
-Gadget Kit 0.5.44-released.10 with gadget-kit-le/ over it (Unlocks, Spawner and First Person pages, and the kit's code
+Gadget Kit 0.5.44-released.16 with gadget-kit-le/ over it (Unlocks, Spawner and First Person pages, and the kit's code
 warm-up; the Unlocks page since 1.1.1).
-Built on the 1.0.6 line (game build 26568081: the published 1.0.5 and 1.0.6). Not in 1.1.0 for want of a 26926980 port
-(NOT_PORTED): Diver's Best Friend (ASS) R46 LE, so there is no DBF choice (DBF Modular is the DBF; an R46 LE this
+Built on the 1.1.x line (game build 26926980: the published 1.1.0 and 1.1.1; 1.1.2 is the 27243501 build of 1.1.1).
+Not in 1.1.x for want of a port (NOT_PORTED): Diver's Best Friend (ASS) R46 LE, so there is no DBF choice (DBF Modular is the DBF; an R46 LE this
 package wrote moves to Backups), and HudPlusPlus.
 Zip bytes depend on zlib: use /usr/bin/python3 (3.14, zlib-ng), as LLL R38.
   /usr/bin/python3 -I build_package.py collect
@@ -24,21 +24,22 @@ import argparse, hashlib, json, re, shutil, subprocess, sys, uuid, zipfile, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BUILDS = HERE.parent                      # builds/26926980 of ~/Projects/Linux HD2 Mods
+BUILDS = HERE.parent                      # builds/27243501 of ~/Projects/Linux HD2 Mods
 LLL_DIR = BUILDS / "lll"
 sys.path.insert(0, str(LLL_DIR))
 import build_lll_boot as L  # noqa: E402
 
 NAME = "Super LiberTEA - LE (Linux Edition)"
-VERSION = "1.1.1"
-GAME_BUILD = "26926980"
-LLL_RELEASE = "R38-26926980-luajit.1"
+VERSION = "1.1.2"
+GAME_BUILD = "27243501"
+UPDATE = "Update 8.0.1"
+LLL_RELEASE = "R38-27243501-luajit.1"
 REPO = "https://github.com/HWG90/Super-LiberTEA-LE"
 GUID = str(uuid.uuid5(uuid.NAMESPACE_URL, REPO))
 # Shown in every Arsenal manifest this build writes (STAMP_LINE): the repo branch it is released from, the game build,
 # the patch number of VERSION and when this release was made. CREATED is set per release, so builds stay reproducible.
 BRANCH = "main"
-CREATED = "2026-12-09 12:00"
+CREATED = "2026-12-13 12:00"
 STAMP = tuple(int(n) for n in re.split(r"[- :]", CREATED)) + (0,)
 STAMP_LINE = "Super LiberTEA - LE %s · branch %s · build %s · patch %s · created %s" % (VERSION, BRANCH, GAME_BUILD, VERSION.rsplit(".", 1)[1], CREATED)
 ARCHIVE = "9ba626afa44a3aa3.patch_0"
@@ -48,12 +49,12 @@ ARSENAL = Path.home() / ".config/hd2arsenal/mods"
 GAME_DATA = Path("/home/goose/.local/share/Steam/steamapps/common/Helldivers 2/data")
 PREFIX = Path("/home/goose/.local/share/Steam/steamapps/compatdata/553850/pfx/drive_c/users/steamuser/AppData/Local/LLL/Helldivers2")
 STAGES = BUILDS / "mods"
-LLL_PACKAGE = ARSENAL / "LLL-R38-LuaJIT-26926980"
-# The LuaJIT runtime R38-26926980-luajit.1 embeds (its RECEIPT-DROPIN.json names this file and its hash).
+LLL_PACKAGE = ARSENAL / "LLL-R38-LuaJIT-27243501"
+# The LuaJIT runtime R38-27243501-luajit.1 embeds (its RECEIPT-DROPIN.json names this file and its hash).
 RUNTIME_DLL = BUILDS / "runtime" / "out" / "cand" / "hd2_lua_environment.dll"
 # The Megapack's 25 mods carry one licence (Zero-Clause BSD, CowboyBingus); LLL's conversions keep a copy per mod.
 MEGAPACK_LICENSE = Path("/home/goose/Worktrees/linux-hd2/lll-r38-luajit2/bingus-conversions/BetterStratagemBounce/LICENSE")
-WJ_BUILD = STAGES / "wj-proton" / "20261209.0024-aff6ea4"
+WJ_BUILD = STAGES / "wj-proton" / "20261213.1834-b11d0b9"
 
 LLL_NEEDS = "Live Lua Loader R38 (LuaJIT): the Live-Lua-Loader-R38-LuaJIT download of this release, or the full package."
 # Arsenal packages, in the LuaJIT Proton profile's order. Their options go into the one manifest under a prefix.
@@ -61,14 +62,14 @@ PARTS = [
     dict(key="wj-assets", source="War-Journalist-1.2.0-Assets_AR297988", folder="War Journalist Assets",
          title="War Journalist assets 1.2.0", docs=["ASSET-MANIFEST.json", "INSTALL.txt"],
          zip="War-Journalist-Assets", needs="Nothing; War Journalist (Proton) uses them (the War-Journalist-Proton download)."),
-    dict(key="diverkit", source="DiverKit-8.14.31-LuaJIT-26926980-r15", folder="DiverKit",
-         title="DiverKit 8.14.31 r15", docs=["README-UPDATE.txt", "CHANGELOG-8.14.31.txt", "PORT-VALIDATION.json"], zip="DiverKit", needs=LLL_NEEDS),
+    dict(key="diverkit", source="DiverKit-8.14.31-LuaJIT-27243501-r16", folder="DiverKit",
+         title="DiverKit 8.14.31 r16", docs=["README-UPDATE.txt", "CHANGELOG-8.14.31.txt", "PORT-VALIDATION.json"], zip="DiverKit", needs=LLL_NEEDS),
     dict(key="sgd", source="Smarter-Guard-Dogs-5.2.0-LuaJIT-26926980", folder="Smarter Guard Dogs",
          title="Guard Dogs", docs=["PORT-VALIDATION.json", "thumbnail.png"], zip="Smarter-Guard-Dogs", needs=LLL_NEEDS),
-    dict(key="megapack", source="Vanilla-Plus-Megapack-v42-LuaJIT-26926980", folder="Vanilla Plus Megapack",
+    dict(key="megapack", source="Vanilla-Plus-Megapack-v42-LuaJIT-selfheal.1", folder="Vanilla Plus Megapack",
          title="Megapack", docs=["VanillaPlusMegapack-README.txt", "VanillaPlusMegapack-manifest.json", "thumbnail.png"],
          zip="Vanilla-Plus-Megapack", needs=LLL_NEEDS),
-    dict(key="transmog", source="HD2-Transmog-Foundation-LuaJIT-26926980", folder="Transmog",
+    dict(key="transmog", source="HD2-Transmog-Foundation-LuaJIT-26926980-heal.1", folder="Transmog",
          title="Transmog", docs=["README.md", "README.ru.md", "README.txt", "THIRD-PARTY-LICENSES.txt", "PORT-VALIDATION.json", "mod-icon.png"],
          zip="Transmog", needs=LLL_NEEDS),
 ]
@@ -84,7 +85,7 @@ NOT_PORTED = {"divers_best_friend": "Diver's Best Friend (ASS) R46 LE, 1.0.6's s
 GAME_FILE = re.compile(r"^[0-9a-f]{16}\.(patch_\d+(\.gpu_resources|\.stream)?|lua)$")
 
 # The Gadget Kit build Gadget Kit LE is cut from (the installed folder's manifest version).
-GADGET_KIT = "0.5.44-released.10-cffi-26926980"
+GADGET_KIT = "0.5.44-released.16-cffi-27243501"
 # Gadget Kit LE builds of it: le.1 (1.1.0, Spawner and First Person), le.2 (1.1.1, with the Unlocks page).
 LE_SUFFIX = "-le.2"
 # LLL folder mods, written at boot. "source" is where collect copies from; every one is byte-identical to the folder
@@ -94,23 +95,23 @@ FOLDER_MODS = [
     dict(id="dbf_mcm", title="Mod Configuration Menu (DBF-MCM)", version="0.1.74-luajit.10",
          source=Path("/home/goose/Worktrees/linux-hd2/dbf-mcm-26926980/luajit-ports/dbf_mcm"),
          git=("/home/goose/Worktrees/linux-hd2/dbf-mcm-26926980", "c29ba236"), zip="DBF-MCM", needs=LLL_NEEDS),
-    dict(id="dbf_modular", title="DBF Modular", version="0.1.0-dev.31-26926980", luajit_only=True,
+    dict(id="dbf_modular", title="DBF Modular", version="0.1.0-dev.33-27243501", luajit_only=True,
          source=STAGES / "dbf-modular/stage/dbf_modular",
-         origin=("/home/goose/Worktrees/linux-hd2/dbf-modular-26926980", "f5e6f20", "indev/dbf-modular-26926980-fix"),
+         origin=("/home/goose/Worktrees/linux-hd2/dbf-modular-26926980", "4596080", "indev/dbf-modular-27243501"),
          zip="DBF-Modular", needs="Live Lua Loader R38 (LuaJIT): the Live-Lua-Loader-R38-LuaJIT download of this release, or the full package; "
          "DBF-MCM and Mod Bindings Menu (in the Vanilla-Plus-Megapack download). Run one DBF: set [\"divers_best_friend\"] = false "
          "in LLL.cfg if Diver's Best Friend is installed."),
-    dict(id="goose_bridge_combat", title="Goose Bridge Combat", version="0.1.17-experimental-26926980.2",
+    dict(id="goose_bridge_combat", title="Goose Bridge Combat", version="0.1.17-experimental-27243501.5",
          source=STAGES / "bridge-combat/stage/goose_bridge_combat",
-         origin=("/home/goose/Worktrees/linux-hd2/bridge-combat-26926980", "a1d5680f", "indev/bridge-combat-26926980, with the uncommitted .2 port"),
+         origin=("/home/goose/Worktrees/linux-hd2/bridge-combat-27243501", "b8e1d59e", "indev/bridge-combat-27243501"),
          zip="Bridge-Combat", needs=LLL_NEEDS + " DBF-MCM is optional (its settings page)."),
     dict(id="dbf_freecam", title="War Journalist (Proton)", version="1.4.0-proton",
-         source=WJ_BUILD / "stage/dbf_freecam", build="20261209.0024-aff6ea4",
-         origin=("/home/goose/Worktrees/linux-hd2/wj-proton-26926980", "aff6ea4", "indev/wj-proton-26926980 (HWG90/DBF_PhotoMode, WJ-Proton line)"),
+         source=WJ_BUILD / "stage/dbf_freecam", build="20261213.1834-b11d0b9",
+         origin=("/home/goose/Worktrees/linux-hd2/wj-proton-26926980", "b11d0b9", "indev/wj-proton-no-pin (HWG90/DBF_PhotoMode, WJ-Proton line)"),
          zip="War-Journalist-Proton", needs="Live Lua Loader R38 (LuaJIT): the Live-Lua-Loader-R38-LuaJIT download of this release, or the full package; the War-Journalist-Assets download."),
     dict(id="goose_temporary_unlocks", title="Goose Gadget Kit LE", version=GADGET_KIT + LE_SUFFIX,
-         source=STAGES / "gadget-kit/stage/goose_temporary_unlocks", base_version=GADGET_KIT,
-         origin=("/home/goose/Worktrees/goose-gadgets/gadget-kit-26926980", "06405d5", "indev/gadget-kit-26926980"),
+         source=STAGES / "gadget-kit/stage-released.16/goose_temporary_unlocks", base_version=GADGET_KIT,
+         origin=("/home/goose/Worktrees/goose-gadgets/gadget-kit-27243501", "a3e3d76", "indev/gadget-kit-27243501"),
          zip="Gadget-Kit-LE", needs=LLL_NEEDS[:-1] + "; DBF-MCM (its pages are in the Mod Configuration Menu)."),
 ]
 # LLL folder mods an earlier release of this package wrote and 1.1.0 no longer ships: Diver's Best Friend R46 LE (the
@@ -126,7 +127,9 @@ RETIRED = [("divers_best_friend", "another DBF provider is installed; set one to
 # runtime's name, which refuses every later build; LLL R38-26568081-luajit.1 (1.0.5, 1.0.6) moved it, so a player
 # coming straight from 1.0.4 would stay on Lua 5.1 without this. The mods block names this release's runtime instead
 # when the switch names exactly one of these (never "off" or a name set by hand): (release, runtime file).
-STALE_SWITCH = [("R38-26251122-luajit.2", "hd2_luajit_runtime_9a596e2f766ff92c.dll")]
+# Since 1.1.2 none: LLL R38-27243501-luajit.1's own block moves every earlier release's runtime name (26251122,
+# 26568081 and 26926980), so the mods block has no switch of its own to move.
+STALE_SWITCH = []
 # DBF Modular: its native Heat Limiter stays out of the HUD package (the dev.31 stage already has none); the shipped
 # CREDITS.md leaves out one sentence (the user's choice, 2026-11-09).
 MODULAR_DROPPED = []
@@ -158,7 +161,7 @@ LE_DROPPED = ["src/objectives.lua", "src/rapid_vent.lua"]
 LE_UNLOCKS = ["src/core.lua", "src/controller.lua", "src/freezes.lua", "src/backend.lua", "src/memory.lua", "src/armory_weapons.lua",
               "src/loadout_catalogue.lua", "src/loadout_parts.lua", "src/equipment.lua", "src/equipment_backend.lua"]
 # The kit's source repo at 0.5.44-released.10 (06405d5): its tests of the Unlocks page's modules run on LE's stage.
-KIT_TESTS = Path("/home/goose/Worktrees/goose-gadgets/gadget-kit-26926980/Goose Gadget Kit/tests")
+KIT_TESTS = Path("/home/goose/Worktrees/goose-gadgets/gadget-kit-27243501/Goose Gadget Kit/tests")
 KIT_UNLOCK_TESTS = [("lua5.1", "unlock_persistence.lua"), ("luajit", "unlock_guest_session.lua"), ("luajit", "armory_weapons.lua"),
                     ("luajit", "catalogue_backend.lua"), ("luajit", "equipment.lua"), ("luajit", "equipment_startup.lua"),
                     ("luajit", "freezes.lua"), ("luajit", "memory.lua")]
@@ -248,11 +251,21 @@ def collect(args):
             receipt = json.loads((WJ_BUILD / "BUILD-RECEIPT.json").read_text())
             provenance = json.loads(files["PROVENANCE.json"])
             assert all(sha(files[n]) == h for n, h in provenance["source_sha256"].items()) and receipt["module_audit"]["passed"]
-            assert provenance["build"] == mod["build"] and receipt["commit"] == mod["origin"][1]
+            assert provenance["build"] == mod["build"] and mod["build"].endswith("-" + mod["origin"][1])
             entry.update(build=provenance["build"], package_sha256=receipt["sha256"])
         installed = PREFIX / "Mods" / mod["id"]
-        entry["same_as_installed"] = installed.is_dir() and tree(installed) == files
-        assert entry["same_as_installed"], "%s: the stage is not what is installed live" % mod["id"]
+        live = tree(installed) if installed.is_dir() else {}
+        entry["same_as_installed"] = live == files
+        if mod["id"] == "dbf_freecam" and not entry["same_as_installed"]:
+            # The harness-tested copy was built earlier and had fixed files (steam_hud.lua d9a42f6, font.lua b11d0b9)
+            # swapped in live; this stage is b11d0b9 built clean. Same code: only the stamp line of main.lua, PROVENANCE.json and FILES-SHA256.txt differ.
+            differ = sorted(set(live) ^ set(files) | {n for n in files if n in live and live[n] != files[n]})
+            strip = lambda b: b.split(b"\n", 2)[2]
+            assert set(differ) <= {"main.lua", "PROVENANCE.json", "FILES-SHA256.txt"} and strip(live["main.lua"]) == strip(files["main.lua"]), differ
+            live_build = json.loads(live["PROVENANCE.json"])["build"]
+            entry["same_code_as_installed"] = {"installed_build": live_build, "differ_only_in": differ}
+        else:
+            assert entry["same_as_installed"], "%s: the stage is not what is installed live" % mod["id"]
         write_tree(INPUTS / mod["id"], files)
         record["mods"][mod["id"]] = entry
     (HERE / "INPUTS.json").write_text(json.dumps(record, indent=1) + "\n")
@@ -313,8 +326,8 @@ def gadget_le(files):
             assert dll_used(name, text), name + " is not used"
     manifest.update(name="Goose Gadget Kit LE", version=GADGET_KIT + LE_SUFFIX,
                     description="Local equipment unlocks, native ADS / True First Person and a support weapon spawner with its loadout "
-                                "editor for build %s (Update 8.0.0). The Super LiberTEA - LE build of Goose Gadget Kit %s: no Gameplay page."
-                                % (GAME_BUILD, GADGET_KIT.rsplit("-cffi", 1)[0]))
+                                "editor for build %s (%s). The Super LiberTEA - LE build of Goose Gadget Kit %s: no Gameplay page."
+                                % (GAME_BUILD, UPDATE, GADGET_KIT.rsplit("-cffi", 1)[0]))
     manifest["lll"]["modules"] = modules
     out["manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
     note = ("> **Gadget Kit LE** (Super LiberTEA - LE): this build has the **Unlocks**, **Spawner** and **First Person** pages. "
@@ -404,8 +417,9 @@ def lll_dropin():
     assert sha(new["install"]) == dropin["install_block_sha256"], "LLL's install block is not luajit.1's"
     assert sha(new["dropin"]) == dropin["patch_sha256"], "luajit.1's drop-in patch not reproduced"
     assert new["dropin"] == (LLL_PACKAGE / "LLL-R38" / ARCHIVE).read_bytes(), "the Arsenal package is not luajit.1's"
-    assert dropin["patch_sha256"] in deployed_patches(), "luajit.1 is not the LLL patch in the game's data folder"
-    return dict(files=files, marker=marker, install=new["install"], prologue=prologue, source=new["source"], original=original,
+    # Recorded, not required: the harness deploys LuaJIT Proton for its passes and Lua5.1 again after them.
+    deployed = dropin["patch_sha256"] in deployed_patches()
+    return dict(deployed_now=deployed, files=files, marker=marker, install=new["install"], prologue=prologue, source=new["source"], original=original,
                 dropin=dropin, lll_commit=head)
 
 
@@ -423,7 +437,7 @@ def boot_patch(lll, mods_block):
         "lll_release": LLL_RELEASE, "lll_commit": lll["lll_commit"], "lll_install_block_sha256": sha(lll["install"]),
         "mods_block_sha256": sha(mods_block), "prologue_sha256": sha(lll["prologue"]), "lll_source_sha256": sha(lll["source"]),
         "lll_files": {n: sha(d) for n, d in lll["files"].items()}, "marker": lll["marker"],
-        "lll_luajit1_patch_sha256": lll["dropin"]["patch_sha256"]}
+        "lll_luajit1_patch_sha256": lll["dropin"]["patch_sha256"], "lll_patch_deployed_at_build": lll["deployed_now"]}
 
 
 def option_prefix(part, manifest):
@@ -470,9 +484,9 @@ def separate_zips(lll, parts, mods, extras):
     """The separate downloads, {zip name: files}: LLL alone (luajit.1's Arsenal package), each Arsenal part with its own
     manifest, each LLL folder mod as its folder. Each carries SEPARATE_NOTE: how to install it and what it needs."""
     def note(title, steps, needs):
-        return ("%s\nfrom %s %s, Helldivers 2 Steam build %s (Update 8.0.0). Linux/Proton only.\n\nINSTALL\n%s\n\nNEEDS\n%s\n\n"
+        return ("%s\nfrom %s %s, Helldivers 2 Steam build %s (%s). Linux/Proton only.\n\nINSTALL\n%s\n\nNEEDS\n%s\n\n"
                 "The full package, the other separate downloads, credits and every item's source: %s\n"
-                % (title, NAME, VERSION, GAME_BUILD, steps, needs, REPO)).encode()
+                % (title, NAME, VERSION, GAME_BUILD, UPDATE, steps, needs, REPO)).encode()
     def stamped(raw):
         manifest = json.loads(raw)
         manifest["Description"] = "From %s. %s" % (STAMP_LINE, manifest.get("Description", ""))
@@ -560,9 +574,15 @@ def build(args):
     lll = lll_dropin()
     # The stale switches are runtimes LLL's block does not move, and none of them this release's.
     moved = {u["from_marker"] for u in lll["dropin"]["upgrade"]}
-    old_lll = json.loads((BUILDS.parent / "26568081" / "lll" / "RECEIPT-DROPIN.json").read_text())
     for release, name in STALE_SWITCH:
-        assert name not in moved and name != lll["marker"] and {"from_release": release, "from_marker": name} == old_lll["upgrade"], name
+        assert name not in moved and name != lll["marker"], name
+    # Every runtime an earlier release of this package switched to is one LLL's block moves.
+    for old in ("26251122", "26568081", "26926980"):
+        if old == "26251122":
+            continue  # 1.0.0-1.0.4's luajit.2 runtime: listed in LLL's upgrade rows (9a596e2f), checked below
+        marker = json.loads((BUILDS.parent / old / "lll" / "RECEIPT-DROPIN.json").read_text())["marker"]
+        assert marker in moved, "LLL's block does not move the %s runtime %s" % (old, marker)
+    assert "hd2_luajit_runtime_9a596e2f766ff92c.dll" in moved
     mods_block = render_mods(mods, RETIRED, lll["marker"])
     patch, chunk, boot = boot_patch(lll, mods_block)
     package["LLL/" + ARCHIVE] = patch
@@ -588,10 +608,10 @@ def build(args):
             assert b"@GADGET@" not in data and b"@VERSION@" not in data, name
             package[name.relative_to(HERE / "package").as_posix()] = data
     manifest = {"Version": 1, "Guid": GUID, "Name": "%s %s" % (NAME, VERSION),
-                "Description": STAMP_LINE + ". Steam build %s (Update 8.0.0), Linux/Proton only. Live Lua Loader with LuaJIT and its mods "
+                "Description": STAMP_LINE + ". Steam build %s (%s), Linux/Proton only. Live Lua Loader with LuaJIT and its mods "
                                "in one archive: DBF-MCM, DBF Modular, Bridge Combat, War Journalist (Proton) with assets, Goose Gadget "
                                "Kit LE, DiverKit, Transmog, Smarter Guard Dogs & Sentries and the Vanilla Plus Megapack. "
-                               "Keep it last in the load order. See README.txt." % GAME_BUILD,
+                               "Keep it last in the load order. See README.txt." % (GAME_BUILD, UPDATE),
                 "IconPath": "icon.png", "Options": options}
     package["manifest.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
     check_options(options, package)

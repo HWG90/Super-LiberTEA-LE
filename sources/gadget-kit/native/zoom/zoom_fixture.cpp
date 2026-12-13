@@ -45,12 +45,12 @@ struct Fixture {
     Fixture() {
         c.size=sizeof c;c.abi=1;c.game=allocate(0x356e000,PAGE_EXECUTE_READWRITE);c.exe=allocate(0x2a07000);
         fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
-        literal(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1da4b970014533c03b0d");
-        literal(c.game+0x79e6d9,"e8a2b0010185c07434");
-        literal(c.game+0x128da3f,"e83cbd5200418b55083bc38bf8410f44fee8eb0b51ff");
+        literal(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1de4b470014533c03b0d");
+        literal(c.game+0x79e6d9,"e862b5010185c07434");
+        literal(c.game+0x128da3f,"e8fcc15200418b55083bc38bf8410f44fee8eb0b51ff");
         literal(c.game+ZOOM,"48895c24084889742410574883ec203b15d34988028bda");
         literal(c.game+EVENT,"40554881ec30010000488b0510683e014833c448898424d0000000488bea");
-        literal(c.game+0x129b692,"f3410f109784000000f30f59155d231501f30f5e90f8e40a00");
+        literal(c.game+0x129b692,"f3410f109784000000f30f59154d231501f30f5e90f8e40a00");
         c.context=allocate(0x3000);c.camera=allocate(0x1000);c.avatar_owner=allocate(0x540000);
         c.avatar_index=0;c.avatar=0x333;c.body=0x400003;c.weapon=0x444;
         controller=allocate(0x1000);descriptor=allocate(0x1000);registry=allocate(0x1000);units=allocate(0x1000);

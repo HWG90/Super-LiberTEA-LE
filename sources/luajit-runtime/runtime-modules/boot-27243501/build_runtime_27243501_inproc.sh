@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Build the in-process LuaJIT boot runtime for 26926980: build_runtime_26926980.sh's exact compile line plus
+# Build the in-process LuaJIT boot runtime for 27243501: build_runtime_27243501.sh's exact compile line plus
 # ../vm-poc/lll_host.c (LLL's in-process Steam service, HD2ENV_LLL_HOST) and bcrypt for its handshake hash check.
-# The embedded LLL must be lll-26926980-luajit-inproc.lua (prepare_handoff.py with HD2_HANDOFF_LLL); the vendored LLL
+# The embedded LLL must be lll-27243501-luajit-inproc.lua (prepare_handoff.py with HD2_HANDOFF_LLL); the vendored LLL
 # sources must match ../vm-poc/lll_native/SHA256SUMS.
-# Usage: build_runtime_26926980_inproc.sh <output dll>
+# Usage: build_runtime_27243501_inproc.sh <output dll>
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 V="$(cd "$HERE/../vm-poc" && pwd)"; OUT="$1"
 R="/home/goose/Documents/ChatGPT/Linux HD2/runtime-modules"; L="$R/live-load/2026-10-24"
 (cd "$V/lll_native" && sha256sum --quiet -c SHA256SUMS)
-grep -q '^#define HANDOFF_LLL_SHA256 "'"$(sha256sum "$HERE/lll-26926980-luajit-inproc.lua" | cut -d' ' -f1)"'"$' "$V/work/handoff_assets.h" \
-  || { echo "work/handoff_assets.h does not embed lll-26926980-luajit-inproc.lua: run prepare_handoff.py with HD2_HANDOFF_LLL" >&2; exit 1; }
+grep -q '^#define HANDOFF_LLL_SHA256 "'"$(sha256sum "$HERE/lll-27243501-luajit-inproc.lua" | cut -d' ' -f1)"'"$' "$V/work/handoff_assets.h" \
+  || { echo "work/handoff_assets.h does not embed lll-27243501-luajit-inproc.lua: run prepare_handoff.py with HD2_HANDOFF_LLL" >&2; exit 1; }
 # environment_gc64.c is ../vm-poc/environment.c for the GC64 LuaJIT (two lines differ). Every build up to 43e3c88d
 # compiled the r6 copy; HD2_ENVIRONMENT_FROM_SOURCE=1 derives it from this tree's environment.c into work/ instead
 # (the derivation of environment.c at 810b8a94 equals the r6 copy byte for byte).

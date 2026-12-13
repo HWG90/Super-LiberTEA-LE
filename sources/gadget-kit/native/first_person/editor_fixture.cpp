@@ -142,7 +142,7 @@ struct DepthFixture {
         literal(f.c.game+0x536e2f,"4c8b908095f70048b815a8f52b056afd4a48f7e1");
         literal(f.c.game+0x536e53,"69c018030000442bc0");
         literal(f.c.game+0x536ea1,"4869c1f80400004805803100004903c2c3");
-        literal(f.c.game+0x129c1f1,"f30f10442448f30f101511621501");
+        literal(f.c.game+0x129c1f1,"f30f10442448f30f101501621501");
         literal(f.c.game+0x129c217,"f30f5c4424640f54c2f30f5ec1");
         literal(f.c.game+0x129c8d1,"f3450f58fb");literal(f.c.game+0x129c983,"f30f59faf3410f59cff3");
         literal(f.c.game+0x129ca44,"f3410f11774cf3450f114750");

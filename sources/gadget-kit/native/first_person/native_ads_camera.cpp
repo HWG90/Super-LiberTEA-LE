@@ -215,7 +215,8 @@ static bool image(uint64_t base,uint32_t stamp,uint32_t length) {
     return read(base,&dos,sizeof dos) && dos.e_magic==IMAGE_DOS_SIGNATURE && dos.e_lfanew>=64 && dos.e_lfanew<=4096
         && read(base+dos.e_lfanew,&nt,sizeof nt) && nt.Signature==IMAGE_NT_SIGNATURE
         && nt.FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64 && nt.OptionalHeader.Magic==IMAGE_NT_OPTIONAL_HDR64_MAGIC
-        && nt.FileHeader.TimeDateStamp==stamp && nt.OptionalHeader.SizeOfImage==length;
+        && (stamp==0||nt.FileHeader.TimeDateStamp==stamp)/*any build when 0: every address is proven by its own bytes*/
+        && (length==0?nt.OptionalHeader.SizeOfImage>=0x1000000:nt.OptionalHeader.SizeOfImage==length);
 }
 static bool bytes(uint64_t at,const char* hex) {
     uint8_t actual[64]{};const size_t count=std::strlen(hex)/2;
@@ -1026,7 +1027,7 @@ static void setter_hook(void* camera,uint32_t unit,const float* native) {
 }
 static uint64_t callback() {return reinterpret_cast<uint64_t>(setter_hook);}
 static bool contract(const NADSC_Config& c,Setter& setter,uint64_t& address) {
-    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0,0) || !image(c.exe,0,0))return reject(IMAGE_MISMATCH)!=0;
     if(!bytes(c.game+CALL,"41ff5120") || !bytes(c.exe+SETTER,"48895c2408574883ec60488bd9498bf88bcae8b92ddcff4c8b4b184c8bd04c6343208b4708498bd048c1e206498b4920")
         || !bytes(c.exe+0x1f2f60,"40534883ec204863dae8e2d6eaff488bc84c8b0041ff90e8000000488bcb48c1e10648034828488bc14883c4205bc3")
         || !bytes(c.exe+GRAPH_GETTER,"488d4160c3") || !bytes(c.exe+0x28d690,"488b8178010000c3"))return reject(CODE_MISMATCH)!=0;

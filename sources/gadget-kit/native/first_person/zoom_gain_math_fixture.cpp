@@ -98,11 +98,11 @@ static void captured_gain_suite(const char* path){
     check(VirtualAlloc(image+0x2ce1000,0x1000,MEM_COMMIT,PAGE_READWRITE)==image+0x2ce1000,"gain private ISA flag");
     read_span(source,image,0x1f8f000,0x2000);read_span(source,image,0x224d000,0x4000);std::fclose(source);
     const unsigned char prefix[]{0x48,0x83,0xec,0x38,0xf3,0x0f,0x7e,0xc0,0x66,0x48,0x0f,0x7e,0xc2};
-    check(std::memcmp(image+0x21506e0,prefix,sizeof prefix)==0&&image[0x1f90204]==0xc3,"gain captured exp witnesses");
+    check(std::memcmp(image+0x2150ba0,prefix,sizeof prefix)==0&&image[0x1f90204]==0xc3,"gain captured exp witnesses");
     DWORD ignored=0;check(VirtualProtect(image+0x1f8f000,0x2000,PAGE_EXECUTE_READ,&ignored)!=0,"gain private code RX");
     check(VirtualProtect(image+0x224d000,0x4000,PAGE_READONLY,&ignored)!=0,"gain private constants R");
     check(FlushInstructionCache(GetCurrentProcess(),image+0x1f8f000,0x2000)!=0,"gain private fixture cache flush");
-    captured_exp=reinterpret_cast<ZoomInputMath::ExpFn>(image+0x21506e0);math_exp=counted_captured_exp;
+    captured_exp=reinterpret_cast<ZoomInputMath::ExpFn>(image+0x2150ba0);math_exp=counted_captured_exp;
     const bool avx=avx_fma_available();
     for(uint32_t mode=0;mode<=(avx?1U:0U);++mode){*reinterpret_cast<uint32_t*>(image+0x2ec46c0)=mode;sweep(128);++gain_cases;
         std::printf("PASS gain captured private exp provider: %s\n",mode?"AVX/FMA":"SSE2");}

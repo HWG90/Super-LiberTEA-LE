@@ -3,7 +3,7 @@
 -- Run update/restore on the ordinary game Lua thread. Logical visibility and
 -- animation state remain under game control; normal layout consumes alpha.
 local M = {}
-local STAMP, SETTER = 0x6b071448, 0x146bbf0
+local SETTER = 0x146bbe0   -- No build identity (8.0.1): the PE stamp is only reported; every address is proven by its own bytes.
 local FP = '40574883ec20f30f104144488bf90f2ec17a237521f70100'
 local ABI = 'void (*)(void *, float)'
 local UI, GUI, GAME_STATE = 0x300bdd0, 0x301c128, 0x2ec4730
@@ -65,7 +65,7 @@ function M.new(backend,io)
     -- widget address is read. Unreadability retains ownership for later cleanup.
     local function current()
         local game,_,stamp=io.module('game.dll')
-        assert(integer(game,2^47-1) and game>=65536 and stamp==STAMP,'Unsupported Ship alpha game build')
+        assert(integer(game,2^47-1) and game>=65536 and stamp~=nil,'Unsupported Ship alpha game build')
         if lease and game~=lease.game then retire('Ship alpha module replaced')end
         local state=pointer(game+GAME_STATE)
         if word(state+0xae30c)~=3 then retire('Waiting for the ship bridge');return nil end

@@ -1,20 +1,20 @@
-Super LiberTEA - LE (Linux Edition) 1.1.1                     Helldivers 2 Steam build 26926980 (Update 8.0.0)
+Super LiberTEA - LE (Linux Edition) 1.1.2                     Helldivers 2 Steam build 27243501 (Update 8.0.1)
 
 LINUX / PROTON ONLY. IT WILL NOT WORK ON NATIVE WINDOWS (system error 577 for the LuaJIT runtime and cffi DLLs).
 One HD2 Arsenal mod. Import it, deploy it, play.
 
 WHAT IS INSIDE
-  Live Lua Loader R38 (LuaJIT)       R38-26926980-luajit.1: hands the game's Lua over to LuaJIT and runs the mods below
+  Live Lua Loader R38 (LuaJIT)       R38-27243501-luajit.1: hands the game's Lua over to LuaJIT and runs the mods below
   Mod Configuration Menu (DBF-MCM)   0.1.74-luajit.10: the in-game settings menu the other mods use
-  DBF Modular 0.1.0-dev.31           Diver's Best Friend R46 with the Bracket HUD
-  Vanilla Plus Megapack v42          all 25 of its mods, LuaJIT 26926980 port (includes Mod Options Menu, Mod Bindings
+  DBF Modular 0.1.0-dev.33           Diver's Best Friend R46 with the Bracket HUD
+  Vanilla Plus Megapack v42          all 25 of its mods, LuaJIT self-healing port (includes Mod Options Menu, Mod Bindings
                                      Menu and Controllable Hover Pack 1.8.3)
-  Goose Bridge Combat                0.1.17-experimental-26926980.2 (experimental)
-  War Journalist (Proton) 1.4.0      Photo Mode with bone posing and saved poses (build 20261209.0024-aff6ea4), with the
+  Goose Bridge Combat                0.1.17-experimental-27243501.5 (experimental)
+  War Journalist (Proton) 1.4.0      Photo Mode with bone posing and saved poses (build 20261213.1834-b11d0b9), with the
                                      1.2.0 assets
   Goose Gadget Kit LE                @GADGET@ with the Unlocks, Spawner (and its loadout editor) and First Person
                                      pages (no Gameplay page)
-  DiverKit 8.14.31 r15               loadout presets, randomizer, Transmog support
+  DiverKit 8.14.31 r16               loadout presets, randomizer, Transmog support
   HD2 Transmog Foundation 0.2.4      armor, helmet and cape looks with independent stats
   Smarter Guard Dogs & Sentries 5.2.0 (range.3, names.1)
 
@@ -28,10 +28,10 @@ INSTALL (game closed)
 WHAT THE FIRST START WRITES
 Everything goes to %LOCALAPPDATA%\LLL\Helldivers2 inside the game's Proton prefix, i.e.
   steamapps/compatdata/553850/pfx/drive_c/users/steamuser/AppData/Local/LLL/Helldivers2
-- LLL's own files, exactly as LLL R38-26926980-luajit.1 writes them: the LuaJIT runtime, cffi, nativeinfo,
+- LLL's own files, exactly as LLL R38-27243501-luajit.1 writes them: the LuaJIT runtime, cffi, nativeinfo,
   the Steam helper and launcher, Native\luajit-boot.enable and Service\game-root.txt.
-  Logs\LLL-files.log: "R38-26926980-luajit.1 files: 0 written, 7 in place" on later starts.
-  Coming from 1.0.4, 1.0.5 or 1.0.6, the first start switches a Native\luajit-boot.enable that names that release's
+  Logs\LLL-files.log: "R38-27243501-luajit.1 files: 0 written, 7 in place" on later starts.
+  Coming from any earlier release, the first start switches a Native\luajit-boot.enable that names that release's
   runtime to the new one, once; "off" and any other name are kept. The old build's files stay beside the new ones.
 - The LLL mods, into Mods\dbf_mcm, Mods\dbf_modular, Mods\goose_bridge_combat, Mods\dbf_freecam and
   Mods\goose_temporary_unlocks. A mod folder is installed when it has no manifest.json, and kept up to date
@@ -44,7 +44,7 @@ Everything goes to %LOCALAPPDATA%\LLL\Helldivers2 inside the game's Proton prefi
   Backups\<mod>-superlibertea-<time> and the log says why; if you had picked Diver's Best Friend R46 LE, DBF
   Modular is installed in its place. A Diver's Best Friend you installed yourself is left alone and reported (turn
   one off in LLL.cfg: only one DBF can run).
-  Logs\SuperLiberTEA-files.log: "Super LiberTEA - LE 1.1.1 mods: 0 written, N in place" on later starts,
+  Logs\SuperLiberTEA-files.log: "Super LiberTEA - LE 1.1.2 mods: 0 written, N in place" on later starts,
   followed by "set aside: ..." or "left alone: ..." when it moved or skipped something.
 Settings live in LLL\Helldivers2\Settings and are never touched.
 
@@ -61,17 +61,25 @@ Disable the mod in Arsenal and Purge / Deploy. To clear the files too, delete LL
 the Mods folders above, and LLL's files listed in LLL's README.
 
 KNOWN LIMITS
-- Steam build 26926980 (Update 8.0.0) only. After a game update LLL, the runtime and the mods check the game
-  and refuse to run (or wait, one line in their log) until they are updated.
-- Not in this release, because they have no build for 8.0.0 yet: Diver's Best Friend (ASS) R46 LE and
+- Made and tested on Steam build 27243501 (Update 8.0.1). LLL, the runtime and the mods no longer lock to one game
+  build: they check the game's code itself and find code a small update moved. After a bigger update a mod or a
+  feature that cannot check its code switches itself off (or waits, one line in its log) until it is updated.
+- Not in this release, because they have no build for 8.0.x yet: Diver's Best Friend (ASS) R46 LE and
   HudPlusPlus. Both were in 1.0.6 (game build 26568081).
-- Better Lobby Management (Megapack): Cancel SOS is off on this game build.
 - Bridge Combat is experimental. Gadget Kit's Spawner works as local host in a solo mission.
 - Gadget Kit LE's Unlocks are local and last while Enabled is on; turning it off restores what it changed. On this
   game build it adds no extra Armory weapons yet (its status line says so).
 - War Journalist captures screenshots with its Linux host worker; Wine's capture API is a stub.
 
 CHANGES
+1.1.2  For Helldivers 2 Update 8.0.1 (Steam build 27243501). LLL R38-27243501-luajit.1 and every mod that needed it
+       updated: DBF Modular dev.33 (the stratagem menu no longer crashes the game), Bridge Combat 27243501.5 (your
+       first weapon key on a fresh ship is no longer lost), War Journalist 1.4.0 (Proton) b11d0b9 (HUD hiding
+       and the game font work again), Gadget Kit LE on @GADGET@ (on as soon as the ship loads), DiverKit r16 (no long frames in the Armory or deployment), Transmog
+       heal.1, and the Megapack's 25 mods, with Better Lobby Management (incl. Lobby Region and Cancel SOS) and Ship
+       Station Hotkeys working on the new build. Nothing locks to one game build any more: each mod checks the
+       game's code and finds what a small update moved. DBF-MCM, Smarter Guard Dogs and the War Journalist assets
+       are as in 1.1.1.
 1.1.1  Gadget Kit LE gets the kit's Unlocks page: local weapons, armor, helmets, capes and stratagems while Enabled is
        on, in your own squad or one you joined, with the equipped weapons and armor remembered and restored on the
        ship after a restart. For weapons the game already offers, the LAS-22 Shear among them, it adds nothing of its

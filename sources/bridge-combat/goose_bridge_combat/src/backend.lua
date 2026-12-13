@@ -5,7 +5,7 @@
 -- 0x1214 initializer experiment is deliberately absent from this backend.
 local M = {}
 local HIGH, LIMIT, LOW = 4294967296, 140737488355328, 65536
-local STAMP, PROFILE_BYTES = 0x6B071448, 0x1160
+local PROFILE_BYTES = 0x1160   -- No build identity (8.0.1): the PE stamp is only reported; every address is proven by its own bytes.
 local MAX_READ, MAX_WRITE, MAX_CAP, MAX_PROBES = 8192, 4096, 1048576, 4096
 local GLOBAL = {
     player = 0x2EC4898, inventory = 0x2EC4B68, world = 0x2EC7478,
@@ -19,12 +19,12 @@ local SPECS = {
         '48895c2418574883ec20488bb9c00f00004c8bc94c8b5a10'},
     profile = {0x87FE10, 'void (*)(void *, uint32_t, uint32_t)',
         '405355574883ec203b150a327a02418bf88bda488be90f84'},
-    query = {0x1316250, 'uint64_t (*)(void *, uint64_t)',
+    query = {0x1316240, 'uint64_t (*)(void *, uint64_t)',
         '48895c240848896c24104889742418574883ec204c8bd94c'},
-    block = {0x1315c80, 'void (*)(void *, uint64_t, uint32_t, float)',
+    block = {0x1315c70, 'void (*)(void *, uint64_t, uint32_t, float)',
         '48895c240848896c2410488974241848897c242041544156'},
-    release = {0x1315de0, 'void (*)(void *, uint64_t)',
-        '48896c2418564883ec204c8bd94c8bca488bcae848322aff'},
+    release = {0x1315dd0, 'void (*)(void *, uint64_t)',
+        '48896c2418564883ec204c8bd94c8bca488bcae858322aff'},
 }
 local NAMES = {'add', 'remove', 'profile', 'query', 'block', 'release'}
 for _, name in ipairs(NAMES) do
@@ -270,8 +270,7 @@ function M:_module()
     if not pe or pe:sub(1, 4) ~= 'PE\0\0' or pe:sub(5, 6) ~= '\100\134'
         or pe:sub(25, 26) ~= '\11\2' then return nil, 'game.dll is not an AMD64 PE32+ image' end
     local stamp, image_size = u32_bytes(pe, 8), u32_bytes(pe, 80)
-    if stamp ~= STAMP then return nil, string.format('Unsupported game.dll build %08X; required %08X', stamp or 0, STAMP) end
-    if not image_size or image_size < 0x356e000 or image_size > 0x80000000 or base + image_size > LIMIT then
+    if not image_size or image_size < 0x1000000 or image_size > 0x80000000 or base + image_size > LIMIT then
         return nil, 'game.dll image size is invalid'
     end
     if self._game ~= base then self._functions, self._validated_game = {}, nil end

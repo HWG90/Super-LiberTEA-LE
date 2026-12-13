@@ -1,7 +1,7 @@
 -- Composite control/animation/visibility owner. Import and construction do not access the
 -- game. Saved MCM intent survives ordinary menu, actor and Photo Mode pauses.
 local M = {}
-local STAMP, EXE_STAMP = 0x6b071448, 0x6b06e80f
+-- No build identity (8.0.1): the PE stamp is only reported; every address is proven by its own bytes.
 local BODY = string.char(0x97,0xFA,0x4D,0x29,0x4D,0x33,0x1C,0x4D)
 local function word(bytes,offset)
     offset=offset or 0
@@ -64,7 +64,7 @@ function M.observer(backend,io,globals)
     globals=globals or _G
     return function()
         local view,why=backend:observe()
-        if type(view)~='table' or view.scene~=3 or view.stamp~=STAMP or not view.avatar then
+        if type(view)~='table' or view.scene~=3 or view.stamp==nil or not view.avatar then
             return nil,why or 'Waiting for a supported ship actor'
         end
         local samples={}
@@ -76,7 +76,7 @@ function M.observer(backend,io,globals)
         local function p(at)return pointer(read(at,8))end
         local function u(at)return word(read(at,4))end
         local exe,_,stamp=io.module('helldivers2.exe')
-        assert(exe and stamp==EXE_STAMP,'Unsupported animation executable')
+        assert(exe and stamp~=nil,'Animation executable unavailable')
         local state=p(view.game+0x2ec4730)
         assert(u(state+0xae30c)==3 and p(view.game+0x2ec7478)==view.world
             and p(view.game+0x2ec5180)==view.pm and p(view.game+0x2ec5158)==view.lc,
@@ -168,8 +168,10 @@ function M.new(options)
         end
     end})
     local reset_unarmed,support
-    base=options.base or load('src/controller.lua').new(control_backend,log,function(view,lease)return reset_unarmed(view,lease)end)
-    local io=options.io or load('src/animation_io.lua').new(backend)
+    local first_draw,io -- io is set just below; the first-draw closure runs later, from apply
+    base=options.base or load('src/controller.lua').new(control_backend,log,function(view,lease)return reset_unarmed(view,lease)end,
+        function(view,lease)first_draw=first_draw or load('src/first_draw.lua').new(io);return first_draw(view,lease)end)
+    io=options.io or load('src/animation_io.lua').new(backend)
     local select_unarmed,detach_hand,has_bridge_event,send_bridge_event,reset_ship_action,stow_loadout,unarmed_ffi
     reset_unarmed=function(view,lease)
         local photo,fixed=photo_state(options.globals or _G)
@@ -273,7 +275,7 @@ function M.new(options)
         end
         -- Restore the ordinary bridge graph route even if slot zero was already
         -- selected. Release of our partial layer leases does not emit this event.
-        local exe,_,stamp=io.module('helldivers2.exe');assert(exe and stamp==0x6B06E80F,'Cleanup executable changed')
+        local exe,_,stamp=io.module('helldivers2.exe');assert(exe and stamp~=nil,'Cleanup executable changed')
         local reference=lease.render;local index=reference%0x400000;local registry=ptr(exe+0x1ac08b8)
         assert(index<u32(registry+0x98) and read(ptr(registry+0xA0)+index,1):byte()==math.floor(reference/0x400000),'Cleanup body generation changed')
         local body=ptr(ptr(registry+0x88)+index*8);assert(u32(body+8)==reference,'Cleanup body reference changed')
@@ -381,23 +383,27 @@ function M.new(options)
         return true
     end
     local function base_matches(raw)
-        if not raw or not base.active or base.active.restoring then return false end
+        if not raw then return false,'no observation' end
+        if not base.active then return false,'no controls lease' end
+        if base.active.restoring then return false,'controls restoring' end
         local view,lease=raw.base,base.active
-        if not view then return false end
+        if not view then return false,'no observed actor' end
         for _,key in ipairs({'game','stamp','world','pm','lc','avatar','ep'})do
-            if view[key]==nil or view[key]~=lease[key] then return false end
+            if view[key]==nil or view[key]~=lease[key] then return false,key..' differs' end
         end
-        return raw.resource==lease.resource and raw.render==lease.render
+        if raw.resource~=lease.resource then return false,'resource differs' end
+        if raw.render~=lease.render then return false,'render differs' end
+        return true
     end
     local function animation_view()
         if not observation then return nil,observation_reason end
-        local owned=base_matches(observation)
+        local owned,unowned=base_matches(observation)
         return {token=observation.token,ready=observation.ready==true and owned and not hud_pause,
             hold=observation.hold==true and owned and not hud_pause,
             -- .2 (26568081): while the observation cannot start (Photo Mode, a fixed pose, a ship menu, a private bridge
             -- test) its own reason is the status; the lease wait names only a start that is under way.
             reason=observation.can_start~=true and observation.reason
-                or not owned and 'Waiting for acknowledged bridge controls' or hud_pause and 'Native weapon menu unavailable (Armory or HUD change)' or observation.reason}
+                or not owned and ('Waiting for acknowledged bridge controls ('..tostring(unowned)..')') or hud_pause and 'Native weapon menu unavailable (Armory or HUD change)' or observation.reason}
     end
     animation=(options.AnimationController or load('src/animation_controller.lua')).new({
         pose=pose,idle=idle,clips=clips,assets=assets,blend=blend,

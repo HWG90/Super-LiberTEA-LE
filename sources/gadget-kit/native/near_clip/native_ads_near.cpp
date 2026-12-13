@@ -1,7 +1,7 @@
 // First-person near clip: one generation-owned CameraAPI slot; no camera
 // transforms, settings, executable writes or protection changes.
 // game.dll 6B071448 sets the gameplay camera's near distance to its .rdata
-// 0.05 (0x23EC8D0) through CameraAPI+0x68 from several call sites (0x1290BEB,
+// 0.05 (0x23EC8C0) through CameraAPI+0x68 from several call sites (0x1290BEB,
 // 0x12936EF, 0x128A870, 0x12C7D91 load that constant). Only a game.dll caller
 // setting exactly that value on the owned camera, with the first-person
 // request (kind 6) current and full ADS released, receives the configured
@@ -28,7 +28,7 @@ static std::atomic<float> hip_meters{0},aim_meters{0},last_native{0},last_applie
 static_assert(std::atomic<float>::is_always_lock_free,"Near clip requires lock-free floats");
 static uint64_t slot=0,slot_image=0,generation_counter=0,owned_generation=0,retired_generation=0;
 static bool possible=false;
-static constexpr uint32_t SETTER=0x2dd330,GETTER=0x2dd310,SITE=0x1290bcc,NATIVE_NEAR=0x23ec8d0,TEXT=0x1000,TEXT_END=0x1f99000;
+static constexpr uint32_t SETTER=0x2dd330,GETTER=0x2dd310,SITE=0x1290bcc,NATIVE_NEAR=0x23ec8c0,TEXT=0x1000,TEXT_END=0x1f99000;
 static constexpr uint32_t NATIVE_BITS=0x3d4ccccd;
 static constexpr float MAX_METERS=1.0f;
 static constexpr float GAME_METERS=.05f;
@@ -75,7 +75,8 @@ static bool image(uint64_t base,uint32_t stamp,uint32_t length) {
     return read(base,&dos,sizeof dos) && dos.e_magic==IMAGE_DOS_SIGNATURE && dos.e_lfanew>=64 && dos.e_lfanew<=4096
         && read(base+dos.e_lfanew,&nt,sizeof nt) && nt.Signature==IMAGE_NT_SIGNATURE
         && nt.FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64 && nt.OptionalHeader.Magic==IMAGE_NT_OPTIONAL_HDR64_MAGIC
-        && nt.FileHeader.TimeDateStamp==stamp && nt.OptionalHeader.SizeOfImage==length;
+        &&(stamp==0||nt.FileHeader.TimeDateStamp==stamp)/*0: any build, every address is proven by its own bytes*/
+        &&(length==0?nt.OptionalHeader.SizeOfImage>=0x1000000:nt.OptionalHeader.SizeOfImage==length);
 }
 static bool bytes(uint64_t at,const char* hex) {
     uint8_t actual[64]{};const size_t count=std::strlen(hex)/2;
@@ -165,9 +166,9 @@ static bool cas(uint64_t expected,uint64_t desired,uint64_t& observed) {
     } __except(EXCEPTION_EXECUTE_HANDLER) {return false;}
 }
 static bool binary_contract(const NADSN_Config& c) {
-    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0,0)||!image(c.exe,0,0))return reject(IMAGE_MISMATCH)!=0;
     // mov rax,[api root]; movss xmm1,[0.05]; mov rcx,[r15]; movaps; mov rdx,[rax+20]; call [rdx+68]
-    if(!bytes(c.game+SITE,"488b050d3bc301f30f100df5bc1501498b0f440f29bc2490010000488b5020ff5268")
+    if(!bytes(c.game+SITE,"488b050d3bc301f30f100de5bc1501498b0f440f29bc2490010000488b5020ff5268")
         || !bytes(c.game+NATIVE_NEAR,"cdcc4c3d") || !bytes(c.exe+SETTER,"f30f114928e906851f00")
         || !bytes(c.exe+GETTER,"f30f104128c3"))return reject(CODE_MISMATCH)!=0;
     return true;

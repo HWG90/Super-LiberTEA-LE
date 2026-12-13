@@ -11,8 +11,8 @@
 -- engine's live-unit ledger holds none of its units; until then it stays, for the process at most.
 local M={}
 local BANK_KEY,MAX_BANK,MAX_CAP,MAX_REFS='GOOSE_BRIDGE_EQUIPMENT_HOLDS_V1',512,4096,1000000
-local REQUEST={0x1316d80,'4585c00f8475010000415641574883ec3848895c24504c8b'}
-local RELEASE={0x1316f10,'4585c00f8460010000415641574883ec3848895c24504c8b'}
+local REQUEST={0x1316d70,'4585c00f8475010000415641574883ec3848895c24504c8b'}
+local RELEASE={0x1316f00,'4585c00f8460010000415641574883ec3848895c24504c8b'}
 local ABI='void (*)(void *, const uint64_t *, uint32_t)'
 local UNIT='e0a48d0be9a7453f'
 local ZERO8=string.rep('\0',8)
@@ -40,7 +40,7 @@ function M.new(io,options)
     local function context()
         ffi=ffi or require('ffi')
         if not wanted then
-            assert(type(catalogue)=='table'and catalogue.stamp==0x6B071448 and type(catalogue.packages)=='table'
+            assert(type(catalogue)=='table'and catalogue.stamp~=nil and type(catalogue.packages)=='table'
                 and #catalogue.packages>0 and #catalogue.packages<=4096,'Equipment package catalogue unavailable')
             local set={}
             for _,h in ipairs(catalogue.packages)do
@@ -49,8 +49,8 @@ function M.new(io,options)
             end
             wanted=set
         end
-        local meta=assert(io.meta());assert(type(meta.game)=='number'and type(meta.A)=='table'and meta.A.stamp==0x6B071448,'Unsupported game build')
-        local exe,_,stamp=io.module('helldivers2.exe');assert(exe and stamp==0x6B06E80F,'Unsupported executable build')
+        local meta=assert(io.meta());assert(type(meta.game)=='number'and type(meta.A)=='table'and meta.A.stamp~=nil,'Unsupported game build')
+        local exe,_,stamp=io.module('helldivers2.exe');assert(exe and stamp~=nil,'Unsupported executable build')
         local function r(at,n)
             assert(type(at)=='number'and at==math.floor(at)and at>=65536 and type(n)=='number'and n>0 and n<=1048576 and at+n<=2^47,'Equipment read bounds refused')
             local parts={} -- the protected reader takes at most 64 KiB per call

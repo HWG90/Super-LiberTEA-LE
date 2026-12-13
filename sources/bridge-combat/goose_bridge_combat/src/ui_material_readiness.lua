@@ -4,7 +4,7 @@
 -- No loads, writes, inserting lookups, default-resource success, or atlas guesses.
 local M = {}
 local attached=setmetatable({},{__mode='k'})
-local STAMPS={game=0x6B071448,exe=0x6B06E80F}
+-- No build identity (8.0.1): the PE stamp is only reported; every address is proven by its own bytes.
 local MATERIAL='EAC0B497876ADEDF'
 local PRESENT={0x634510,
     'uint8_t (*)(void *, const uint64_t *, const uint64_t *)',
@@ -70,7 +70,7 @@ function M.attach(io,b)
         local exe,reason,es=io.module('helldivers2.exe')
         assert(exe,reason or 'Executable is unavailable')
         address(game);address(exe)
-        assert(gs==STAMPS.game and es==STAMPS.exe,'Unsupported material module build')
+        assert(gs~=nil and es~=nil,'Material modules unavailable')
         return game,exe
     end
     local function fingerprints(exe)

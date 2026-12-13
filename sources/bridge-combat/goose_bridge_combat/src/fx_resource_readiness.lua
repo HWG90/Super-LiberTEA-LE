@@ -27,7 +27,7 @@ function M.new(io,b,checks)
     local function u(at)local value,why=b:u32(at);assert(type(value)=='number'and value%1==0 and value>=0 and value<4294967296,why or 'Resource field unavailable');return value end
     local function modules()
         local game,_,gs=io.module('game.dll');local exe,_,es=io.module('helldivers2.exe')
-        assert(game and exe and gs==0x6B071448 and es==0x6B06E80F,'Unsupported resource module build')
+        assert(game and exe and gs~=nil and es~=nil,'Unsupported resource module build')
         address(game);address(exe);assert(not bound_game or bound_game==game and bound_exe==exe,'Resource module identity changed')
         for _,spec in ipairs({PRESENT,FETCH})do assert(read(exe+spec[1],#spec[3]/2)==unhex(spec[3]),'Resource native fingerprint changed')end
         return game,exe

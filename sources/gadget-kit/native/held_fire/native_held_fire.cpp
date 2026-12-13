@@ -62,7 +62,8 @@ static bool image(uint64_t base,uint32_t stamp,uint32_t length) {
     return read(base,&d,sizeof d)&&d.e_magic==IMAGE_DOS_SIGNATURE&&d.e_lfanew>=64&&d.e_lfanew<=4096
         &&read(base+d.e_lfanew,&n,sizeof n)&&n.Signature==IMAGE_NT_SIGNATURE
         &&n.FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64&&n.OptionalHeader.Magic==IMAGE_NT_OPTIONAL_HDR64_MAGIC
-        &&n.FileHeader.TimeDateStamp==stamp&&n.OptionalHeader.SizeOfImage==length;
+        &&(stamp==0||n.FileHeader.TimeDateStamp==stamp)/*0: any build, every address is proven by its own bytes*/
+        &&(length==0?n.OptionalHeader.SizeOfImage>=0x1000000:n.OptionalHeader.SizeOfImage==length);
 }
 static bool executable(uint64_t at) {
     MEMORY_BASIC_INFORMATION r{};
@@ -106,7 +107,7 @@ static void event_hook(uint32_t unit,uint32_t hash);
 static uint64_t callback(){return reinterpret_cast<uint64_t>(&event_hook);}
 static bool pin(const void* at){HMODULE m=nullptr;return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,reinterpret_cast<LPCWSTR>(at),&m)!=0;}
 static bool code(const NADSHF_Config& c) {
-    if(!image(c.game,0x6b071448,0x356e000)||!image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0,0)||!image(c.exe,0,0))return reject(IMAGE_MISMATCH)!=0;
     if(!bytes(c.exe+EVENT_RVA,"48895c2408574883ec208bda8bf9e8dd8feaff448bc38bd7488b4818488b5c24304883c4205fe97549f3ff")
         ||!bytes(c.exe+0x12c075,"b801000000f00fc186380017008bc0486bc858c784318800010003000000899c313800010089ac313c000100")
         ||!bytes(c.game+0x87d3ff,"4e85bc33407a54000f84a3000000488b05cc726402bae3c5d96b8bcf4c8b401841ff9070030000")

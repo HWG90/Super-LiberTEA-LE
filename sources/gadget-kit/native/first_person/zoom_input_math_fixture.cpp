@@ -94,13 +94,13 @@ static uint32_t native_provider_suite(const char* path,uint32_t& accepted,uint32
     check(VirtualAlloc(image+0x2ce1000,0x1000,MEM_COMMIT,PAGE_READWRITE)==image+0x2ce1000,"private fixture dispatch flag");
     read_span(source,image,0x1f8f000,0x2000);read_span(source,image,0x224d000,0x4000);std::fclose(source);
     const unsigned char prefix[]{0x48,0x83,0xec,0x38,0xf3,0x0f,0x7e,0xc0,0x66,0x48,0x0f,0x7e,0xc2};
-    check(std::memcmp(image+0x21506e0,prefix,sizeof prefix)==0&&image[0x1f90204]==0xc3,"captured exp entry/end witness");
+    check(std::memcmp(image+0x2150ba0,prefix,sizeof prefix)==0&&image[0x1f90204]==0xc3,"captured exp entry/end witness");
     double maximum=0,minimum=0;std::memcpy(&maximum,image+0x224d610,8);std::memcpy(&minimum,image+0x224d618,8);
     check(minimum< -744&&maximum>709,"finite-path exceptional bounds");
     DWORD ignored=0;check(VirtualProtect(image+0x1f8f000,0x2000,PAGE_EXECUTE_READ,&ignored)!=0,"private fixture code RX");
     check(VirtualProtect(image+0x224d000,0x4000,PAGE_READONLY,&ignored)!=0,"private fixture constants read-only");
     check(FlushInstructionCache(GetCurrentProcess(),image+0x1f8f000,0x2000)!=0,"private fixture code flush");
-    captured_exp=reinterpret_cast<ZoomInputMath::ExpFn>(image+0x21506e0);math_exp=counted_captured_exp;
+    captured_exp=reinterpret_cast<ZoomInputMath::ExpFn>(image+0x2150ba0);math_exp=counted_captured_exp;
     auto* isa=reinterpret_cast<uint32_t*>(image+0x2ec46c0);
     const bool avx=avx_fma_available();uint32_t alpha_differences=0,groups=0;
     const float dts[]{0,-.01f,1e-7f,1e-5f,.001f,1.0f/240,1.0f/120,1.0f/60,1.0f/30,.1f,.25f,1};

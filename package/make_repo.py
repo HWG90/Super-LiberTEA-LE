@@ -5,8 +5,8 @@ Run after build_package.py collect + build. Writes <repo>/package/ (this folder'
 Nothing here is captured game code: the runtime's evidence and the Gadget Kit's research stay out, and binaries
 are only the ones that ship. The release zip is uploaded as a release asset, never committed.
 
-The 26926980 line (1.1.0), built on the 1.0.6 line (26568081):
-- sources/ass and sources/hudplusplus: 1.0.6's 26568081 ports. Neither has a 26926980 port (build_package.NOT_PORTED),
+The 27243501 build (1.1.2) of the 26926980 line (1.1.0, 1.1.1), itself built on the 1.0.6 line (26568081):
+- sources/ass and sources/hudplusplus: 1.0.6's 26568081 ports. Neither has a 26926980 or 27243501 port (build_package.NOT_PORTED),
   so both are left exactly as the repo has them (KEPT), as 1.0.5 did with 1.0.4's.
 - sources/nova-weapon-fov goes: 1.1.0 dropped Nova Weapon FOV (the Nova needs no FOV change any more).
 - sources/gadget-kit comes from the kit's own repository (goose-gadgets, private; the Gadget Kit LE origin commit)
@@ -131,9 +131,9 @@ def main():
     lll = json.loads((LLL_DIR / "RECEIPT.json").read_text())
 
     dest = src / "live-lua-loader"
-    commit = git_export(WORKTREES / "lll-26926980", lll["lll_commit"], dest)
+    commit = git_export(WORKTREES / "lll-27243501", lll["lll_commit"], dest)
     source_md(dest, "Live Lua Loader (LLL) R38", [
-        "HWG90/LLL, branch `indev/lll-26926980` (Steam build 26926980, Update 8.0.0), commit `%s` (release %s)." % (commit, LLL_RELEASE),
+        "HWG90/LLL, branch `indev/lll-27243501` (Steam build 27243501, Update 8.0.1), commit `%s` (release %s)." % (commit, LLL_RELEASE),
         "The Lua 5.1 LLL in the boot patch is composed from this tree (`tools/build_steam_release.py`); the LuaJIT runtime",
         "embeds its in-process variant (see `../luajit-runtime`). The drop-in boot patch is built by `package/lll-dropin/`",
         "(`build_lll_boot.py`); `package/build_package.py` rebuilds it and checks it byte for byte before adding the mods."])
@@ -141,13 +141,13 @@ def main():
 
     dest = src / "luajit-runtime"
     dropin = json.loads((LLL_DIR / "RECEIPT-DROPIN.json").read_text())
-    paths = ["runtime-modules/vm-poc", "runtime-modules/boot-handoff", "runtime-modules/boot-26926980"]
-    commit = git_export(WORKTREES / "runtime-26926980", "f736e02e", dest, paths,
+    paths = ["runtime-modules/vm-poc", "runtime-modules/boot-handoff", "runtime-modules/boot-27243501"]
+    commit = git_export(WORKTREES / "runtime-27243501", "e68b2c68", dest, paths,
                         keep=lambda n: not BINARY.search(n) or n.endswith("tools/lua32"))
     runtime = dropin["files"]["Native/" + dropin["marker"]]
     source_md(dest, "LuaJIT boot runtime %s" % dropin["marker"], [
-        "The Linux HD2 workspace, branch `indev/runtime-26926980`, commit `%s`: the three folders the runtime is built" % commit,
-        "from. `runtime-modules/boot-26926980/build_runtime_26926980_inproc.sh` builds it (expected sha256 %s)," % runtime,
+        "The Linux HD2 workspace, branch `indev/runtime-27243501`, commit `%s`: the three folders the runtime is built" % commit,
+        "from. `runtime-modules/boot-27243501/build_runtime_27243501_inproc.sh` builds it (expected sha256 %s)," % runtime,
         "with LLL %s embedded. LuaJIT 2.1 itself is upstream LuaJIT (MIT), linked as `libluajit.a`." % lll["lll_commit"][:7],
         "`boot-handoff/tools/lua32` is the stock Lua 5.1.4 compiler that compiles the boot chunk."])
     report["luajit-runtime"] = commit
@@ -170,28 +170,27 @@ def main():
         "`indev/dbf-mcm-26926980`, commit `%s`." % inputs["mods"]["dbf_mcm"]["git"]["commit"]])
     report["dbf-mcm"] = inputs["mods"]["dbf_mcm"]["git"]["commit"]
 
-    # Bridge Combat: the folder as shipped and its builder. The 26926980.2 port (bridge-exit state 58) is not committed
-    # in its worktree yet, so the builder is commit a1d5680f with the worktree's changed files over it.
+    # Bridge Combat: the folder as shipped and its builder, committed (27243501.5, b8e1d59e); a change in its working
+    # tree would be copied over the commit and counted.
     dest = src / "bridge-combat"
     copy_tree(STAGE / "goose_bridge_combat", dest / "goose_bridge_combat")
     repo_bc, commit_bc, _ = ORIGIN["goose_bridge_combat"]
     keep = lambda n: "/out/" not in n and not BINARY.search(n)  # noqa: E731
     commit = git_export(Path(repo_bc), commit_bc, dest / "builder", ["native-work/bridge-original"], keep=keep)
     changed = [line[3:] for line in git(repo_bc, "status", "--porcelain", "--untracked-files=all", "--", "native-work/bridge-original").splitlines()]
-    assert all(line.startswith("native-work/bridge-original/port-26926980/") for line in changed), changed
+    assert all(line.startswith("native-work/bridge-original/port-27243501/") for line in changed), changed
     for name in changed:
         if keep(name) and (Path(repo_bc) / name).is_file():
             shutil.copyfile(Path(repo_bc) / name, dest / "builder" / name)
-    port = dest / "builder/native-work/bridge-original/port-26926980/goose_bridge_combat"
+    port = dest / "builder/native-work/bridge-original/port-27243501/goose_bridge_combat"
     differ = [p.relative_to(STAGE / "goose_bridge_combat").as_posix() for p in (STAGE / "goose_bridge_combat").rglob("*")
               if p.is_file() and not BINARY.search(p.name) and (port / p.relative_to(STAGE / "goose_bridge_combat")).read_bytes() != p.read_bytes()]
     assert not differ, "the Bridge builder's port folder is not what ships: %s" % differ[:5]
-    source_md(dest, "Goose Bridge Combat 0.1.17-experimental-26926980.2", [
+    source_md(dest, "Goose Bridge Combat 0.1.17-experimental-27243501.5", [
         "`goose_bridge_combat/` is the LLL folder mod as shipped. `builder/native-work/bridge-original` is the Linux HD2",
-        "workspace, branch `indev/bridge-combat-26926980`, commit `%s`, with the 26926980.2 changes of its working tree" % commit,
-        "(not committed there yet: %d files under `port-26926980/`, the 8.0.0 bridge-exit state 58). `port-26926980/`" % len(changed),
+        "workspace, branch `indev/bridge-combat-27243501`, commit `%s`%s. `port-27243501/`" % (commit, " with %d changed files of its working tree" % len(changed) if changed else ""),
         "holds the ported folder, its fixtures and the weapon menu DLL source (`dll/`, built with `build_dll.py`, Zig 0.14.1)."])
-    report["bridge-combat"] = commit + " + %d uncommitted" % len(changed)
+    report["bridge-combat"] = commit + (" + %d uncommitted" % len(changed) if changed else "")
 
     # Gadget Kit: the kit's own repository at the commit the shipped kit was staged from, less GADGET_PRIVATE and
     # binaries; then the kit as it ships (non-binary), which must agree with that commit wherever both have a file.
@@ -224,26 +223,30 @@ def main():
     credits = git(repo_dm, "show", "%s:CREDITS.md" % commit_dm).encode()
     assert credits.count(MODULAR_CREDITS) == 1
     (dest / "CREDITS.md").write_bytes(credits.replace(MODULAR_CREDITS, b""))
-    source_md(dest, "DBF Modular 0.1.0-dev.31-26926980", [
+    source_md(dest, "DBF Modular 0.1.0-dev.33-27243501", [
         "`dbf_modular/` is the LLL folder mod as shipped (without the withheld native Heat Limiter). `tests/`, `tools/`,",
         "`design/`, README and LICENSE are the project's, branch `%s`, commit `%s`. Its offline tests read" % (branch_dm, commit),
         "snapshots of LLL and DBF-MCM, whose sources are in `../live-lua-loader` and `../dbf-mcm`."])
     report["dbf-modular"] = commit
 
     for part, folder, title, notes in [
-        ("diverkit", "diverkit", "DiverKit Alpha 8.14.31, LuaJIT 26926980 r15",
-         ["Original: Nexus Mods (Helldivers 2) mod 16493. LuaJIT port for build 26926980 by Goose (Linux HD2 workspace,",
-          "branch `indev/diverkit-26926980-fix`, 0b08911d). Extracted from the shipped patch, by option folder; each file is",
+        ("diverkit", "diverkit", "DiverKit Alpha 8.14.31, LuaJIT 27243501 r16",
+         ["Original: Nexus Mods (Helldivers 2) mod 16493. LuaJIT port for build 27243501 by Goose (Linux HD2 workspace,",
+          "branch `indev/diverkit-27243501`, 5dd03624). Extracted from the shipped patch, by option folder; each file is",
           "one Lua resource named by its resource key."]),
-        ("transmog", "transmog", "HD2 Transmog Foundation 0.2.4, LuaJIT 26926980",
-         ["Original by its authors (see README.md and THIRD-PARTY-LICENSES.txt). LuaJIT port for build 26926980 by Goose.",
+        ("transmog", "transmog", "HD2 Transmog Foundation 0.2.4, LuaJIT 26926980 heal.1",
+         ["Original by its authors (see README.md and THIRD-PARTY-LICENSES.txt). LuaJIT port for build 26926980 by Goose;",
+          "heal.1 finds its game code again by byte proof on later builds (tested on 27243501; Linux HD2 workspace,",
+          "branch `indev/transmog-selfheal`, bcec511a).",
           "Extracted from the shipped patches, by option folder; each file is one Lua resource named by its resource key."]),
         ("sgd", "smarter-guard-dogs", "Smarter Guard Dogs & Sentries 5.2.0, LuaJIT 26926980 range.3 names.1",
-         ["Original: Nexus Mods (Helldivers 2) mod 16610. LuaJIT port for build 26926980 by Goose.",
+         ["Original: Nexus Mods (Helldivers 2) mod 16610. LuaJIT port for build 26926980 by Goose; it runs unchanged on",
+          "27243501 (tested there).",
           "Extracted from the shipped patches, by option folder; each file is one Lua resource named by its resource key."]),
-        ("megapack", "vanilla-plus-megapack", "Vanilla Plus Megapack v42, LuaJIT 26926980",
+        ("megapack", "vanilla-plus-megapack", "Vanilla Plus Megapack v42, LuaJIT self-healing (selfheal.4)",
          ["Original by CowboyBingus and the authors of the bundled mods (VanillaPlusMegapack-README.txt). 25 options ported",
-          "to LuaJIT and build 26926980 by Goose (Controllable Hover Pack 1.8.3). Extracted from the shipped patches, by",
+          "to LuaJIT by Goose (Controllable Hover Pack 1.8.3); they find moved game code again by byte proof (26926980 and",
+          "27243501; Linux HD2 workspace, branch `indev/build-27243501-selfheal`, 4666d9b). Extracted from the shipped patches, by",
           "option folder; each file is one Lua resource named by its resource key."]),
     ]:
         dest = src / folder

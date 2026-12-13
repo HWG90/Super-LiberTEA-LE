@@ -44,7 +44,7 @@ do
     assert(wb:warm_context()==true,'World and player with encrypted catalogue pages: warm-up runs')
     assert(not wb:_module(),'The catalogue gate itself still waits')
     function m:_module()return game,0x12345678 end
-    assert(not wb:warm_context(),'Another build: no warm-up')
+    assert(wb:warm_context()==true,'Another build: the read-only page survey still runs (no build identity)')
     stingray=saved
 end
 

@@ -2,7 +2,7 @@
   "id": "goose_bridge_combat",
   "name": "Bridge Combat",
   "author": "Goose",
-  "version": "0.1.17-experimental-26926980.2",
+  "version": "0.1.17-experimental-27243501.5",
   "description": "Bridge combat with a fixed equipment terminal, focused mouse controls, resupply and support weapons.",
   "lll": {
     "entry": "main.lua",
@@ -24,6 +24,7 @@
       "src/code_warmup_sites.lua",
       "src/controller.lua",
       "src/equipment_hold.lua",
+      "src/first_draw.lua",
       "src/equipment_packages.lua",
       "src/fx_assets.lua",
       "src/fx_assets_catalog.lua",
@@ -58,8 +59,8 @@
     ]
   },
   "native": {
-    "file": "native/BridgeCombatWeaponMenu-1ee4433435e0.dll",
-    "sha256": "1ee4433435e033edf299935d629321584f40d34fd70707cbd9c440c626a414d1",
+    "file": "native/BridgeCombatWeaponMenu-31eda2e5103c.dll",
+    "sha256": "31eda2e5103c6932557017f2a735c1e577ee8974e797939a36a30b5e72c66524",
     "api": 1
   }
 }

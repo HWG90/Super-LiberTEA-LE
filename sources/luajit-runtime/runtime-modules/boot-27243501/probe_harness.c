@@ -1,4 +1,4 @@
-/* Offline check of the 26926980 runtime against the 26926980 capture, run under Wine.
+/* Offline check of the 27243501 runtime against the 27243501 capture, run under Wine.
  * Maps the captured helldivers2.exe image at its real base 0x140000000 (absolute pointers in its tables resolve)
  * and calls the runtime DLL's own probes and patch planners. Read-only: nothing executes captured code, and
  * the planners only compute patch bytes against dummy targets. Build with a non-default image base.

@@ -2,15 +2,15 @@
 -- gameplay update/activation: those dispatch emotes rather than stratagems.
 local function emote_wheel(b,scope,input)
     local ffi=require('ffi')
-    local ctor=b.fn('void (*)(uintptr_t, uintptr_t, uint32_t, uint32_t, uint8_t)',0x18668d0)
-    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x146f6e0)
-    local finish=b.fn('void (*)(uintptr_t)',0x146f3e0)
-    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x14700d0)
-    local opacity=b.fn('void (*)(uintptr_t, float)',0x146bbf0)
-    local rotation=b.fn('void (*)(uintptr_t, float)',0x146c010)
-    local label=b.fn('void (*)(uintptr_t, uint32_t)',0x14648c0)
-    local timer_label=b.fn('void (*)(uintptr_t, uint32_t)',0x145f140)
-    local timer_number=b.fn('void (*)(uintptr_t, uint32_t, int32_t, uint32_t)',0x145fb80)
+    local ctor=b.fn('void (*)(uintptr_t, uintptr_t, uint32_t, uint32_t, uint8_t)',0x1866d90)
+    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x146f6d0)
+    local finish=b.fn('void (*)(uintptr_t)',0x146f3d0)
+    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x14700c0)
+    local opacity=b.fn('void (*)(uintptr_t, float)',0x146bbe0)
+    local rotation=b.fn('void (*)(uintptr_t, float)',0x146c000)
+    local label=b.fn('void (*)(uintptr_t, uint32_t)',0x14648b0)
+    local timer_label=b.fn('void (*)(uintptr_t, uint32_t)',0x145f130)
+    local timer_number=b.fn('void (*)(uintptr_t, uint32_t, int32_t, uint32_t)',0x145fb70)
     local storage,address,identity,parent,signature
     local retired,content={},{}
     local previous={}

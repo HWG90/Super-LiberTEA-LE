@@ -8,6 +8,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#ifndef HD2_EXE_SPAN
+/* No build pin: the header must be a 64-bit PE image (structure only); its stamp and size are not compared. HD2_EXE_SPAN is the highest exe RVA any probe here reads (LuaApi 0x2878a20, Unit API curve slot 0x2879b20), page-rounded; the code each probe calls is proven by its own byte witnesses. */
+#define HD2_EXE_SPAN 0x287a000u
+#endif
 static int vector_read(const HD2VectorHost *h,uintptr_t p,void *out,size_t n) {
     return p&&n<=UINTPTR_MAX-p&&h->read(h->context,p,out,n)==1;
 }
@@ -46,13 +50,13 @@ static int probe_witness(const HD2VectorHost *h,const char *label,unsigned rva,c
 const char *hd2vector_probe_error(void){return probe_error;}
 int hd2env_probe_vector2_host(const HD2VectorHost *h) {
     probe_error[0]=0;
-    if(!h||!h->image_base||h->image_base>UINTPTR_MAX-0x2a07000||!h->read||!h->write||!h->callable)return probe_refused("no vector host");
+    if(!h||!h->image_base||h->image_base>UINTPTR_MAX-HD2_EXE_SPAN||!h->read||!h->write||!h->callable)return probe_refused("no vector host");
     unsigned char header[0x1200];
     if(!vector_read(h,h->image_base,header,sizeof(header))||memcmp(header,"MZ",2))return probe_refused("image header unreadable");
     uint32_t nt=vector_word(header+0x3c);
     if(nt>0x1000||memcmp(header+nt,"PE\0\0",4)||header[nt+4]!=0x64||header[nt+5]!=0x86||
-       vector_word(header+nt+8)!=0x6b06e80f||header[nt+24]!=0x0b||header[nt+25]!=2||vector_word(header+nt+24+56)!=0x2a07000)
-        return probe_refused("image header is not build 26926980's");
+       header[nt+24]!=0x0b||header[nt+25]!=2||vector_word(header+nt+24+56)<HD2_EXE_SPAN)
+        return probe_refused("image header is not a 64-bit PE image covering the probed RVAs");
     return probe_witness(h,"native pool allocator",0x9f8b0,vector_pool_witness,sizeof(vector_pool_witness))&&
            probe_witness(h,"float formatter",0x705e0,vector_format_witness,sizeof(vector_format_witness))&&
            probe_witness(h,"Vector2 natives",0x41b5c0,vector2_witness,sizeof(vector2_witness))&&

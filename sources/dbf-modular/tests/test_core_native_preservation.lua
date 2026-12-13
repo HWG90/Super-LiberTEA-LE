@@ -57,7 +57,7 @@ local checked = 0
 for _, name in ipairs(modules) do
     if not changed[name] then
         assert(
-            read("dbf_modular/src/" .. name .. ".lua") == read("reference/original-dbf-26926980/src/" .. name .. ".lua"),
+            read("dbf_modular/src/" .. name .. ".lua") == read("reference/original-dbf-27243501/src/" .. name .. ".lua"),
             "Native algorithm changed: " .. name
         )
         checked = checked + 1

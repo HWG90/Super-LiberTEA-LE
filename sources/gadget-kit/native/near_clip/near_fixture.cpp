@@ -41,8 +41,8 @@ struct Fixture {
         fake_image(c.game,0x6b071448,0x356e000);fake_image(c.exe,0x6b06e80f,0x2a07000);
         // Independent literal read-only capture: LLtM batch 4457 and the 26251122 game.dll capture.
         literal(c.exe+0x2dd330,"f30f114928e906851f00");literal(c.exe+0x2dd310,"f30f104128c3");
-        literal(c.game+0x23ec8d0,"cdcc4c3d");
-        literal(c.game+0x1290bcc,"488b050d3bc301f30f100df5bc1501498b0f440f29bc2490010000488b5020ff5268");
+        literal(c.game+0x23ec8c0,"cdcc4c3d");
+        literal(c.game+0x1290bcc,"488b050d3bc301f30f100de5bc1501498b0f440f29bc2490010000488b5020ff5268");
         c.context=allocate(0x3000);c.camera=allocate(0x1000);c.avatar_owner=allocate(0x540000);c.avatar_index=0;
         controller=allocate(0x1000);
         put<uint64_t>(c.game+0x300be00,c.context);put<uint64_t>(c.context,c.camera);
@@ -138,11 +138,11 @@ int main() {
     pass("BUSY while reserved; Set/ReadStats/End only accept the owned generation; bounds enforced");
 
     const uint64_t before=fixture_cas_calls;
-    f.fp();literal(f.c.game+0x23ec8d0,"0000803f");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
-    literal(f.c.game+0x23ec8d0,"cdcc4c3d");literal(f.c.game+0x1290beb,"ff5270");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
+    f.fp();literal(f.c.game+0x23ec8c0,"0000803f");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
+    literal(f.c.game+0x23ec8c0,"cdcc4c3d");literal(f.c.game+0x1290beb,"ff5270");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
     literal(f.c.game+0x1290beb,"ff5268");literal(f.c.exe+0x2dd330,"f30f114934");CHECK(begin_current(&f.c)==0 && NADSN_Error()==CODE_MISMATCH);
-    literal(f.c.exe+0x2dd330,"f30f114928");put<uint32_t>(f.c.game+128+8,0);CHECK(begin_current(&f.c)==0 && NADSN_Error()==IMAGE_MISMATCH);
-    put<uint32_t>(f.c.game+128+8,0x6b071448);
+    literal(f.c.exe+0x2dd330,"f30f114928");put<uint32_t>(f.c.game+128,0);CHECK(begin_current(&f.c)==0 && NADSN_Error()==IMAGE_MISMATCH);// bad PE signature
+    put<uint32_t>(f.c.game+128,IMAGE_NT_SIGNATURE);
     put<uint64_t>(f.slot_address,reinterpret_cast<uint64_t>(foreign_setter));CHECK(begin_current(&f.c)==0 && NADSN_Error()==API_MISMATCH);
     put<uint64_t>(f.slot_address,reinterpret_cast<uint64_t>(synthetic_setter));
     put<uint64_t>(f.api+0x58,f.c.exe+0x2dd320);CHECK(begin_current(&f.c)==0 && NADSN_Error()==API_MISMATCH);

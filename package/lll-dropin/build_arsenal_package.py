@@ -1,8 +1,8 @@
-"""Assemble the HD2 Arsenal library folder for LLL on 26926980 (same layout as LLL-R38-LuaJIT-26568081).
+"""Assemble the HD2 Arsenal library folder for LLL on 27243501 (same layout as LLL-R38-LuaJIT-26926980).
 
 Two modes, taken from what build_lll_boot.py produced:
   luajit       RECEIPT-DROPIN.json + package-dropin/: the boot patch with the LuaJIT runtime and the four native
-               files inside. Needs the 26926980 runtime DLL: pass it with --runtime and this script runs
+               files inside. Needs the 27243501 runtime DLL: pass it with --runtime and this script runs
                build_lll_boot.py --runtime first.
   puc-interim  RECEIPT-DROPIN-PUC.json + package-dropin-puc/: the same boot with only cffi, nativeinfo, the Steam
                service and its launcher inside. LLL runs in the game's Lua 5.1; Native/luajit-boot.enable is never
@@ -12,7 +12,7 @@ drop-in boot patch (checked against its receipt) plus the readable boot source a
 Arsenal's Lua scan; not part of FILES-SHA256.txt, as in the deployed folder). Always written to arsenal/<folder>/
 here. --library also copies it to ~/.config/hd2arsenal/mods/<folder>: a new folder only; an existing folder with
 other content is refused unless --replace (the interim is replaced by the luajit package that way). The
-26568081 folder is only read (icon). hd2a_data.json is register_lll.py's job, with Arsenal closed.
+26926980 folder is only read (icon). hd2a_data.json is register_lll.py's job, with Arsenal closed.
   python3 -I build_arsenal_package.py [--runtime <runtime dll>] [--library] [--replace]
 """
 import argparse, hashlib, json, shutil, subprocess, sys
@@ -20,12 +20,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIBRARY = Path.home() / ".config/hd2arsenal/mods"
-DEPLOYED = LIBRARY / "LLL-R38-LuaJIT-26568081"     # icon only; never written: it is the rollback
-FOLDER = "LLL-R38-LuaJIT-26926980"
-GUID = "a6b2d1f0-26926980-4c4c-8c50-554300000001"
+DEPLOYED = LIBRARY / "LLL-R38-LuaJIT-26926980"     # icon only; never written: it is the rollback
+FOLDER = "LLL-R38-LuaJIT-27243501"
+GUID = "a6b2d1f0-27243501-4c4c-8c50-554300000001"
 OPTION, ARCHIVE = "LLL-R38", "9ba626afa44a3aa3.patch_0"
-BUILD, OLD_BUILD = "26926980", "26568081"
-OLD_FOLDER = "LLL-R38-LuaJIT-26568081"
+BUILD, OLD_BUILD = "27243501", "26926980"
+OLD_FOLDER = "LLL-R38-LuaJIT-26926980"
 
 README_LUAJIT = """Live Lua Loader R38 - LuaJIT (Steam build %(build)s)            package %(release)s
 
@@ -49,13 +49,13 @@ Proton prefix) when they are missing or damaged:
 %(files)s
 and, only if absent, Native\\luajit-boot.enable (the LuaJIT switch, naming the runtime) and
 Service\\game-root.txt (the game folder, for the helper).
-Coming from %(old_releases)s, the first start
-switches a luajit-boot.enable that names the %(old_build)s runtime (%(old_marker)s)
-to the new one, once; "off", any other name and a later rollback are kept.
+Coming from an earlier R38 LuaJIT package, the first start switches a luajit-boot.enable that still names
+that package's runtime to the new one, once; "off", any other name and a later rollback are kept:
+%(upgrades)s
 Every start records the outcome in LLL\\Helldivers2\\Logs\\LLL-files.log, for example
   %(release)s files: 0 written, %(count)d in place
-LuaJITBoot.log in the same folder shows "handoff complete"; Steam\\inprocess.log shows "Stock game hashes
-verified". The first line of LiveLuaLoader.log names %(label)s.
+LuaJITBoot.log in the same folder shows "handoff complete"; Steam\\inprocess.log shows "Stock startup script
+verified" (no game build pin). The first line of LiveLuaLoader.log names %(label)s.
 
 ROLLBACK
 - LuaJIT off, LLL on: replace the contents of Native\\luajit-boot.enable with the word off, and restart.
@@ -64,8 +64,10 @@ ROLLBACK
 - Game build %(old_build)s: use the %(old_folder)s package; its files stay installed side by side.
 
 KNOWN LIMITS
-- Steam build %(build)s only. LLL and the runtime check the game's exe and game.dll; on any other build
-  the runtime declines and LLL reports the build as unsupported.
+- Built and tested on Steam build %(build)s (Update 8.0.1). There is no game build pin: LLL's Steam service
+  checks the stock startup script, cffi checks each binding's code, the HUD font checks the code that loads
+  it, and the runtime checks the code of each port. When a game update changes one of those, that part
+  declines and says so in its log instead of running on unknown code.
 
 FILES
 FILES-SHA256.txt lists this folder. LICENSES/ holds the notices for LuaJIT, cffi-lua, libffi, Lua 5.1.4,
@@ -97,7 +99,7 @@ names a runtime DLL that is present, the boot offers the handoff to it; a runtim
 build declines and LLL continues in Lua 5.1. Put the word off in the file to skip the attempt.
 Every start records the outcome in LLL\\Helldivers2\\Logs\\LLL-files.log, for example
   %(release)s files: 0 written, %(count)d in place
-Steam\\service.log shows "Stock game hashes verified". The first line of LiveLuaLoader.log names
+Steam\\service.log shows "Stock startup script verified". The first line of LiveLuaLoader.log names
 %(label)s.
 
 ROLLBACK
@@ -178,9 +180,9 @@ MODES = {
                                     "boot. See README.txt." % BUILD,
                         option_description="Required. LLL's boot patch with its cffi, nativeinfo and Steam helper files; "
                                            "LLL runs in Lua 5.1. No LuaJIT runtime inside.",
-                        waits=["the 26926980 LuaJIT runtime DLL: rebuild with --runtime <dll> --library --replace; that puts the "
+                        waits=["the 27243501 LuaJIT runtime DLL: rebuild with --runtime <dll> --library --replace; that puts the "
                                "runtime in the boot patch, writes Native/luajit-boot.enable and makes this the LuaJIT package "
-                               "(R38-26926980-luajit.1)"]),
+                               "(R38-27243501-luajit.1)"]),
 }
 
 
@@ -194,7 +196,7 @@ def tree(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--runtime", type=Path, help="the 26926980 LuaJIT runtime DLL: build the luajit drop-in first")
+    parser.add_argument("--runtime", type=Path, help="the 27243501 LuaJIT runtime DLL: build the luajit drop-in first")
     parser.add_argument("--library", action="store_true")
     parser.add_argument("--replace", action="store_true")
     args = parser.parse_args()
@@ -220,11 +222,11 @@ def main():
     assert len(names) == len(dropin["files"]) == (5 if mode == "luajit" else 4)
     width = max(map(len, names)) + 3
     upgrades = dropin["upgrade"]
-    assert len({u["from_marker"] for u in upgrades}) == (1 if mode == "luajit" else 0)
+    assert bool(upgrades) == (mode == "luajit")
     values = dict(build=BUILD, old_build=OLD_BUILD, old_folder=OLD_FOLDER, release=dropin["release"], label=dropin["release_label"],
                   marker=dropin["marker"], option=spec["option"], count=len(names) + spec["extra"],
                   old_releases=" or ".join(("the Lua 5.1 interim " if u["from_release"].endswith("-puc.1") else "") + u["from_release"] for u in upgrades),
-                  old_marker=upgrades[0]["from_marker"] if upgrades else None,
+                  upgrades="\n".join("  %s -> %s" % (u["from_release"], u["from_marker"]) for u in upgrades),
                   stock=receipt["stock_startup_sha256"],
                   files="\n".join("  " + n.ljust(width) + role for n, (_, role) in zip(names, roles)))
     readme = spec["readme"] % values

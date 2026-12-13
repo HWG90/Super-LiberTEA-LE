@@ -1,12 +1,12 @@
 -- Standalone protected IO for the maintained animation/resource leases.
 -- Import/new perform no game access, FFI declarations, or DLL helper loads.
 local M = {}
-local STAMPS = {['game.dll']=0x6B071448,['helldivers2.exe']=0x6B06E80F}
+local STAMPS = {['game.dll']=true,['helldivers2.exe']=true}   -- No build identity (8.0.1): the PE stamp is only reported; every address is proven by its own bytes.
 local MIN_IMAGE = {['game.dll']=0x356e000,['helldivers2.exe']=0x1AC08C0}
 local RVAS = {GAME_STATE=0x2ec4730,STATE_VALUE=0xae30c,WORLD=0x2ec7478,
     PLAYER=0x2ec4898,INVENTORY=0x2ec4b68,WORLD_UNITS=0xf89888,
     WORLD_ENTITIES=0xf81870,WORLD_RECORDS=0xf998d8,ENGINE=0x2ec46e0,
-    PACKAGES=0x301c148,PACKAGE_REQUEST=0x1316d80,PACKAGE_RELEASE=0x1316f10}
+    PACKAGES=0x301c148,PACKAGE_REQUEST=0x1316d70,PACKAGE_RELEASE=0x1316f00}
 local HAS_LOADED_SHAPE = '48895c2408574883ec20488b05????????488bd1488bf9488b9800040000488b8b08020000e8'
 local function integer(value,maximum)
     return type(value)=='number' and value==math.floor(value) and value>=0 and value<=maximum
@@ -105,7 +105,6 @@ local function session(read, game, world, names)
     assert(r(game,2)=='MZ', 'game PE signature differs')
     local pe=u32(game+0x3C)
     assert(pe>=64 and pe<=4096 and r(game+pe,4)=='PE\0\0', 'game PE header differs')
-    assert(u32(game+pe+8)==0x6B071448, 'game build differs')
     for _,name in ipairs(names) do
         local f=assert(FP[name]); assert(r(game+f[1],24)==unhex(f[2]), name..' fingerprint differs')
     end
@@ -211,7 +210,6 @@ function M.new(backend,injected)
             assert(pe:sub(1,4)=='PE\0\0' and pe:sub(5,6)=='\100\134'
                 and pe:sub(25,26)=='\11\2','Animation module is not AMD64 PE32+')
             local stamp,size=u32(pe,8),u32(pe,80)
-            assert(stamp==STAMPS[name],'Unsupported animation module build')
             assert(size>=MIN_IMAGE[name] and size<=0x80000000 and base+size<2^47,'Animation module size differs')
             assert(lookup(name)==base,'Animation module identity changed')
             return base,size,stamp

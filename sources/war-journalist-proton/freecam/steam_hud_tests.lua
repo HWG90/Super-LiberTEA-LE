@@ -12,7 +12,18 @@ local function fixture()
   if at==game+128 then return'PE\0\0'end
   if at==game+128+8 then return u(0x6b071448)end
   if at==game+128+80 then return u(0x356e000)end
-  if at==game+0x14700d0 then return f.bad_signature and string.rep('\0',#signature)or signature end
+  if at>=game+0x14700d0-0x2000 and at<game+0x14700d0+0x1000 and n>=#signature then
+   assert(n<=4096,'bridge reads at most 4096 bytes')
+   local w=string.rep('\0',0x3000)
+   if not f.bad_signature then
+    local place=0x2000-(f.moved or 0)
+    w=w:sub(1,place)..signature..w:sub(place+#signature+1)
+    if f.twice then w=w:sub(1,0x1100)..signature..w:sub(0x1100+#signature+1)end
+   end
+   if f.cold_neighbour and at<game+0x14700d0-0xd0 then error('Protected native read failed')end
+   local off=at-(game+0x14700d0-0x2000)
+   return w:sub(off+1,off+n)
+  end
   if at==game+0x2ec4730 then return p(f.state)end
   if at==game+0x300bdd0 then return p(f.root)end
   if at==f.state+0xae30c then return u(f.scene)end
@@ -59,6 +70,9 @@ f.unreadable=false;assert(h.release()and f.visible and not h.status().pending_re
 f=fixture();h=f.new();f.partial=true;assert(not h.set(true));assert(f.visible and #f.writes==2 and not h.status().native_owned)
 -- Refuse old bindings/parents before mutation.
 f=fixture();f.bad_signature=true;assert(not pcall(f.new)and#f.writes==0)
+f=fixture();f.moved=0x10;local moved=f.new();assert(moved)
+f=fixture();f.moved=0x10;f.cold_neighbour=true;assert(f.new())
+f=fixture();f.twice=true;assert(not pcall(f.new)and#f.writes==0)
 f=fixture();h=f.new();f.bad_parent=true;assert(not h.set(true)and#f.writes==0)
 -- The ship (scene 3): the same widget, gated on its own parent only; a ship without it has
 -- no HUD to hide, and the scene is part of the lease.

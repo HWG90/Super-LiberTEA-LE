@@ -36,8 +36,8 @@ return {
             hex = "4885c9744c488b054cc19802448bc14183e03f4533c94c8b907896f7000f1f00418bc048c1e0044903c2488b10483bd174224885d2741a418bc0418d50014533c041ffc183f83f440f45c24183f94072cf33c0c34885c074f88b40084869c850020000498d82000400004803c1c3",
         },
         {
-            at = 0x17852a8,
-            hex = "8b475c0f57c9c745e00c000000f3480f2ac833c0488945e8488945f08bc3ffc30f1045e0486bc81c0fc6c0e1f30f10c10f28cb0fc6c0e10f1145e00f110431f20f1045f0f20f1144311089543118498bcbe8526edbfe4885c0740af30f1047780f2fc3772e4d85ff740bf3410f1047080f2fc377154d85f6742241837e6402751b66410f6e46680f5bc0f30f5ec4f30f594774f30f104f60f30f5ec8413bdd0f",
+            at = 0x1785758,
+            hex = "8b475c0f57c9c745e00c000000f3480f2ac833c0488945e8488945f08bc3ffc30f1045e0486bc81c0fc6c0e1f30f10c10f28cb0fc6c0e10f1145e00f110431f20f1045f0f20f1144311089543118498bcbe8a269dbfe4885c0740af30f1047780f2fc3772e4d85ff740bf3410f1047080f2fc377154d85f6742241837e6402751b66410f6e46680f5bc0f30f5ec4f30f594774f30f104f60f30f5ec8413bdd0f",
         },
     },
     menu_panel = 0x29b978 + 0x14a9b0,
@@ -141,7 +141,7 @@ return {
         -- HUD+ Ui:image / picture_set. Existing Original DBF sprite machinery
         -- supplies construction, context scopes, setters and guarded release.
         ["supply_picture_set"] = {
-            rva = 0x1473310,
+            rva = 0x1473300,
             module = "game",
             ctype = "void (*)(uintptr_t, uint64_t, uint64_t, uint8_t)",
             head = "48895c2410574883ec30498bd8488bf9450fb6c1",
@@ -150,7 +150,7 @@ return {
         },
         -- HUD+ Ui:rotation forwards degrees (WeaponPanel uses90 unchanged).
         ["supply_rotation_set"] = {
-            rva = 0x146c010,
+            rva = 0x146c000,
             module = "game",
             ctype = "uint64_t (*)(uintptr_t, float)",
             head = "40574883ec20f30f1081a4000000488bf90f2ec1",

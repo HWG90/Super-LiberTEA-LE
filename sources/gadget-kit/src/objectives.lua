@@ -83,7 +83,10 @@ function M.new(backend,log)
   for _,pin in ipairs(PINS)do
    local bytes=mem:read(c.game+pin[1],#pin.bytes)
    if bytes~=pin.bytes and (bytes or not pin.optional)then
-    return string.format(bytes and 'Objective code mismatch at game+%X' or 'Objective code at game+%X is not loaded yet',pin[1]),0
+    -- A packed page (pins 1-4) loads only when the game completes an objective itself: some missions do that early,
+    -- others not until the player finishes one. The kit never runs code it has not read, so it asks for that.
+    if not bytes then return string.format('Complete one objective yourself first, then try again (the game has not loaded its objective code yet: game+%X)',pin[1]),0 end
+    return string.format('Objective code mismatch at game+%X',pin[1]),0
    end
   end
   local fresh=backend:gameplay_context()
@@ -111,14 +114,16 @@ function M.new(backend,log)
   elapsed=0
   local requested=self.pending
   self.pending=false
+  -- A request that cannot reach the objectives says why once, so a press is never silent.
+  local function refuse(text)self.message=text;if requested then log('Mission Modification: '..tostring(text))end end
   local c,why=backend:gameplay_context()
-  if not c then result=nil;self.message=why or 'Session unavailable';return end
-  if not mission(c)then result=nil;self.message='Waiting for a mission';return end
+  if not c then result=nil;refuse(why or 'Session unavailable');return end
+  if not mission(c)then result=nil;refuse('Waiting for a mission');return end
   local o
   o,why=objectives(c)
-  if not o then self.message=why;return end
+  if not o then refuse(why or 'Objectives unavailable');return end
   o.game=c.game
-  if #o.rows==0 then self.message='No objectives in this mission';return end
+  if #o.rows==0 then refuse('No objectives in this mission');return end
   if not requested then
    self.message=string.format('%d of %d objectives complete',o.done,#o.rows)..(result and '; '..result or '')
    return

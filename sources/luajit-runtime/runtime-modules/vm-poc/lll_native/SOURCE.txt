@@ -4,3 +4,5 @@ steam_pointer.c and steam_keyboard.c are the external service's own files (uncha
 To update: copy the three files from a newer LLL commit, rewrite SHA256SUMS, and name the commit here.
 
 26926980: steam_inproc.c, steam_pointer.c, steam_keyboard.c copied from ~/Worktrees/linux-hd2/lll-26926980/native/ (branch indev/lll-26926980, commit e44a94c) by builds/26926980/runtime/hand_fixes.py; built by build_runtime_26926980_inproc.sh
+
+27243501: steam_inproc.c, steam_stock.c (new: the stock startup proof that replaced the exe/game.dll hash pins), steam_pointer.c, steam_keyboard.c copied from ~/Worktrees/linux-hd2/lll-27243501/native/ (branch indev/lll-27243501, commit 11db558); built by ../boot-27243501/build_runtime_27243501_inproc.sh

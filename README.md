@@ -4,40 +4,40 @@
 
 One HD2 Arsenal mod that brings Live Lua Loader with LuaJIT and a full set of mods to Helldivers 2 on Linux. Import it, deploy it, play.
 
-**Linux / Proton only. Helldivers 2 Steam build 26926980 (Update 8.0.0) only.** It will not work on native Windows.
+**Linux / Proton only. Made and tested on Helldivers 2 Steam build 27243501 (Update 8.0.1).** It will not work on native Windows. Nothing in it locks to one game build any more: each mod checks the game's code itself and finds what a small update moved; a mod or feature that cannot check its code switches itself off until it is updated.
 
 ## What's inside
 
 | Item | Version |
 |---|---|
-| Live Lua Loader R38 (LuaJIT) | R38-26926980-luajit.1 |
+| Live Lua Loader R38 (LuaJIT) | R38-27243501-luajit.1 |
 | Mod Configuration Menu (DBF-MCM) | 0.1.74-luajit.10 |
-| DBF Modular | 0.1.0-dev.31-26926980 |
-| Vanilla Plus Megapack ("Bingus Pack") | v42, all 25 mods (Controllable Hover Pack 1.8.3), LuaJIT 26926980 |
-| Goose Bridge Combat | 0.1.17-experimental-26926980.2 (experimental) |
-| War Journalist (Proton) with assets | 1.4.0 (build 20261209.0024-aff6ea4), assets 1.2.0 |
-| Goose Gadget Kit LE | 0.5.44-released.10 (le.2): Unlocks, Spawner and First Person; no Gameplay page |
-| DiverKit | Alpha 8.14.31, LuaJIT 26926980 r15 |
-| HD2 Transmog Foundation | 0.2.4, LuaJIT 26926980 |
+| DBF Modular | 0.1.0-dev.33-27243501 |
+| Vanilla Plus Megapack ("Bingus Pack") | v42, all 25 mods (Controllable Hover Pack 1.8.3), LuaJIT self-healing (selfheal.4) |
+| Goose Bridge Combat | 0.1.17-experimental-27243501.5 (experimental) |
+| War Journalist (Proton) with assets | 1.4.0 (build 20261213.1834-b11d0b9), assets 1.2.0 |
+| Goose Gadget Kit LE | 0.5.44-released.16 (le.2): Unlocks, Spawner and First Person; no Gameplay page |
+| DiverKit | Alpha 8.14.31, LuaJIT 27243501 r16 |
+| HD2 Transmog Foundation | 0.2.4, LuaJIT 26926980 heal.1 (self-healing) |
 | Smarter Guard Dogs & Sentries | 5.2.0, LuaJIT 26926980 range.3 names.1 |
 
-Not in 1.1.1, because they have no build for 8.0.0 yet: Diver's Best Friend (ASS) R46 LE and HudPlusPlus (both in 1.0.6, for build 26568081).
+Not in 1.1.2, because they have no build for 8.0.x yet: Diver's Best Friend (ASS) R46 LE and HudPlusPlus (both in 1.0.6, for build 26568081).
 
 ## Install
 
-1. Download `Super-LiberTEA-LE-1.1.1-26926980.zip` from [Releases](../../releases).
+1. Download `Super-LiberTEA-LE-1.1.2-27243501.zip` from [Releases](../../releases).
 2. Close the game. In HD2 Arsenal, disable any other Live Lua Loader, Bingus Shared Loader, Boot Mod Loader or Chef Shared Loader, and any separate copy of the mods above.
 3. Import the zip. Every option is on; pick the sub-options you want (Transmog, Guard Dogs).
 4. Keep it **last** in the load order (with first-mod priority on, keep it first), then Purge / Deploy.
 5. Start the game. The Mod Configuration Menu holds every mod's settings.
 
-The first start writes LLL's files and the LLL mods into `%LOCALAPPDATA%\LLL\Helldivers2` inside the game's Proton prefix (`steamapps/compatdata/553850/pfx/drive_c/users/steamuser/AppData/Local/LLL/Helldivers2`). If you already installed your own build of one of those mods, it is left alone; a folder that only holds a development shim (a `main.lua` that loads the mod from a file elsewhere) is moved to `LLL/Helldivers2/Backups` and the mod installed. A file an earlier release wrote and this one no longer ships is removed, unless you changed it. Diver's Best Friend R46 LE (the other DBF choice of 1.0.6) and Nova Weapon FOV move to `LLL/Helldivers2/Backups` when this package installed them, and the log says why; if you had picked R46 LE, DBF Modular is installed in its place. A DBF you installed yourself is left alone. Coming from 1.0.4, 1.0.5 or 1.0.6, the first start switches LLL to the new LuaJIT runtime and updates the mods it installed. `README.txt` in the zip explains what is written, how to turn a single mod off and how to remove everything.
+The first start writes LLL's files and the LLL mods into `%LOCALAPPDATA%\LLL\Helldivers2` inside the game's Proton prefix (`steamapps/compatdata/553850/pfx/drive_c/users/steamuser/AppData/Local/LLL/Helldivers2`). If you already installed your own build of one of those mods, it is left alone; a folder that only holds a development shim (a `main.lua` that loads the mod from a file elsewhere) is moved to `LLL/Helldivers2/Backups` and the mod installed. A file an earlier release wrote and this one no longer ships is removed, unless you changed it. Diver's Best Friend R46 LE (the other DBF choice of 1.0.6) and Nova Weapon FOV move to `LLL/Helldivers2/Backups` when this package installed them, and the log says why; if you had picked R46 LE, DBF Modular is installed in its place. A DBF you installed yourself is left alone. Coming from any earlier release, the first start switches LLL to the new LuaJIT runtime and updates the mods it installed. `README.txt` in the zip explains what is written, how to turn a single mod off and how to remove everything.
 
 ## Separate downloads
 
 Each item is also on the release page on its own. Use either the full package or the separate downloads, not both. Every separate zip has a `SUPER-LIBERTEA-LE.txt` with its install steps and what it needs.
 
-| Download (`Super-LiberTEA-LE-<version>-26926980-…`) | Install |
+| Download (`Super-LiberTEA-LE-<version>-27243501-…`) | Install |
 |---|---|
 | `Live-Lua-Loader-R38-LuaJIT.zip` | Arsenal mod, last in the load order. Everything else needs it |
 | `War-Journalist-Assets.zip`, `DiverKit.zip`, `Smarter-Guard-Dogs.zip`, `Vanilla-Plus-Megapack.zip`, `Transmog.zip` | Arsenal mods |
@@ -51,15 +51,15 @@ Everything that goes into the zip is here, item by item. Each folder's `SOURCE.m
 
 | Folder | What |
 |---|---|
-| `sources/live-lua-loader` | LLL, HWG90/LLL `indev/lll-26926980` at e44a94c |
-| `sources/luajit-runtime` | the LuaJIT boot runtime `hd2_luajit_runtime_3b1e2752f6a3140f.dll` |
+| `sources/live-lua-loader` | LLL, HWG90/LLL `indev/lll-27243501` at 11db558 |
+| `sources/luajit-runtime` | the LuaJIT boot runtime `hd2_luajit_runtime_d8a2a44547eb7bfe.dll` |
 | `sources/dbf-mcm` | DBF-MCM |
 | `sources/ass` | Diver's Best Friend (ASS) R46 LE as 1.0.6 shipped it (build 26568081; not in 1.1.0) |
 | `sources/dbf-modular` | DBF Modular: the mod as shipped, its tests, tools and design notes |
 | `sources/vanilla-plus-megapack` | the Megapack's 25 mods as ported (Lua) |
 | `sources/bridge-combat` | Bridge Combat and its weapon menu DLL builder |
-| `sources/war-journalist-proton` | War Journalist 1.4.0, HWG90/DBF_PhotoMode Proton line at aff6ea4 |
-| `sources/gadget-kit` | Goose Gadget Kit 0.5.44-released.10 with its tests and native helper sources (the LE changes are in `package/gadget-kit-le`) |
+| `sources/war-journalist-proton` | War Journalist 1.4.0, HWG90/DBF_PhotoMode Proton line at b11d0b9 |
+| `sources/gadget-kit` | Goose Gadget Kit 0.5.44-released.16 with its tests and native helper sources (the LE changes are in `package/gadget-kit-le`) |
 | `sources/diverkit`, `sources/transmog`, `sources/smarter-guard-dogs` | the ported mods' Lua, by option |
 | `sources/hudplusplus` | HudPlusPlus Modular as 1.0.6 shipped it (build 26568081; not in 1.1.0): its editable modules and build tools, the port builder and data, and its Lua |
 | `package/` | how the zip is built: `build_package.py`, the boot install block `mods_install.lua`, its Wine test, and `lll-dropin/` (LLL's drop-in boot patch builder) |
@@ -68,6 +68,7 @@ Everything that goes into the zip is here, item by item. Each folder's `SOURCE.m
 
 ## Changes
 
+- **1.1.2**: for Helldivers 2 Update 8.0.1 (Steam build 27243501). LLL R38-27243501-luajit.1 and every mod that needed it updated: DBF Modular dev.33 (the stratagem menu no longer crashes the game), Bridge Combat 27243501.5 (the first weapon key on a fresh ship is no longer lost), War Journalist 1.4.0 (Proton) b11d0b9 (HUD hiding and the game font work again), Gadget Kit LE on 0.5.44-released.16 (on as soon as the ship loads), DiverKit r16 (no long frames in the Armory or deployment), Transmog heal.1, and the Megapack's 25 mods, with Better Lobby Management (incl. Lobby Region and Cancel SOS) and Ship Station Hotkeys working on the new build. Nothing locks to one game build any more: each mod checks the game's code and finds what a small update moved. DBF-MCM, Smarter Guard Dogs and the War Journalist assets are as in 1.1.1.
 - **1.1.1**: Gadget Kit LE gets the kit's Unlocks page: local weapons, armor, helmets, capes and stratagems while Enabled is on, in your own squad or one you joined, with the equipped weapons and armor remembered and restored on the ship after a restart. Turning Enabled off restores what it changed. For weapons the game already offers, the LAS-22 Shear among them, it adds nothing of its own: their Armory entry, parts and levels are the game's. On this game build it adds no extra Armory weapons yet (its status line says so). The Gameplay page (holds, Passive AI, Instant Extraction, Rapid Vent, Complete all objectives) stays out. Only Gadget Kit LE changes; everything else is as in 1.1.0.
 - **1.1.0**: for Helldivers 2 Update 8.0.0 (Steam build 26926980). Every item is its 26926980 port: LLL R38-26926980-luajit.1, DBF-MCM luajit.10, DBF Modular dev.31 (Auto Terminal Complete says why it waits, the right icon next to the heat percentage), Bridge Combat 26926980.2, War Journalist 1.4.0 (Proton) aff6ea4 for the 8.0.0 diver rig, Gadget Kit LE on 0.5.44-released.10 with the 8.0.0 code warm-up, DiverKit r15, Smarter Guard Dogs range.3 names.1, the Megapack's 25 mods incl. Controllable Hover Pack 1.8.3, and Transmog. DBF Modular is the one DBF again: Diver's Best Friend R46 LE and HudPlusPlus have no 8.0.0 build yet, so there is no DBF choice; an R46 LE this package installed moves to `Backups` and DBF Modular takes its place. Nova Weapon FOV is gone (the Nova needs no FOV change any more) and moves to `Backups` too. Coming straight from 1.0.4, LuaJIT is switched to the new runtime as from 1.0.5 and 1.0.6.
 - **1.0.6**: Diver's Best Friend R46 LE is back, ported to Steam build 26568081: pick your DBF in Arsenal again, DBF Modular (the default) or Diver's Best Friend R46 LE; switching moves the other one to `Backups`. HudPlusPlus Modular for build 26568081, as a separate download.

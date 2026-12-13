@@ -1,6 +1,6 @@
 # DBF Modular — Quiet Bracket
 
-Version0.1.0-dev.31, Steam HD2 build26926980, LuaJIT LLL on Linux/Proton.
+Version0.1.0-dev.33, Steam HD2 build27243501 (no build pin: byte witnesses), LuaJIT LLL on Linux/Proton.
 
 Original DBF R46 selection, hotkeys, filters, exclusions, cooldown modes and timers, weapon options,
 input pacing and terminal routines remain under one lifecycle and settings owner. Quiet aiming hides

@@ -1,11 +1,14 @@
--- Code warm-up for the Gadget Kit, taken from Bridge Combat's src/code_warmup.lua (same checks, own type names).
--- 26926980 keeps game.dll code pages encrypted (PAGE_NOACCESS) until the game first runs them, so a kit witness on
--- such a page (for example the objective completion step at 60CFE0, which the game runs only when an objective
--- completes) reads as unreadable and the feature refuses. Executing one `ret` on the page makes the game's own
--- handler decrypt it. code_warmup_sites.lua (builds/26926980/maps/gadget-kit/warmup/choose_kit_sites.py) lists one
--- checked ret per page a kit witness or native call touches, gate pages (catalogue, equipment) first. main.lua
--- calls step() once per frame once the game has a world and a local player (backend:warm_context); each call
--- touches at most one page. A page that stays unreadable keeps its feature waiting.
+-- Code warm-up for the Gadget Kit. game.dll keeps code pages encrypted (PAGE_NOACCESS) until the game first runs
+-- them; a kit witness on such a page reads as unreadable and its feature waits (the catalogue at 191B000 until the
+-- Armory opens). Executing one `ret` on the page makes the game's own handler decrypt it. Brought back on 8.0.1 at the
+-- user's request (2026-12-13), with byte proof instead of the 26926980 PE-stamp gate:
+--   1. every listed site is read first (ReadProcessMemory, 8 bytes each); a readable site whose bytes differ from the
+--      table means the code is not the code the table was made from, and then nothing is executed at all;
+--   2. only a site whose 8 bytes were seen in a live capture of the code (the 4th field, `seen`) is ever executed, and
+--      only while its page is a committed no-access image page; a site never seen stays waiting for the game;
+--   3. after each touch the site must read back as its 8 bytes, else the warm-up stops.
+-- code_warmup_sites.lua lists one checked ret per page; main calls step() once per frame once the game has a world and
+-- a local player (backend:warm_context); each call executes at most one ret.
 local M={}
 local DECLARATIONS=[[
     typedef struct GooseKitWarm_Region {
@@ -45,53 +48,65 @@ function M.new(options)
             if kernel.GooseKitWarm_ReadProcessMemory(process,ffi.cast('const void *',at),buffer,n,done)==0 or num(done[0])~=n then return nil end
             return ffi.string(buffer,n)
         end
-        -- The same build this table was made from: PE timestamp at e_lfanew+8.
-        local dos=assert(read(base,64),'game.dll header is unreadable')
-        local pe=dos:byte(61)+dos:byte(62)*256+dos:byte(63)*65536+dos:byte(64)*16777216
-        local head=assert(read(base+pe,12),'game.dll PE header is unreadable')
-        local stamp=head:byte(9)+head:byte(10)*256+head:byte(11)*65536+head:byte(12)*16777216
-        assert(stamp==sites.stamp,('Warm-up table is for build %08X, game is %08X'):format(sites.stamp,stamp))
+        -- No build identity: a page that reads is checked by its own bytes below.
         self.read=read
     end
-    local function finish()
+    local function finish(why)
         self.done=true
-        local summary=('Code warm-up: %d pages ready, %d decrypted now%s'):format(self.warm,self.touched,
+        local summary=('Code warm-up: %d pages ready, %d decrypted now, %d left for the game%s%s'):format(self.warm,
+            self.touched,#(self.cold or{})-(self.next_cold or 1)+1+(self.unseen or 0),why and('; '..why)or'',
             #self.failed>0 and('; %d failed: %s'):format(#self.failed,table.concat(self.failed,', ',1,math.min(#self.failed,4)))or'')
         log(summary);self.summary=summary
         return true
     end
-    -- At most one touch per call: sites whose page already reads are counted and passed over in the same call
-    -- (an 8-byte read each), so the table is not spread over one frame per page. Returns true once every site is
-    -- handled; the first failure stops the touches.
+    -- Survey first (8 reads per call), then at most one touch per call.
     function self:step()
         if self.done then return true end
         if not base then bind()end
-        local site,page,ret,expected,got
-        repeat
-            self.index=self.index+1
-            site=sites.sites[self.index]
-            if not site then return finish()end
-            page,ret,expected=site[1],site[2],unhex(site[3])
-            assert(ret>=page and ret<page+4096 and #expected==8,'Malformed warm-up site')
-            got=self.read(base+ret,8)
-            if got==expected then self.warm=self.warm+1 end
-        until got~=expected
-        if got~=nil then self.failed[#self.failed+1]=('+0x%x differs'):format(ret);return finish()end
+        if not self.cold then
+            self.pending=self.pending or{}
+            for _=1,8 do
+                self.index=self.index+1
+                local site=sites.sites[self.index]
+                if not site then
+                    if #self.failed>0 then self.cold={};return finish('code differs from the table, nothing executed')end
+                    self.cold,self.next_cold,self.unseen={},1,0
+                    for _,c in ipairs(self.pending)do
+                        if c[4]then self.cold[#self.cold+1]=c else self.unseen=self.unseen+1 end
+                    end
+                    return false
+                end
+                local page,ret,expected=site[1],site[2],unhex(site[3])
+                assert(ret>=page and ret<page+4096 and #expected==8,'Malformed warm-up site')
+                local got=self.read(base+ret,8)
+                if got==expected then self.warm=self.warm+1
+                elseif got~=nil then self.failed[#self.failed+1]=('+0x%x differs'):format(ret)
+                else self.pending[#self.pending+1]=site end
+            end
+            return false
+        end
+        local site=self.cold[self.next_cold]
+        if not site then return finish()end
+        self.next_cold=self.next_cold+1
+        local page,ret,expected=site[1],site[2],unhex(site[3])
+        local got=self.read(base+ret,8)
+        if got==expected then self.warm=self.warm+1;return false end   -- the game ran it meanwhile
+        if got~=nil then self.failed[#self.failed+1]=('+0x%x differs'):format(ret);return finish('stopped')end
         local r=region[0]
         if num(kernel.GooseKitWarm_VirtualQuery(ffi.cast('const void *',base+ret),region,ffi.sizeof(r)))~=ffi.sizeof(r)
             or num(r.state)~=MEM_COMMIT or num(r.protection)~=PAGE_NOACCESS
             or(num(r.type)~=MEM_IMAGE and num(r.type)~=MEM_MAPPED)then
             self.failed[#self.failed+1]=('+0x%x is not a committed no-access image page (state %x protection %x type %x)'):format(
                 ret,num(r.state),num(r.protection),num(r.type))
-            return finish()
+            return finish('stopped')
         end
-        log(('Code warm-up: page +0x%x (%d/%d), ret at +0x%x'):format(page,self.index,self.total,ret))
+        log(('Code warm-up: page +0x%x, ret at +0x%x'):format(page,ret))
         ffi.cast('GooseKitWarm_Touch',base+ret)()
         self.touched=self.touched+1
         got=self.read(base+ret,8)
         if got==expected then self.warm=self.warm+1;return false end
         self.failed[#self.failed+1]=('+0x%x %s after touch'):format(ret,got and'differs'or'still unreadable')
-        return finish()
+        return finish('stopped')
     end
     function self:status()
         if self.done then return self.summary end

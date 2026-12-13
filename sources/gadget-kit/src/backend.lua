@@ -5,7 +5,7 @@
 local Memory = mod.require('src/memory.lua')
 local M = {}
 local C = {
-    stamp=0x6B071448, max_rows=4096, record_size=0xB8, index_size=24,
+    max_rows=4096, record_size=0xB8, index_size=24,
     account=0x301C198, account_count=0x1CE0, records=0x1CE4, index=0xB9CE4,
     account_ready=0xD8A8C,
     player=0x2EC4898, network=0x301C190, roster=0x301C178,
@@ -19,13 +19,13 @@ local C = {
     state=0x14, amount=0xB0, max_amount=0x18,
 }
 local FPS = {
-    {0x17BAB52,'8b420c4c896c24784c8d2d9f5484fe418b8485f0d821028941108b420c894120'},
+    {0x17BB012,'8b420c4c896c24784c8d2ddf4f84fe418b848530d921028941108b420c894120'},  -- 8.0.1: table disp [r13+rax*4] 0x221d8f0 -> 0x221d930 (capture)
     {0x11c07e0,'48895c2408488b1d4c46d00141bb010000004c8d8bd81c00000f1f8000000000458b41'},
-    {0x138e500,'48895c2408488bd985d275094c8d15e5fdc901eb0d8bc24c8d157299fd014d8b14c2'},
-    {0x138e57f,'418b00488b150fdcc8014869c8b8000000488d82e41c00004803c1'},
-    {0x191B91B,'837928017514448bc08bd3498bc9e892a2fafe4c8b0dfb8f5a01'},
-    {0x191B969,'837928027514448bc08bd3498bc9e834a4fafe4c8b0dad8f5a01'},
-    {0x191B9AD,'3971287514448bc08bd3498bc9e8e1a5fafe4c8b0d6a8f5a01'},
+    {0x138e4f0,'48895c2408488bd985d275094c8d15f5fdc901eb0d8bc24c8d158299fd014d8b14c2'},
+    {0x138e56f,'418b00488b151fdcc8014869c8b8000000488d82e41c00004803c1'},
+    {0x191BDDB,'837928017514448bc08bd3498bc9e8d29dfafe4c8b0d3b8b5a01'},
+    {0x191BE29,'837928027514448bc08bd3498bc9e8749ffafe4c8b0ded8a5a01'},
+    {0x191BE6D,'3971287514448bc08bd3498bc9e821a1fafe4c8b0daa8a5a01'},
     {0x5493DF,'488b0daa2dad02488b9198b30000'},
     {0x11cb0b7,'48891d3a31e6014883c304'},
 }
@@ -50,7 +50,6 @@ end
 function M:_module()
     local game,why=self.mem:_module()
     if not game then self._validated_game=nil;return nil,why end
-    if why~=nil and why~=C.stamp then self._validated_game=nil;return nil,'Unsupported game.dll build' end
     local image_size=self.mem._image_size
     if not integer(image_size,0x80000000) or image_size<C.stratagem_table+C.stratagem_count*8 then
         self._validated_game=nil;return nil,'game.dll image does not contain the required catalogue tables'
@@ -446,7 +445,6 @@ function M:passive_ai_context() return self:gameplay_context() end
 function M:warm_context()
     local game,why=self.mem:_module()
     if not game then return nil,why end
-    if why~=nil and why~=C.stamp then return nil,'Unsupported game.dll build' end
     local sr=rawget(_G,'stingray')
     local application=sr and sr.Application
     local ok,world=pcall(function()return application and application.main_world()end)

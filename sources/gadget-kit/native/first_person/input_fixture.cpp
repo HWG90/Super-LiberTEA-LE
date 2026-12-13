@@ -3,17 +3,17 @@
 #include "editor_fixture.cpp"
 #undef main
 #include <chrono>
-static const char* CAPTURE_DIR="Z:/home/goose/Projects/Linux HD2 Mods/builds/26926980/mods/gadget-kit/capture-links/";
+static const char* CAPTURE_DIR="Z:/home/goose/Projects/Linux HD2 Mods/builds/27243501/mods/gadget-kit/capture-links/";
 static void captured_pins(Fixture& f) {
     for(const auto& pin:INPUT_PINS) {
         const char* configured=std::getenv("TFP_INPUT_CAPTURE_DIR");const char* directory=configured?configured:CAPTURE_DIR;
         const size_t directory_length=std::strlen(directory);const bool separator=directory_length&&(directory[directory_length-1]=='/'||directory[directory_length-1]=='\\');
-        char path[1024];std::snprintf(path,sizeof path,"%s%s%s",directory,separator?"":"/",pin.exe?"helldivers2-6b06e80f-140000000.bin":"game-6b071448-180000000.bin");
+        char path[1024];std::snprintf(path,sizeof path,"%s%s%s",directory,separator?"":"/",pin.exe?"helldivers2-6b18354f-140000000.bin":"game-6b1875f4-180000000.bin");
         FILE* file=std::fopen(path,"rb");CHECK(file);CHECK(std::fseek(file,pin.offset,SEEK_SET)==0);
         CHECK(std::fread(reinterpret_cast<void*>((pin.exe?f.c.exe:f.c.game)+pin.offset),1,pin.length,file)==pin.length);std::fclose(file);
     }
-    put<uint32_t>(f.c.game+0x23ecfe4,0x3f800000);put<uint32_t>(f.c.game+0x23ee334,0xbf800000);
-    put<uint32_t>(f.c.game+0x23eda00,0x42652ee0);put<uint32_t>(f.c.game+0x23ee368,0xbfc90fdb);put<uint32_t>(f.c.game+0x23ed1c4,0x3fc90fdb);put<uint32_t>(f.c.game+0x23ee550,0xc2960000);put<uint64_t>(f.c.game+0x23ed340,0x3ff0000000000000ULL);
+    put<uint32_t>(f.c.game+0x23ecfd4,0x3f800000);put<uint32_t>(f.c.game+0x23ee324,0xbf800000);
+    put<uint32_t>(f.c.game+0x23ed9f0,0x42652ee0);put<uint32_t>(f.c.game+0x23ee358,0xbfc90fdb);put<uint32_t>(f.c.game+0x23ed1b4,0x3fc90fdb);put<uint32_t>(f.c.game+0x23ee540,0xc2960000);put<uint64_t>(f.c.game+0x23ed330,0x3ff0000000000000ULL);
 }
 static double test_exp(double x){return std::exp(x);}
 struct InputFixture {

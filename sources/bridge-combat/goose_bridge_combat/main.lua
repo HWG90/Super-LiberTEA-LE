@@ -31,9 +31,8 @@ local function start()
         if mod.config.enabled==true then
             local ok,why=mod.set('enabled',false);assert(ok~=false,why or 'Cannot reset combat intent')
         end
-        -- 26251122: the game decrypts a code page on first execution. Once the ship actor is observed, one
-        -- page per frame gets one ret executed on it (src/code_warmup.lua), so every page Bridge checks or
-        -- calls is readable before combat arms. Running the table inside this enable killed the process.
+        -- The game decrypts a code page on first execution. Since 8.0.1 nothing is executed to force that:
+        -- src/code_warmup.lua only reads the pages Bridge checks or calls and reports the ones still encrypted.
         warm=mod.require('src/code_warmup.lua').new({sites=mod.require('src/code_warmup_sites.lua'),log=log})
         local Runtime = mod.require('src/runtime.lua')
         local MCM = mod.require('src/mcm.lua')

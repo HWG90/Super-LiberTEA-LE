@@ -1,16 +1,16 @@
 -- Own new native widget storage. Never memcpy a live widget or its links.
 local function duplicate_cards(b)
     local ffi=require('ffi')
-    local init=b.fn('void (*)(uintptr_t, uint32_t)',0x1469960)
-    local card_init=b.fn('void (*)(uintptr_t, NSR_vec2, NSR_vec2, NSR_vec2, uint32_t, uint32_t)',0x1873580)
-    local card_update=b.fn('void (*)(uintptr_t, float, uint32_t, uintptr_t, float, float)',0x1874180)
-    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x146f6e0)
-    local finish=b.fn('void (*)(uintptr_t)',0x146f3e0)
-    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x14700d0)
-    local release=b.fn('void (*)(uintptr_t)',0x1470e50)
-    local opacity=b.fn('void (*)(uintptr_t, float)',0x146bbf0)
-    local push_context=b.fn('void (*)(uintptr_t, uint8_t)',0x13084a0)
-    local pop_context=b.fn('void (*)(void)',0x13084c0)
+    local init=b.fn('void (*)(uintptr_t, uint32_t)',0x1469950)
+    local card_init=b.fn('void (*)(uintptr_t, NSR_vec2, NSR_vec2, NSR_vec2, uint32_t, uint32_t)',0x1873a40)
+    local card_update=b.fn('void (*)(uintptr_t, float, uint32_t, uintptr_t, float, float)',0x1874640)
+    local attach=b.fn('void (*)(uintptr_t, uintptr_t)',0x146f6d0)
+    local finish=b.fn('void (*)(uintptr_t)',0x146f3d0)
+    local visible=b.fn('void (*)(uintptr_t, uint8_t)',0x14700c0)
+    local release=b.fn('void (*)(uintptr_t)',0x1470e40)
+    local opacity=b.fn('void (*)(uintptr_t, float)',0x146bbe0)
+    local push_context=b.fn('void (*)(uintptr_t, uint8_t)',0x1308490)
+    local pop_context=b.fn('void (*)(void)',0x13084b0)
     local storage,address,identity,parent
     local retired={} -- Pin uncertain old generations; never follow a stale HUD link.
     local self={}

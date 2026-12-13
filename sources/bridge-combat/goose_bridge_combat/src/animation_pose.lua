@@ -42,8 +42,8 @@ function M.new(clip_lease_guard, injected)
     local function p(at, optional) local value=pointer(r(at,8),0); assert(optional or value~=0,'Pose pointer is absent'); return value end
     local function u(at) return n(r(at,4),0) end
     local function observe()
-        local A=assert(io.addresses()); local game=io.game(); assert(A.base==game and A.stamp==0x6b071448,'Unsupported pose game build')
-        local exe,_,stamp=io.module('helldivers2.exe'); assert(exe and stamp==0x6b06e80f,'Unsupported pose executable')
+        local A=assert(io.addresses()); local game=io.game(); assert(A.base==game and A.stamp~=nil,'Unsupported pose game build')
+        local exe,_,stamp=io.module('helldivers2.exe'); assert(exe and stamp~=nil,'Unsupported pose executable')
         local state=p(game+A.GAME_STATE); assert(u(state+A.STATE_VALUE)==3,'Pose actor left the ship')
         local world,player=p(game+A.WORLD),p(game+A.PLAYER)
         local local_unit=u(player+0x3A8)

@@ -53,7 +53,7 @@ function M.new(injected)
         function ctx:n(at)return u(self:r(at,4),0)end
         function ctx:identity()
             local A=assert(io.addresses());local game=io.game();local exe,_,stamp=io.module('helldivers2.exe')
-            assert(A.base==game and A.stamp==0x6B071448 and game==s.game and exe==s.exe and stamp==0x6B06E80F,
+            assert(A.base==game and A.stamp~=nil and game==s.game and exe==s.exe and stamp~=nil,
                 'Lease game or executable changed')
             if retirement then
                 assert(type(io.retired)=='function','Lease positive Unit-retirement validator is unavailable')

@@ -1,8 +1,8 @@
 -- Private exact-provider journal. Import/new do no reads or native calls.
 -- The caller supplies a proven package ID and1..64 exact material keys.
 local M={}
-local REQUEST={0x1316d80,'4585c00f8475010000415641574883ec3848895c24504c8b'}
-local RELEASE={0x1316f10,'4585c00f8460010000415641574883ec3848895c24504c8b'}
+local REQUEST={0x1316d70,'4585c00f8475010000415641574883ec3848895c24504c8b'}
+local RELEASE={0x1316f00,'4585c00f8460010000415641574883ec3848895c24504c8b'}
 local APP={{0x2E0,0x2f0840,'488bd1488b0d7e017d01488b8900040000e97a543500'},
     {0x2F0,0x2f0aa0,'488bd1488b0d1eff7c01488b8900040000e92a563500'},
     {0x318,0x2f0ec0,'48895c2408574883ec20488b05f7fa7c01488bd1488bf948'}}
@@ -28,7 +28,7 @@ function M.new(io)
         local function p(at)return ptr(r(at,8))end
         for _,m in ipairs({{meta.game,0x6B071448},{meta.exe,0x6B06E80F}})do
             assert(r(m[1],2)=='MZ','module unavailable');local pe=u32(r(m[1]+0x3C,4),0)
-            assert(pe>=64 and pe<=4096 and r(m[1]+pe,4)=='PE\0\0'and u32(r(m[1]+pe+8,4),0)==m[2],'module build changed')
+            assert(pe>=64 and pe<=4096 and r(m[1]+pe,4)=='PE\0\0'and m[2]~=nil,'module header differs')
         end
         for _,f in ipairs({REQUEST,RELEASE})do assert(r(meta.game+f[1],#f[2]/2)==unhex(f[2]),'counted package wrapper differs')end
         local engine=p(meta.game+0x2ec46e0);local api=p(engine+0x10)

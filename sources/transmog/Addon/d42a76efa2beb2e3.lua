@@ -1104,6 +1104,220 @@ end
 return M
 
 end)()
+-- The update skill's byte_proof.lua, verbatim: how a function that moved in a game update is found again.
+local ByteProof = (function()
+-- Byte proof: compare recorded game bytes with the running game. Lua 5.1 and LuaJIT; no FFI, no globals.
+-- read(address, count) returns a string of exactly count bytes, or nil when any of them is unreadable.
+-- rows = { { rva, bytes [, mask [, field]] }, ... }. An unread row is never a pass.
+--   mask   optional string as long as bytes: byte 0 = ignore (a RIP displacement or a branch target the
+--          builder masked), anything else = compare. No mask = compare every byte.
+--   field  optional { at, end_ }: a RIP-relative displacement at byte `at` (0-based) of the row whose
+--          instruction ends at byte `end_`; the row's value is then the RVA that displacement points to.
+local P = {}
+
+-- true when got equals bytes on every compared byte.
+function P.match(got, bytes, mask)
+    if type(got) ~= 'string' or #got ~= #bytes then return false end
+    if not mask then return got == bytes end
+    for i = 1, #bytes do
+        if mask:byte(i) ~= 0 and got:byte(i) ~= bytes:byte(i) then return false end
+    end
+    return true
+end
+
+-- 'proven' when one row matches; 'differs', rva when every row was read and none matches; else 'waiting'.
+function P.value(read, base, rows)
+    local unread = #rows == 0
+    for i = 1, #rows do
+        local got = read(base + rows[i][1], #rows[i][2])
+        if type(got) ~= 'string' or #got ~= #rows[i][2] then unread = true
+        elseif P.match(got, rows[i][2], rows[i][3]) then return 'proven' end
+    end
+    if unread then return 'waiting' end
+    return 'differs', rows[1][1]
+end
+
+-- values = { { name, base, rows }, ... }.
+-- 'ready' | 'off', name, rva (a value differs) | 'waiting', name (first value still unread).
+function P.feature(read, values)
+    local waiting
+    for i = 1, #values do
+        local state, rva = P.value(read, values[i][2], values[i][3])
+        if state == 'differs' then return 'off', values[i][1], rva end
+        if state == 'waiting' then waiting = waiting or values[i][1] end
+    end
+    if waiting then return 'waiting', waiting end
+    return 'ready'
+end
+
+-- The RVA a row's RIP field points to, the row being at rva and its bytes got.
+function P.target(row, rva, got)
+    local f = row[4]
+    local a, b, c, d = got:byte(f[1] + 1, f[1] + 4)
+    local disp = a + b * 256 + c * 65536 + d * 16777216
+    if disp >= 2147483648 then disp = disp - 4294967296 end
+    return rva + f[2] + disp
+end
+
+-- The longest compared run of a row (at least 1 byte), used to find candidates with a plain string.find.
+local function anchor(row)
+    local bytes, mask = row[2], row[3]
+    if not mask then return bytes, 0 end
+    local best_at, best_len, at, len = 0, 0, nil, 0
+    for i = 1, #bytes do
+        if mask:byte(i) ~= 0 then
+            if not at then at, len = i, 0 end
+            len = len + 1
+            if len > best_len then best_at, best_len = at, len end
+        else
+            at = nil
+        end
+    end
+    if best_len == 0 then return nil end
+    return bytes:sub(best_at, best_at + best_len - 1), best_at - 1
+end
+
+-- Search [lo, hi) (RVAs) for the row; hits found are added to hits (a set of RVAs). Reads in chunks of
+-- `chunk` bytes, overlapping by the row length. done (a set of chunk starts) skips chunks already searched.
+-- Returns true when every chunk in the range has been read, plus the number of chunks read by this call.
+local function search(read, base, row, lo, hi, hits, done, chunk, budget)
+    local size = #row[2]
+    local piece, skip = anchor(row)
+    if not piece then return false, 0 end
+    local complete, spent = true, 0
+    local start = lo
+    while start < hi do
+        if not done[start] then
+            if budget and spent >= budget then return false, spent end
+            spent = spent + 1
+            local want = chunk + size - 1
+            if start + want > hi then want = hi - start end
+            local got = want >= size and read(base + start, want) or ''
+            if want < size or (type(got) == 'string' and #got == want) then
+                done[start] = true
+                local from = 1
+                while true do
+                    local at = got:find(piece, from, true)
+                    if not at then break end
+                    local rva = start + at - 1 - skip
+                    if rva >= lo and rva < hi and rva >= start and rva - start + size <= #got
+                        and P.match(got:sub(rva - start + 1, rva - start + size), row[2], row[3]) then
+                        hits[rva] = true
+                    end
+                    from = at + 1
+                end
+            else
+                complete = false
+            end
+        end
+        start = start + chunk
+    end
+    return complete, spent
+end
+
+local function count(set)
+    local n, last = 0, nil
+    for k in pairs(set) do n, last = n + 1, k end
+    return n, last
+end
+
+-- A locator relocates rows whose code moved: it keeps the deltas it has proven and searches incrementally.
+-- opts.near    bytes searched either side of the old RVA (default 0x1000)
+-- opts.section { lo, hi } RVAs searched after the near window (the module's .text); none = no section pass
+-- opts.chunk   read size (default 0x10000; the near pass reads at most 0x1000 at a time); each read asks for
+--              chunk + row length - 1 bytes. opts.budget chunks per call in the section pass (default 64)
+function P.locator(read, base, opts)
+    opts = opts or {}
+    local L = { read = read, base = base, near = opts.near or 0x1000, section = opts.section,
+        chunk = opts.chunk or 0x10000, budget = opts.budget or 64, deltas = {}, state = {}, log = opts.log }
+
+    local function learn(old, delta)
+        if delta ~= 0 then L.deltas[#L.deltas + 1] = { old, delta } end
+    end
+
+    -- Distinct deltas proven nearest to old, nearest first (at most 4).
+    local function nearby(old)
+        local list = {}
+        for i = 1, #L.deltas do list[i] = L.deltas[i] end
+        table.sort(list, function(x, y) return math.abs(x[1] - old) < math.abs(y[1] - old) end)
+        local out, seen = {}, {}
+        for i = 1, #list do
+            local d = list[i][2]
+            if not seen[d] then seen[d] = true; out[#out + 1] = d end
+            if #out == 4 then break end
+        end
+        return out
+    end
+
+    -- One row: 'proven', new_rva, how | 'waiting' [, 'searching' when the section budget ran out] |
+    -- 'differs', reason ('absent' or 'ambiguous').
+    function L.row(row)
+        local old, size = row[1], #row[2]
+        local got = read(base + old, size)
+        if P.match(got, row[2], row[3]) then return 'proven', old, 'in place' end
+        for _, d in ipairs(nearby(old)) do
+            if P.match(read(base + old + d, size), row[2], row[3]) then
+                learn(old, d)
+                return 'proven', old + d, 'moved with a neighbour'
+            end
+        end
+        local key = tostring(old) .. ':' .. row[2]
+        local s = L.state[key]
+        if not s then s = { {}, {}, {}, {}, {}, {}, {}, {} }; L.state[key] = s end
+        -- Exact bytes first: code that moved as a block keeps its relative branches, so the unmasked row
+        -- tells look-alike functions apart; the masked row only when no exact copy is there.
+        local exact = { old, row[2] }
+        local passes = row[3] and { exact, row } or { row }
+        local lo, hi = old - L.near, old + L.near + size
+        if lo < 0 then lo = 0 end
+        for i, r in ipairs(passes) do
+            local whole = search(read, base, r, lo, hi, s[i], s[i + 2], math.min(L.chunk, 0x1000))
+            local n, hit = count(s[i])
+            if n > 1 then return 'differs', 'ambiguous' end
+            if not whole then return 'waiting' end
+            if n == 1 then
+                learn(old, hit - old)
+                return 'proven', hit, i == 1 and #passes == 2 and 'found near, exact' or 'found near'
+            end
+        end
+        if not L.section then return 'differs', 'absent' end
+        for i, r in ipairs(passes) do
+            local all, spent = search(read, base, r, L.section[1], L.section[2], s[i + 4], s[i + 6], L.chunk, L.budget)
+            local n, hit = count(s[i + 4])
+            if n > 1 then return 'differs', 'ambiguous' end
+            if not all then return 'waiting', spent >= L.budget and 'searching' or nil end
+            if n == 1 then learn(old, hit - old); return 'proven', hit, 'found in section' end
+        end
+        return 'differs', 'absent'
+    end
+
+    -- A value: old (its RVA in the build the rows came from, for code values) and its rows.
+    -- Returns 'proven', new value, how | 'waiting' | 'differs', reason. The first proven row decides; a row
+    -- with a field yields the RVA its RIP displacement points to, a row without one moves the value with it.
+    function L.value(old, rows)
+        local waiting, reason = #rows == 0, nil
+        for i = 1, #rows do
+            local state, rva, how = L.row(rows[i])
+            if state == 'proven' then
+                if rows[i][4] then
+                    return 'proven', P.target(rows[i], rva, read(base + rva, #rows[i][2])), how
+                end
+                return 'proven', old + (rva - rows[i][1]), how
+            elseif state == 'waiting' then
+                waiting = true
+            else
+                reason = reason or rva
+            end
+        end
+        if waiting then return 'waiting' end
+        return 'differs', reason
+    end
+
+    return L
+end
+
+return P
+end)()
 local GameContract = (function()
 -- The contract with the game: what the mod believes about the running game,
 -- checked against the game itself, with a verdict per capability.
@@ -1130,7 +1344,7 @@ local GameContract = (function()
 --  instruction starts in the function, `size` its length, `tail` the bytes that
 --  follow its address field; rva, when given, is what it is expected to be);
 --  with neither it is a global at a fixed address.
-local M={SLICE=0.0005,CHUNK=262144,MAX_CODE=192*1024*1024,MAX_HITS=4096,RECHECK=1,
+local M={SLICE=0.0005,CHUNK=262144,NEAR=0x1000,BUDGET=64,SEARCH_ROUNDS=600,MAX_CODE=192*1024*1024,MAX_HITS=4096,RECHECK=1,
  MODULES={game='game.dll',exe=false},
  -- Build 26088801 keeps much of its code encrypted and unreadable until the
  -- game first runs it. Code that cannot be read yet is `cold`: not missing,
@@ -1232,6 +1446,17 @@ function M.new(opts)
   if rva<0 or(m.image and rva+length>m.image.size)or not process.executable then return false end
   return process.executable(m.base+rva)==true
  end
+ local relocate -- defined after search() below
+ -- The row byte_proof's locator looks for: the function's old head, masked where the decoder can.
+ local function arm(symbol)
+  local code=unhex(symbol.spec.bytes)
+  local mask,covered=nil,#code
+  if decode then
+   local ok,made,length=pcall(M.mask,code,decode)
+   if ok and length>=12 then mask,covered=made,length end
+  end
+  symbol.relocate={row={symbol.spec.rva,code:sub(1,covered),mask},where=where(symbol)}
+ end
  local function check(symbol)
   local spec=symbol.spec
   local m,why=module(spec.module)
@@ -1254,6 +1479,7 @@ function M.new(opts)
    end
    return settle(symbol,'proven',nil,m.base+target)
   end
+  if spec.bytes and symbol.relocate and m.image then relocate(symbol);return end
   if spec.bytes then
    if not holds_code(m,spec.rva,#spec.bytes/2)then
     return settle(symbol,'missing',where(symbol)..' is not inside the module code')
@@ -1264,6 +1490,10 @@ function M.new(opts)
     if not process.read(m.base+spec.rva,#spec.bytes/2)then
      return settle(symbol,'cold',where(symbol)..' is '..M.COLD)
     end
+    -- Cold when the search for moved functions ran, readable now and different: look for it the way the
+    -- search does (8.0.1: compare_pair, actor_set_body, offer_to_kit ... were cold until the Armory opened,
+    -- then read as 'not found' and never searched for).
+    if self.searched and m.image and not spec.unused then arm(symbol);relocate(symbol);return end
     return settle(symbol,'missing','not found at '..where(symbol))
    end
    return settle(symbol,'proven',nil,m.base+spec.rva)
@@ -1273,10 +1503,49 @@ function M.new(opts)
   end
   return settle(symbol,'assumed',nil,m.base+spec.rva)
  end
- -- One pass over the code of every module with a missing function, looking
- -- for each by its bytes with the relative addresses left free.
+ -- A function whose bytes are not at their old place is looked for again with byte_proof's locator: in
+ -- place, moved by a delta another symbol already proved, or the only exact (then masked) match within NEAR.
+ -- A page in that window the game has not run yet keeps the symbol cold, and it is looked at again with the
+ -- other cold symbols; it is never guessed.
+ local locators={}
+ local function locator(m)
+  local L=locators[m.key]
+  if L then return L end
+  -- No pass over the whole code: a function that moved further than NEAR is found through a neighbour's
+  -- delta, and code that is not near its old place is off (missing), as before.
+  L=ByteProof.locator(function(at,n)return process.read(at,n)end,m.base,{near=M.NEAR,chunk=0x1000})
+  locators[m.key]=L
+  return L
+ end
+ function relocate(symbol)
+  local want=symbol.relocate
+  local m=self.modules[symbol.spec.module]
+  local state,rva,how=locator(m).row(want.row)
+  local name=symbol.name
+  if state=='proven'then
+   local spec={};for k,v in pairs(symbol.spec)do spec[k]=v end;spec.rva=rva
+   symbol.spec,symbol.relocate=spec,nil
+   settle(symbol,'proven',nil,m.base+rva)
+   self.proposals[name]={state='adopted',rva=rva,module=spec.module,how=how}
+   pcall(report,'game.symbol.adopted',name..' '..hex(want.row[1])..' -> '..hex(rva)..' ('..tostring(how)..')')
+   for _,other in ipairs(order)do
+    local o=self.symbols[other]
+    if o.spec.from and o.spec.from.symbol==name and o.state~='proven'then check(o)end
+   end
+   return 'proven'
+  elseif state=='waiting'then
+   settle(symbol,'cold',want.where..' differs; a page it may have moved to is '..M.COLD)
+   self.proposals[name]={state='unread',reason=rva=='searching'and'still searching'or'a page it may be on is not loaded yet'}
+   return rva=='searching'and'searching'or'cold'
+  end
+  symbol.relocate=nil
+  settle(symbol,'missing',want.where..' differs and '..(rva=='ambiguous'and'several places match'or'it is not in this build'))
+  self.proposals[name]={state=rva=='ambiguous'and'ambiguous'or'gone',reason=symbol.reason}
+  return 'missing'
+ end
  local function search()
-  local wanted={}
+  self.searched=true
+  local pending={}
   for _,name in ipairs(order)do
    local symbol=self.symbols[name]
    local home=self.modules[symbol.spec.module]
@@ -1284,73 +1553,19 @@ function M.new(opts)
    elseif symbol.state=='missing'and symbol.spec.bytes and home and not home.image then
     self.proposals[name]={state='unsearchable',reason='the module header is unreadable'}
    elseif symbol.state=='missing'and symbol.spec.bytes and home then
-    local code=unhex(symbol.spec.bytes)
-    local mask,covered=string.rep('\1',#code),#code
-    if decode then
-     local ok,made,length=pcall(M.mask,code,decode)
-     if ok and length>=12 then mask,covered=made,length end
-    end
-    -- Anchor on the longest run that must match exactly.
-    local best_at,best_len,run_at=1,0,nil
-    for i=1,covered+1 do
-     if i<=covered and mask:byte(i)==1 then run_at=run_at or i
-     elseif run_at then if i-run_at>best_len then best_at,best_len=run_at,i-run_at end;run_at=nil end
-    end
-    if best_len>=6 then
-     wanted[#wanted+1]={symbol=symbol,code=code:sub(1,covered),mask=mask,anchor=code:sub(best_at,best_at+best_len-1),
-      anchor_at=best_at,found={}}
-    else self.proposals[name]={state='unsearchable',reason='too little of it is position-independent'}end
+    arm(symbol)
+    pending[#pending+1]=symbol
    end
   end
-  if #wanted==0 then return end
-  local deadline=os.clock()+M.SLICE
-  for key,m in pairs(self.modules)do
-   local scanned=0
-   for _,section in ipairs(m.image and m.image.sections or{})do
-    if section.exec and section.read then
-     scanned=scanned+section.size
-     if scanned>M.MAX_CODE then break end
-     local tail=''
-     for offset=0,section.size-1,M.CHUNK do
-      local data=process.read(m.base+section.rva+offset,math.min(M.CHUNK,section.size-offset))
-      if data then
-       data=tail..data;local origin=section.rva+offset-#tail
-       for _,want in ipairs(wanted)do
-        if want.symbol.spec.module==key and #want.found<=M.MAX_HITS then
-         local from=1
-         while true do
-          local hit=data:find(want.anchor,from,true)
-          if not hit then break end
-          local start=hit-want.anchor_at+1
-          if start>=1 and start+#want.code-1<=#data then
-           local same=true
-           for i=1,#want.code do
-            if want.mask:byte(i)==1 and data:byte(start+i-1)~=want.code:byte(i)then same=false;break end
-           end
-           if same then
-            local rva=origin+start-1;local seen=false
-            for _,known in ipairs(want.found)do if known==rva then seen=true end end
-            if not seen then want.found[#want.found+1]=rva end
-           end
-          end
-          from=hit+1
-         end
-        end
-       end
-       tail=data:sub(-64)
-      else tail=''end
-      if os.clock()>=deadline then coroutine.yield();deadline=os.clock()+M.SLICE end
-     end
-    end
+  table.sort(pending,function(a,b)return a.spec.rva<b.spec.rva end)
+  for _=1,M.SEARCH_ROUNDS do
+   local again={}
+   for _,symbol in ipairs(pending)do
+    if relocate(symbol)=='searching'then again[#again+1]=symbol end
    end
-  end
-  for _,want in ipairs(wanted)do
-   local name=want.symbol.name
-   if #want.found==1 then
-    self.proposals[name]={state='moved',rva=want.found[1],module=want.symbol.spec.module}
-    pcall(report,'game.symbol.proposal',name..' '..where(want.symbol)..' -> '..hex(want.found[1]))
-   elseif #want.found==0 then self.proposals[name]={state='gone',reason='its code is not in this build'}
-   else self.proposals[name]={state='ambiguous',reason=#want.found..' places match'}end
+   pending=again
+   if #pending==0 then break end
+   coroutine.yield()
   end
  end
  local function conclude()
@@ -1419,6 +1634,7 @@ function M.new(opts)
   self.phase='checked'
   coroutine.yield()
   search()
+  conclude()
   self.phase='ready'
  end
  -- Starts on the first call; returns the phase: 'checked' once every verdict

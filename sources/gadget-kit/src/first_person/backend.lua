@@ -103,7 +103,7 @@ function Backend:_module(scope)
     local h=self:_read(base+pe,96)
     assert(h:sub(1,4)=='PE\0\0' and h:sub(5,6)=='\100\134' and h:sub(25,26)=='\11\2',
         'AMD64 PE32+ required')
-    assert(uint(h,8)==Profile.timestamp and uint(h,80)==Profile.image_size,'Unsupported game build')
+    assert(uint(h,80)>=0x1000000,'game.dll image size is invalid')
     for _,check in ipairs(Profile.checks) do
         local bytes=unpack_hex(check.hex)
         local readable,actual=pcall(self._read,self,base+check.rva,#bytes)
@@ -711,7 +711,7 @@ function Backend:_alignment_executable(helper_profile)
     assert(pe>=0x40 and pe<=0x1000,'Invalid executable PE header')
     local h=self:_read(base+pe,96)
     assert(h:sub(1,4)=='PE\0\0' and h:sub(5,6)=='\100\134' and h:sub(25,26)=='\11\2'
-        and uint(h,8)==profile.timestamp and uint(h,80)==profile.image_size,'Unsupported executable build')
+        and uint(h,80)>=0x1000000,'Executable image size is invalid')
     -- Independent captured engine prefixes establish the executable contract.
     -- Begin also checks the actual alignment API/callsite contract natively.
     for _,check in ipairs({Profile.body_pose.executable.exists,Profile.body_pose.executable.trigger}) do
@@ -1206,7 +1206,7 @@ function Backend:_body_api(game_base)
     local h=self:_read(base+pe,96)
     assert(h:sub(1,4)=='PE\0\0' and h:sub(5,6)=='\100\134' and h:sub(25,26)=='\11\2',
         'AMD64 executable PE32+ required')
-    assert(uint(h,8)==exe.timestamp and uint(h,80)==exe.image_size,'Unsupported executable build')
+    assert(uint(h,80)>=0x1000000,'Executable image size is invalid')
     for _,check in ipairs({exe.exists,exe.trigger}) do
         local bytes=unpack_hex(check.hex)
         assert(self:_read(base+check.rva,#bytes)==bytes,'Paired exit body event fingerprint mismatch')

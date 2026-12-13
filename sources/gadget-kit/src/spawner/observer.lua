@@ -3,7 +3,7 @@ local PORT51=mod.require('src/first_person/compat51.lua')
 -- src/runtime.lua (helpers, photo_state and M.observer). The only change: the game state must
 -- be the one the caller passes (4 = in mission) instead of Bridge Combat's ship state 3.
 local M = {}
-local STAMP, EXE_STAMP = 0x6b071448, 0x6b06e80f
+-- No build identity (8.0.1): the stamp is only reported; every address is proven by its own bytes.
 local BODY = string.char(0x97,0xFA,0x4D,0x29,0x4D,0x33,0x1C,0x4D)
 local function word(bytes,offset)
     offset=offset or 0
@@ -88,7 +88,7 @@ function M.observer(backend,io,globals,scene)
     globals=globals or _G
     return function()
         local view,why=mission_view(backend)
-        if PORT51.kind(view)~='table' or view.scene~=scene or view.stamp~=STAMP or not view.avatar then
+        if PORT51.kind(view)~='table' or view.scene~=scene or not view.avatar then
             return nil,why or 'Waiting for a local mission actor'
         end
         local samples={}
@@ -100,7 +100,7 @@ function M.observer(backend,io,globals,scene)
         local function p(at)return pointer(read(at,8))end
         local function u(at)return word(read(at,4))end
         local exe,_,stamp=io.module('helldivers2.exe')
-        assert(exe and stamp==EXE_STAMP,'Unsupported animation executable')
+        assert(exe,'Animation executable unavailable')
         local state=p(view.game+0x2ec4730)
         assert(u(state+0xae30c)==scene and p(view.game+0x2ec7478)==view.world
             and p(view.game+0x2ec5180)==view.pm and p(view.game+0x2ec5158)==view.lc,

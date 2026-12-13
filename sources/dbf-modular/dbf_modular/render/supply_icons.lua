@@ -52,18 +52,18 @@ function Supply:_bind(b)
     self.backend, self.native = b, self.native_factory(b)
     local call = b.fn
     self.calls = {
-        init = call("void (*)(uintptr_t,uint32_t)", 0x1469960),
-        sprite = call("void (*)(uintptr_t)", 0x1461c40),
+        init = call("void (*)(uintptr_t,uint32_t)", 0x1469950),
+        sprite = call("void (*)(uintptr_t)", 0x1461c30),
         picture = call(Build.calls.supply_picture_set.ctype, Build.calls.supply_picture_set.rva),
         rotation = call(Build.calls.supply_rotation_set.ctype, Build.calls.supply_rotation_set.rva),
-        attach = call("void (*)(uintptr_t,uintptr_t)", 0x146f6e0),
-        finish = call("void (*)(uintptr_t)", 0x146f3e0),
-        opacity = call("void (*)(uintptr_t,float)", 0x146bbf0),
-        order = call("void (*)(uintptr_t,uint32_t)", 0x146c310),
-        visible = call("void (*)(uintptr_t,uint8_t)", 0x14700d0),
-        release = call("void (*)(uintptr_t)", 0x1470e50),
-        push = call("void (*)(uintptr_t,uint8_t)", 0x13084a0),
-        pop = call("void (*)(void)", 0x13084c0),
+        attach = call("void (*)(uintptr_t,uintptr_t)", 0x146f6d0),
+        finish = call("void (*)(uintptr_t)", 0x146f3d0),
+        opacity = call("void (*)(uintptr_t,float)", 0x146bbe0),
+        order = call("void (*)(uintptr_t,uint32_t)", 0x146c300),
+        visible = call("void (*)(uintptr_t,uint8_t)", 0x14700c0),
+        release = call("void (*)(uintptr_t)", 0x1470e40),
+        push = call("void (*)(uintptr_t,uint8_t)", 0x1308490),
+        pop = call("void (*)(void)", 0x13084b0),
     }
 end
 function Supply:_code(rotate)

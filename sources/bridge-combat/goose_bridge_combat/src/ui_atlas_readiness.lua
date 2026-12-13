@@ -18,7 +18,7 @@ function M.new(io,b)
     local function raw(at,n)local s,why=b:read(at,n);assert(type(s)=='string'and #s==n,why or 'Atlas memory unavailable');return s end
     local function capture()
         local game,_,gs=io.module('game.dll');local exe,_,es=io.module('helldivers2.exe')
-        assert(game and exe and gs==0x6B071448 and es==0x6B06E80F,'Unsupported atlas modules')
+        assert(game and exe and gs~=nil and es~=nil,'Unsupported atlas modules')
         assert(not bound_game or bound_game==game and bound_exe==exe,'Atlas module identity changed')
         for _,s in ipairs({RESOLVE,PRESENT})do assert(raw(exe+s[1],#s[3]/2)==bytes(s[3]):reverse(),'Atlas native fingerprint changed')end
         local root=pointer(exe+0x1AC09F8);local manager=pointer(root+0x3F8)

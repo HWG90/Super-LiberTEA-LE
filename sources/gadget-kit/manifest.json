@@ -2,8 +2,8 @@
   "id": "goose_temporary_unlocks",
   "name": "Goose Gadget Kit",
   "author": "Goose",
-  "version": "0.5.44-released.10-cffi-26926980",
-  "description": "Update 8.0.0 port. Unlocks follow the game (the LAS-22 Shear is released); Passive AI, Health hold, the Spawner and Complete all objectives are ported. Ammo holds, Rapid Vent, Loadout Editor, the other mission controls and True First Person wait for a check in the running game and refuse with a reason.",
+  "version": "0.5.44-released.16-cffi-27243501",
+  "description": "Update 8.0.1 port. No build lock: every address the kit uses is proven by the game's own bytes where it runs (shift runs, capture, masked proofs). Code pages are only read, never executed to warm them; a feature whose page the game has not run yet waits and says so. Unlocks, Passive AI, Health hold, the Spawner and Complete all objectives carry over.",
   "lll": {
     "entry": "main.lua",
     "defaults": "config/defaults.cfg",

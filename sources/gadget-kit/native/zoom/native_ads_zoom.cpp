@@ -24,7 +24,7 @@ static std::atomic<uint64_t> policy_epoch{0};
 static uint64_t hook_game=0,generation_counter=0,owned_generation=0,retired_generation=0;
 static uint8_t hooked_bytes[32]{};
 static bool install_failed=false;
-static constexpr uint32_t SELECTOR=0x17b9780,EVENT=0x128d7f0,ZOOM=0x79e640;
+static constexpr uint32_t SELECTOR=0x17b9c40,EVENT=0x128d7f0,ZOOM=0x79e640;
 static constexpr float RAD_PER_DEG=.01745329251994329577f;
 enum Error:uint32_t {OK=0,INVALID_CONFIG=1,BUSY=2,READ_FAILED=3,IMAGE_MISMATCH=4,CODE_MISMATCH=5,
  API_MISMATCH=6,OWNER_MISMATCH=7,PIN_FAILED=9,CLEANUP_PENDING=13,SOURCE_INVALID=14,TOKEN_MISMATCH=17,
@@ -53,7 +53,8 @@ static bool image(uint64_t base,uint32_t stamp,uint32_t length) {
     return read(base,&dos,sizeof dos) && dos.e_magic==IMAGE_DOS_SIGNATURE && dos.e_lfanew>=64 && dos.e_lfanew<=4096
         && read(base+dos.e_lfanew,&nt,sizeof nt) && nt.Signature==IMAGE_NT_SIGNATURE
         && nt.FileHeader.Machine==IMAGE_FILE_MACHINE_AMD64 && nt.OptionalHeader.Magic==IMAGE_NT_OPTIONAL_HDR64_MAGIC
-        && nt.FileHeader.TimeDateStamp==stamp && nt.OptionalHeader.SizeOfImage==length;
+        &&(stamp==0||nt.FileHeader.TimeDateStamp==stamp)/*0: any build, every address is proven by its own bytes*/
+        &&(length==0?nt.OptionalHeader.SizeOfImage>=0x1000000:nt.OptionalHeader.SizeOfImage==length);
 }
 static bool bytes(uint64_t at,const char* hex) {
     uint8_t actual[64]{};const size_t count=std::strlen(hex)/2;
@@ -106,19 +107,19 @@ static bool request_matches(const Policy& p,bool allow_normal=false) {
     return head!=tail && (r[0]&0xffff)==6 && r[2]==p.c.weapon && r[3]==p.c.body;
 }
 static bool fingerprints(const NADZ_Config& c) {
-    if(!image(c.game,0x6b071448,0x356e000) || !image(c.exe,0x6b06e80f,0x2a07000))return reject(IMAGE_MISMATCH)!=0;
+    if(!image(c.game,0,0)||!image(c.exe,0,0))return reject(IMAGE_MISMATCH)!=0;
     if(installed.load()) {
         uint8_t actual[32]{};
         if(c.game!=hook_game || !read(c.game+SELECTOR,actual,sizeof actual)
             || std::memcmp(actual,hooked_bytes,sizeof actual))return reject(CODE_MISMATCH)!=0;
-    } else if(!bytes(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1da4b970014533c03b0d"))return reject(CODE_MISMATCH)!=0;
+    } else if(!bytes(c.game+SELECTOR,"40534883ec208bdae853ffffff84c00f84ac0000004c8b1de4b470014533c03b0d"))return reject(CODE_MISMATCH)!=0;
     // Both exact selector call sites, magnification lookup, zoom event and
     // sensitivity's request-lens ratio are independently pinned to this build.
-    if(!bytes(c.game+0x79e6d9,"e8a2b0010185c07434")
-        || !bytes(c.game+0x128da3f,"e83cbd5200418b55083bc38bf8410f44fee8eb0b51ff")
+    if(!bytes(c.game+0x79e6d9,"e862b5010185c07434")
+        || !bytes(c.game+0x128da3f,"e8fcc15200418b55083bc38bf8410f44fee8eb0b51ff")
         || !bytes(c.game+ZOOM,"48895c24084889742410574883ec203b15d34988028bda")
         || !bytes(c.game+EVENT,"40554881ec30010000488b0510683e014833c448898424d0000000488bea")
-        || !bytes(c.game+0x129b692,"f3410f109784000000f30f59155d231501f30f5e90f8e40a00"))return reject(CODE_MISMATCH)!=0;
+        || !bytes(c.game+0x129b692,"f3410f109784000000f30f59154d231501f30f5e90f8e40a00"))return reject(CODE_MISMATCH)!=0;
     return true;
 }
 static bool config(const NADZ_Config* input,NADZ_Config& c) {

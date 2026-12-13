@@ -42,6 +42,12 @@ function M.new(options)
             if called and done==true and s and s.active and s.owned and s.role8_owned and not s.pending then
                 report('Native weapon menu active');return true
             end
+            -- 27243501: a refusal before anything was taken (its game pages not run yet) leaves the native at its
+            -- idle phase, which does not report stopped; stop it so the menu reads clean and the rest of Bridge
+            -- Combat keeps going while the menu retries each second.
+            if s and not clean(s) and not s.owned and not s.pending and not s.role8_owned and not s.active then
+                pcall(native.stop,native);s=state()
+            end
             if clean(s)then self.token=nil;self.retry_at=now()+1 end
             report(not called and tostring(done)or why or 'Native weapon menu activation acknowledgement pending')
             return false,self.reason

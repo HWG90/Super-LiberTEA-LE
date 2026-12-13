@@ -106,21 +106,21 @@ local function fixture()
     function b.fn(_, offset)
         return function(at, a, c)
             f.calls = f.calls + 1
-            if offset == 0x1469960 or offset == 0x1461c40 then
+            if offset == 0x1469950 or offset == 0x1461c30 then
                 f.contexts[at] = f.active_context or f.context
                 node(at)
-                if offset == 0x1469960 then
+                if offset == 0x1469950 then
                     f.address = at
                 end
-            elseif offset == 0x146f6e0 then
+            elseif offset == 0x146f6d0 then
                 f.links[a] = at
-            elseif offset == 0x14728e0 then
+            elseif offset == 0x14728d0 then
                 node(at).asset = tostring(a)
-            elseif offset == 0x146bbf0 then
+            elseif offset == 0x146bbe0 then
                 node(at).opacity = a
-            elseif offset == 0x14700d0 then
+            elseif offset == 0x14700c0 then
                 node(at).shown = a
-            elseif offset == 0x1462090 then
+            elseif offset == 0x1462080 then
                 node(at).uv = { a.x, a.y, c.x, c.y }
             end
         end

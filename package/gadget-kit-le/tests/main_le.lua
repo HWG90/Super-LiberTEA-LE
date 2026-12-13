@@ -61,7 +61,7 @@ local stubs={
    set_enabled=function()end,choices=function()return {'A'}end,stratagem_groups=function()return {}end,
    status=function()return ''end,stratagem_status=function()return ''end}end},
  ['src/code_warmup.lua']={new=function(options)
-  assert(type(options.sites.stamp)=='number' and #options.sites.sites>0,'the kit\'s own site table')
+  assert((type(options.sites.stamp)=='number' or type(options.sites.label)=='string') and #options.sites.sites>0,'the kit\'s own site table')
   calls.sites=#options.sites.sites;return warm end},
 }
 mod={config={},log=function(m)logs[#logs+1]=m end,set=function()return true end,require=function(name)

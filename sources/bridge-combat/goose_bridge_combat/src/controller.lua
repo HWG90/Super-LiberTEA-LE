@@ -1,6 +1,6 @@
 -- The setting queues intent. All gameplay work happens in update/cleanup.
 local M = {}
-local STAMP, SIZE, PAIR = 0x6B071448, 0x1160, 0x3100000000
+local SIZE, PAIR = 0x1160, 0x3100000000   -- No build identity (8.0.1): the PE stamp is only reported; every address is proven by its own bytes.
 local HASHES = {0xF2F926AB, 0xB65540AB, 0x13AEB16B, 0x2E3F3C44, 0xB013CA6F, 0x92AA29EB}
 
 local function word(bytes, offset)
@@ -9,7 +9,7 @@ local function word(bytes, offset)
     return a + b * 256 + c * 65536 + d * 16777216
 end
 
-function M.new(backend, log, unarmed)
+function M.new(backend, log, unarmed, first_draw)
     local self = {enabled = false, active = nil}
     local closing, fault, message, last_log = false, nil, 'Disabled', nil
     log = log or function() end
@@ -195,7 +195,7 @@ function M.new(backend, log, unarmed)
     end
 
     local function apply(view)
-        assert(view.stamp == STAMP and view.scene == 3 and view.avatar, 'A validated bridge actor is required')
+        assert(view.stamp ~= nil and view.scene == 3 and view.avatar, 'A validated bridge actor is required')
         checked(backend:validate(view))
         checked(backend:unique(view))
         local old = read(view.def, SIZE)
@@ -251,6 +251,12 @@ function M.new(backend, log, unarmed)
         backend:call('block', view.input, PAIR, 1, -1.0)
         local active_mode, expiry = suppression(view.input)
         assert(active_mode == 1 and expiry == 0, 'Dispatches suppression was not acknowledged')
+        if first_draw then
+            -- 8.0.1 .5 (src/first_draw.lua): select slot 1 now if the diver is still unarmed, so no key falls in the
+            -- gap before the game's own draw. A failure leaves the game's draw to do it; activation goes on.
+            local drawn, outcome = pcall(first_draw, view, lease)
+            log('First draw: ' .. tostring(outcome) .. (drawn and '' or ' (left to the game)'))
+        end
         report('Enabled on the ship bridge; rifle poses and effects remain experimental')
     end
 
@@ -290,7 +296,7 @@ function M.new(backend, log, unarmed)
             return
         end
         if closing or not self.enabled or fault then return end
-        if not view or view.stamp ~= STAMP or view.scene ~= 3 or not view.avatar then
+        if not view or view.stamp == nil or view.scene ~= 3 or not view.avatar then
             report(why or 'Waiting for the ship bridge')
             return
         end

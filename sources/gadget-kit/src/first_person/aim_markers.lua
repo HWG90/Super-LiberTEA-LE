@@ -4,10 +4,10 @@ local PORT51=mod.require('src/first_person/compat51.lua')
 local M,Adapter={},{}
 Adapter.__index=Adapter
 local checks={
-    {0x14700d0,'4883ec28448b014c8bd1418bc0458bc883e0ef4183c91084d2440f44c8448909'},
-    {0x17e729b,'4d8da510010000'}, -- fixed crosshair group
-    {0x17e732d,'498db520020000'}, -- moving aiming-circle group
-    {0x1302570,'498d8fe8e61900e8744c4e00498d97e8e61900'},
+    {0x14700c0,'4883ec28448b014c8bd1418bc0458bc883e0ef4183c91084d2440f44c8448909'},
+    {0x17e775b,'4d8da510010000'}, -- fixed crosshair group
+    {0x17e77ed,'498db520020000'}, -- moving aiming-circle group
+    {0x1302560,'498d8fe8e61900e844514e00498d97e8e61900'},
 }
 local function hex(bytes)return(bytes:gsub('.',function(c)return string.format('%02x',c:byte())end))end
 local function valid_key(key)
@@ -52,7 +52,7 @@ function Adapter:show(identity,widget,value)
     assert(same(self:probe(false),identity),'Aiming HUD changed before write')
     if self.setter then self.setter(widget,value)
     else
-        local w=self.b:_windows();local address=identity.game+0x14700d0;local r=w.region
+        local w=self.b:_windows();local address=identity.game+0x14700c0;local r=w.region
         assert(PORT51.number(w.k.NativeADS_Query(w.ffi.cast('const void *',address),r,w.ffi.sizeof(r)))==w.ffi.sizeof(r)
             and r.state==0x1000 and (r.kind==0x1000000 or (r.kind==0x40000 and w.wine
                 and PORT51.number(r.allocation)==identity.game))

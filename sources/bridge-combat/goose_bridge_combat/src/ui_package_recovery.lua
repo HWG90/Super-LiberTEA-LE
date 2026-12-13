@@ -21,7 +21,7 @@ function M.new(io)
         local m=assert(io.meta());assert(type(m.game)=='number'and type(m.exe)=='number'and type(m.A)=='table','Recovery metadata unavailable')
         for _,v in ipairs({{m.game,0x6B071448},{m.exe,0x6B06E80F}})do
             assert(read(v[1],2)=='MZ','Recovery module unavailable');local pe=u32(read(v[1]+0x3C,4),0)
-            assert(pe>=64 and pe<=4096 and read(v[1]+pe,4)=='PE\0\0'and u32(read(v[1]+pe+8,4),0)==v[2],'Recovery build changed')
+            assert(pe>=64 and pe<=4096 and read(v[1]+pe,4)=='PE\0\0'and v[2]~=nil,'Recovery module header differs')
         end
         local c={game=m.game,exe=m.exe,A=m.A}
         c.manager=p(c.game+0x301c148);c.engine=p(c.game+0x2ec46e0);c.api=p(c.engine+0x10)

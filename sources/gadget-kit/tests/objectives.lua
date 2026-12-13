@@ -77,7 +77,7 @@ for _,pin in ipairs(O.fingerprints)do
   optional=optional+1
   assert(keys()=='A0,A2' and o:status()=='Completed 2 objectives',o:status())
  else
-  local want=string.format('Objective code at game+%X is not loaded yet',pin[1])
+  local want=string.format('Complete one objective yourself first, then try again (the game has not loaded its objective code yet: game+%X)',pin[1])
   assert(#calls==0 and o:status()==want,o:status())
   assert(lines[1]=='Mission Modification: '..want,tostring(lines[1]))
   o:update(1);assert(o:status()=='1 of 4 objectives complete; last request: '..want,o:status())

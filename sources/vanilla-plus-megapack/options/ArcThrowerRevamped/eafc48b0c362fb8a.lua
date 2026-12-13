@@ -708,8 +708,22 @@ end
 local PROOF = (function()
 -- Byte proof: compare recorded game bytes with the running game. Lua 5.1 and LuaJIT; no FFI, no globals.
 -- read(address, count) returns a string of exactly count bytes, or nil when any of them is unreadable.
--- rows = { { rva, bytes }, ... }. An unread row is never a pass.
+-- rows = { { rva, bytes [, mask [, field]] }, ... }. An unread row is never a pass.
+--   mask   optional string as long as bytes: byte 0 = ignore (a RIP displacement or a branch target the
+--          builder masked), anything else = compare. No mask = compare every byte.
+--   field  optional { at, end_ }: a RIP-relative displacement at byte `at` (0-based) of the row whose
+--          instruction ends at byte `end_`; the row's value is then the RVA that displacement points to.
 local P = {}
+
+-- true when got equals bytes on every compared byte.
+function P.match(got, bytes, mask)
+    if type(got) ~= 'string' or #got ~= #bytes then return false end
+    if not mask then return got == bytes end
+    for i = 1, #bytes do
+        if mask:byte(i) ~= 0 and got:byte(i) ~= bytes:byte(i) then return false end
+    end
+    return true
+end
 
 -- 'proven' when one row matches; 'differs', rva when every row was read and none matches; else 'waiting'.
 function P.value(read, base, rows)
@@ -717,7 +731,7 @@ function P.value(read, base, rows)
     for i = 1, #rows do
         local got = read(base + rows[i][1], #rows[i][2])
         if type(got) ~= 'string' or #got ~= #rows[i][2] then unread = true
-        elseif got == rows[i][2] then return 'proven' end
+        elseif P.match(got, rows[i][2], rows[i][3]) then return 'proven' end
     end
     if unread then return 'waiting' end
     return 'differs', rows[1][1]
@@ -733,6 +747,250 @@ function P.feature(read, values)
         if state == 'waiting' then waiting = waiting or values[i][1] end
     end
     if waiting then return 'waiting', waiting end
+    return 'ready'
+end
+
+-- The RVA a row's RIP field points to, the row being at rva and its bytes got.
+function P.target(row, rva, got)
+    local f = row[4]
+    local a, b, c, d = got:byte(f[1] + 1, f[1] + 4)
+    local disp = a + b * 256 + c * 65536 + d * 16777216
+    if disp >= 2147483648 then disp = disp - 4294967296 end
+    return rva + f[2] + disp
+end
+
+-- The longest compared run of a row (at least 1 byte), used to find candidates with a plain string.find.
+local function anchor(row)
+    local bytes, mask = row[2], row[3]
+    if not mask then return bytes, 0 end
+    local best_at, best_len, at, len = 0, 0, nil, 0
+    for i = 1, #bytes do
+        if mask:byte(i) ~= 0 then
+            if not at then at, len = i, 0 end
+            len = len + 1
+            if len > best_len then best_at, best_len = at, len end
+        else
+            at = nil
+        end
+    end
+    if best_len == 0 then return nil end
+    return bytes:sub(best_at, best_at + best_len - 1), best_at - 1
+end
+
+-- Search [lo, hi) (RVAs) for the row; hits found are added to hits (a set of RVAs). Reads in chunks of
+-- `chunk` bytes, overlapping by the row length. done (a set of chunk starts) skips chunks already searched.
+-- Returns true when every chunk in the range has been read, plus the number of chunks read by this call.
+local function search(read, base, row, lo, hi, hits, done, chunk, budget)
+    local size = #row[2]
+    local piece, skip = anchor(row)
+    if not piece then return false, 0 end
+    local complete, spent = true, 0
+    local start = lo
+    while start < hi do
+        if not done[start] then
+            if budget and spent >= budget then return false, spent end
+            spent = spent + 1
+            local want = chunk + size - 1
+            if start + want > hi then want = hi - start end
+            local got = want >= size and read(base + start, want) or ''
+            if want < size or (type(got) == 'string' and #got == want) then
+                done[start] = true
+                local from = 1
+                while true do
+                    local at = got:find(piece, from, true)
+                    if not at then break end
+                    local rva = start + at - 1 - skip
+                    if rva >= lo and rva < hi and rva >= start and rva - start + size <= #got
+                        and P.match(got:sub(rva - start + 1, rva - start + size), row[2], row[3]) then
+                        hits[rva] = true
+                    end
+                    from = at + 1
+                end
+            else
+                complete = false
+            end
+        end
+        start = start + chunk
+    end
+    return complete, spent
+end
+
+local function count(set)
+    local n, last = 0, nil
+    for k in pairs(set) do n, last = n + 1, k end
+    return n, last
+end
+
+-- A locator relocates rows whose code moved: it keeps the deltas it has proven and searches incrementally.
+-- opts.near    bytes searched either side of the old RVA (default 0x1000)
+-- opts.section { lo, hi } RVAs searched after the near window (the module's .text); none = no section pass
+-- opts.chunk   read size (default 0x10000; the near pass reads at most 0x1000 at a time); each read asks for
+--              chunk + row length - 1 bytes. opts.budget chunks per call in the section pass (default 64)
+function P.locator(read, base, opts)
+    opts = opts or {}
+    local L = { read = read, base = base, near = opts.near or 0x1000, section = opts.section,
+        chunk = opts.chunk or 0x10000, budget = opts.budget or 64, deltas = {}, state = {}, log = opts.log }
+
+    local function learn(old, delta)
+        if delta ~= 0 then L.deltas[#L.deltas + 1] = { old, delta } end
+    end
+
+    -- Distinct deltas proven nearest to old, nearest first (at most 4).
+    local function nearby(old)
+        local list = {}
+        for i = 1, #L.deltas do list[i] = L.deltas[i] end
+        table.sort(list, function(x, y) return math.abs(x[1] - old) < math.abs(y[1] - old) end)
+        local out, seen = {}, {}
+        for i = 1, #list do
+            local d = list[i][2]
+            if not seen[d] then seen[d] = true; out[#out + 1] = d end
+            if #out == 4 then break end
+        end
+        return out
+    end
+
+    -- One row: 'proven', new_rva, how | 'waiting' [, 'searching' when the section budget ran out] |
+    -- 'differs', reason ('absent' or 'ambiguous').
+    function L.row(row)
+        local old, size = row[1], #row[2]
+        local got = read(base + old, size)
+        if P.match(got, row[2], row[3]) then return 'proven', old, 'in place' end
+        for _, d in ipairs(nearby(old)) do
+            if P.match(read(base + old + d, size), row[2], row[3]) then
+                learn(old, d)
+                return 'proven', old + d, 'moved with a neighbour'
+            end
+        end
+        local key = tostring(old) .. ':' .. row[2]
+        local s = L.state[key]
+        if not s then s = { {}, {}, {}, {}, {}, {}, {}, {} }; L.state[key] = s end
+        -- Exact bytes first: code that moved as a block keeps its relative branches, so the unmasked row
+        -- tells look-alike functions apart; the masked row only when no exact copy is there.
+        local exact = { old, row[2] }
+        local passes = row[3] and { exact, row } or { row }
+        local lo, hi = old - L.near, old + L.near + size
+        if lo < 0 then lo = 0 end
+        for i, r in ipairs(passes) do
+            local whole = search(read, base, r, lo, hi, s[i], s[i + 2], math.min(L.chunk, 0x1000))
+            local n, hit = count(s[i])
+            if n > 1 then return 'differs', 'ambiguous' end
+            if not whole then return 'waiting' end
+            if n == 1 then
+                learn(old, hit - old)
+                return 'proven', hit, i == 1 and #passes == 2 and 'found near, exact' or 'found near'
+            end
+        end
+        if not L.section then return 'differs', 'absent' end
+        for i, r in ipairs(passes) do
+            local all, spent = search(read, base, r, L.section[1], L.section[2], s[i + 4], s[i + 6], L.chunk, L.budget)
+            local n, hit = count(s[i + 4])
+            if n > 1 then return 'differs', 'ambiguous' end
+            if not all then return 'waiting', spent >= L.budget and 'searching' or nil end
+            if n == 1 then learn(old, hit - old); return 'proven', hit, 'found in section' end
+        end
+        return 'differs', 'absent'
+    end
+
+    -- A value: old (its RVA in the build the rows came from, for code values) and its rows.
+    -- Returns 'proven', new value, how | 'waiting' | 'differs', reason. The first proven row decides; a row
+    -- with a field yields the RVA its RIP displacement points to, a row without one moves the value with it.
+    function L.value(old, rows)
+        local waiting, reason = #rows == 0, nil
+        for i = 1, #rows do
+            local state, rva, how = L.row(rows[i])
+            if state == 'proven' then
+                if rows[i][4] then
+                    return 'proven', P.target(rows[i], rva, read(base + rva, #rows[i][2])), how
+                end
+                return 'proven', old + (rva - rows[i][1]), how
+            elseif state == 'waiting' then
+                waiting = true
+            else
+                reason = reason or rva
+            end
+        end
+        if waiting then return 'waiting' end
+        return 'differs', reason
+    end
+
+    return L
+end
+
+-- A feature whose values must be unchanged, but whose proof code may have moved: values =
+-- { { name, locator, rows, kind, old }, ... } (kind 'global' or 'code': old must still be the value the rows
+-- prove; any other kind: a row found anywhere proves it). Same verdicts as P.feature: 'ready' |
+-- 'off', name, rva [, why] | 'waiting', name. The locator is P.locator for the value's module.
+-- moved (optional table): a global that moved is accepted when at least two of its rows are proven and point at
+-- the same new place and no proven row points elsewhere (rows on pages not run yet are not counted); moved[old] = new then, for the option to read through
+-- (PROOF_AT). movable (optional set of old values): only these may move, the ones the option reads through
+-- PROOF_AT; any other moved global switches the feature off. A global with a single row is accepted only when another global of the feature within 0x1000
+-- moved by the same delta (a table of constants that moved as one). A row still unreadable makes it wait; any
+-- disagreement switches it off as before.
+local function vote(L, rows)
+    local agreed, n, cold = nil, 0, false
+    for r = 1, #rows do
+        local row = rows[r]
+        if not row[4] then return 'differs' end
+        local state, rva = L.row(row)
+        if state == 'waiting' then
+            cold = true
+        elseif state ~= 'proven' then
+            return 'differs'
+        else
+            local target = P.target(row, rva, L.read(L.base + rva, #row[2]))
+            if agreed and target ~= agreed then return 'differs' end
+            agreed, n = target, n + 1
+        end
+    end
+    if n >= 2 then return 'proven', agreed end   -- two readable rows agree; a cold row cannot outvote them
+    if cold then return 'waiting' end
+    if n == 1 then return 'single', agreed end
+    return 'differs'
+end
+
+function P.feature_located(values, moved, movable)
+    local waiting, single = nil, {}
+    for i = 1, #values do
+        local v = values[i]
+        local name, L, rows, kind, old = v[1], v[2], v[3], v[4], v[5]
+        local state, value, how
+        if (kind == 'global' or kind == 'code') and old then
+            state, value, how = L.value(old, rows)
+            if state == 'proven' and value ~= old then
+                local vs, at = 'differs', nil
+                if moved and kind == 'global' and (not movable or movable[old]) then vs, at = vote(L, rows) end
+                if vs == 'proven' then
+                    moved[old] = at
+                elseif vs == 'single' then
+                    single[#single + 1] = { name, old, at, rows[1][1] }
+                elseif vs == 'waiting' then
+                    state = 'waiting'
+                else
+                    return 'off', name, rows[1][1], string.format('moved to 0x%X', value)
+                end
+            end
+        else
+            local any_wait, reason = #rows == 0, nil
+            for r = 1, #rows do
+                local st, rva = L.row(rows[r])
+                if st == 'proven' then state = 'proven'; break end
+                if st == 'waiting' then any_wait = true else reason = reason or rva end
+            end
+            if state ~= 'proven' then state = any_wait and 'waiting' or 'differs'; how = reason end
+        end
+        if state == 'differs' then return 'off', name, rows[1] and rows[1][1] or 0, how end
+        if state == 'waiting' then waiting = waiting or name end
+    end
+    if waiting then return 'waiting', waiting end
+    for i = 1, #single do
+        local name, old, at, rva = unpack(single[i])
+        local ok = false
+        for k, v in pairs(moved) do
+            if math.abs(k - old) <= 0x1000 and v - k == at - old then ok = true; break end
+        end
+        if not ok then return 'off', name, rva, string.format('moved to 0x%X', at) end
+        moved[old] = at
+    end
     return 'ready'
 end
 

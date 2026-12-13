@@ -1,35 +1,33 @@
 {
   "id": "goose_temporary_unlocks",
-  "version": "0.5.44-released.10-cffi-26926980",
+  "version": "0.5.44-released.16-cffi-27243501",
   "upstream_first_person": "Native ADS Camera Test 0.1.49-test",
-  "steam_build": 26926980,
-  "ported_from": 26568081,
-  "port_date": "2026-12-08",
-  "evidence": "/home/goose/Projects/Linux HD2 Mods/builds/26926980/maps/gadget-kit",
+  "steam_build": 27243501,
+  "ported_from": 26926980,
+  "port_date": "2026-12-11",
+  "evidence": "/home/goose/Projects/Linux HD2 Mods/builds/27243501/maps/gadget-kit",
   "game_dll": {
-    "stamp": "0x6B071448",
+    "stamp": "0x6B1875F4 (label only)",
     "size_of_image": "0x356E000",
-    "note": "recompiled and relinked: no address or section offset kept; .data at 0x2674000 (was 0x24B5000); several structures grew"
+    "note": ".text moved in runs (+0, -0x10, +0xb0, +0x330, +0x4b0, +0x4c0); .data in place; some .rdata -0x10/+0x20"
   },
   "executable": {
-    "stamp": "0x6B06E80F",
-    "size_of_image": "0x2A07000",
-    "note": "relinked: .text +0x8000, later sections +0x9000; engine API root 0x2870240 -> 0x2879550; Package API lost two slots"
+    "stamp": "0x6B18354F (label only)",
+    "note": ".text identical to 26926980"
   },
-  "native_rebinding_pending": false,
   "live_activation_verified": false,
   "visual_acceptance_pending": true,
   "helpers": {
-    "alignment": "734b54138b062375394047d313721a30ba061ec383fa66f2453cb4975b4de8d6",
-    "editor": "10dc35a4daacd6e9cb2423452483395b2fe2c814152de5239d7f4e6159241b38",
-    "fov": "f35d76686fe672c9c67e4f7098469481d6bdb0b3d2deb63e82ce61004505eb72",
-    "blur": "a92048962137a016f4397c5189e2fe87f64c711bd566002be1486ad969a5fed6",
-    "camera": "39683525badbabe8621de0bf05866fcb1a5e878874c592faf2767825abf41641",
-    "near": "4966721c108678d0b311b4c99116b9ba8496471f26570769526e47ed4e2a8734",
-    "heldfire": "fc009f62c792f143ab127ad9bb93000b6599e2dc9df798f7f30e744961eb1c02"
+    "alignment": "1af152bdc5a6f475f235c09ede7167ab2b38ab818132b671fcf05214bb853a9e",
+    "editor": "eaa3866262d3d2d9f7af971ada30d04a3cc90e85a0ea08cca5afb4298fcd5e40",
+    "fov": "a807dcbe10426a341039eb783fae9aa4c62ec291f2adb0a2e0e305e263e4c627",
+    "blur": "ce7c9557122b8650ec09c1f49ed75be4cd313241c6db561bb16d7959116760ba",
+    "camera": "000cf31bce959fad45a5521877d2c947b5b3f71dd718f085d81caaf236e47548",
+    "near": "4d87ecde13650fad7dafeeed71d8f0bbfea7939346f0e5414c45de358083ee11",
+    "heldfire": "2b422bc8fa1137f7627700fa8dab72b28c9ce39ece2763ee5ffa9a82146876ee"
   },
   "guarded_reads": {
-    "guarded_reads_4420de594e8f0613.dll": "4420de594e8f06131cd8eeb5fd0b24a39f05c6001f3722809cb9d94e9470877d"
+    "guarded_reads_8c3992f8e315e73f.dll": "8c3992f8e315e73fd4a6c3652bbca49aa0764eb5979340c6b5a431bf6d743e19"
   },
   "nativeinfo": {
     "port51/hd2_nativeinfo_24c4dc507c3399f8.dll": "LLL 26926980 hd2_nativeinfo from builds/26926980/lll/native (used only when the host has not preloaded hd2_nativeinfo)"
@@ -204,8 +202,8 @@
     "status": "Offline validated experimental trial; native nonzero-steering ordering and live FPS/behavior remain unqualified."
   },
   "evidence_images_sha256": {
-    "exe-26926980.bin": "d6833c90de3b83aee574641e136eb7511cd9a02f2c91b3a85a7b6c4bef5602f1",
-    "game-26926980.dll": "6d332f282d4bcc4b9573f770b3d196de2975abb83379f0ae411ccb7ee8749b4c"
+    "game-6b1875f4.merged.bin": "83314d2f007e9ebd4d92d87d3e846c6dfeda851cbef56d7c029bdea5f9ae2024",
+    "helldivers2-6b18354f.merged.bin": "82d98ca156b1f751be583a0c73d696e2b8a75e432ebadd22ed767decd5ad1f52"
   },
   "port_summary": {
     "status_line": "Port state: 248 byte witnesses match the 26926980 images at their new place; 79 keep their 26568081 value because the new images give no proof yet or the code around them changed, and the feature behind each of those refuses on this build. Carried: Unlocks, equipment persistence, Passive AI, Health hold. Waiting for a check in the running game: ammo hold, no reload, Rapid Vent, mission timer, Extraction, objectives, Spawner, Loadout Editor, stratagem slots, Armory additions, True First Person.",
@@ -263,5 +261,14 @@
       "armory": "mission loadout record 0x16C0 -> 0x1768; M.unchecked",
       "first_person": "camera, input, editor, held fire and Unit API functions recompiled (stack frame of game 0x1118370 grew 0x10; held-fire flag masks changed); exe pages 0x3c1000, 0x3d3000-0x3d4000 never captured on the old side"
     }
-  }
+  },
+  "build_identity_gates": "removed: PE stamp and image size are reported only; PE sanity (MZ/PE/AMD64/PE32+, size >= 16 MiB) stays",
+  "witness_states": {
+    "predicted": 70,
+    "proven": 193,
+    "exe unchanged": 92,
+    "data": 2
+  },
+  "input_pins": "masked byte proofs (rel32/RIP disp32 read as zero), masked_pins.py",
+  "code_warmup": "read-only page survey; nothing is executed to decrypt a page"
 }
